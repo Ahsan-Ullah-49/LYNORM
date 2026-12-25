@@ -124,7 +124,7 @@ Five come from Unsplash, free for commercial use under the [Unsplash License](ht
 
 Open `src/content/about.ts`.
 
-- `reviews`: copy the client's exact words from Fiverr, with the name, country, stars (`rating`) and the service they bought.
+- `reviews`: one review for each client, in the client's exact words, spelling included. Give the name, the country, the stars (`rating`) and the `flag`, a file in `public/flags/`. `photo` is a square WebP in `public/reviews/`, about 144 pixels. Leave it out and the card shows the first letter of the name. Ten to fourteen cards fit the ring best.
 - `founders`: put photos in `public/team/` and write the path in `photo`, for example `"/team/ahsan-ullah-afzal.webp"`. WebP or JPG, portrait shape, about 900 by 1,125 pixels. The large originals are in `scripts/art/raw/team/`, because everything in `public/` can be opened by anyone.
 - `record` and `level`: check the numbers and the seller level against the Fiverr profile. Its address is in `profile`.
 
@@ -151,7 +151,7 @@ Set `NEXT_PUBLIC_GA_ID`, `NEXT_PUBLIC_META_PIXEL_ID` and `NEXT_PUBLIC_GOOGLE_VER
 
 1. Use a plan that runs Node.js apps, with Node 22.15 or newer.
 2. Build command `npm run build`, start command `npm run start`.
-3. Add the values from `.env.example` in the hosting panel. Also set `TRUST_PROXY=1` (use `2` only if Cloudflare or another CDN stands in front and the server accepts web traffic from that CDN alone, otherwise a visitor can fake their address), `NEXT_PUBLIC_HIDE_PLACEHOLDERS=1` and `LEADS_DIR`.
+3. Add the values from `.env.example` in the hosting panel. Also set `TRUST_PROXY=1` (use `2` only if Cloudflare or another CDN stands in front and the server accepts web traffic from that CDN alone, otherwise a visitor can fake their address) and `LEADS_DIR`.
 4. On a VPS, start with `npx next start -H 127.0.0.1` behind the web server, so nobody can reach the app directly. Run one copy of the app. The message limits are kept in its memory.
 5. Connect the domain and check that `https` works.
 6. Send a test message from the live site. If it is refused, check that `NEXT_PUBLIC_SITE_URL` is the exact live address. Then send six in a row from one device: the sixth should be refused, and a phone on mobile data should still be able to send. After this test, that device gets no more email notices for a day, which is normal. Then add the site to Google Search Console and submit `/sitemap.xml`.

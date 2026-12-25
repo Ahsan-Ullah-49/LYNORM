@@ -143,23 +143,6 @@
     transform-origin: 50% 100%;
   }
 
-  /* Reviews */
-  .rev-deck {
-    text-align: center;
-  }
-  .rev-top {
-    flex-flow: column nowrap;
-    gap: 8px;
-  }
-  .rev-real {
-    flex-basis: auto !important;
-    margin-inline: auto !important;
-  }
-  .rev-stars,
-  .rev-for {
-    justify-content: center;
-  }
-
   /* Team */
   .fd-1 {
     margin-top: 0;
@@ -510,9 +493,6 @@
   }
   .demo-live .switch {
     order: -1;
-  }
-  .rev-deck {
-    height: 456px;
   }
   .rl:not([data-on="true"]) :is(.rl-pic, .rl-plate) {
     flex: 1 0 100%;

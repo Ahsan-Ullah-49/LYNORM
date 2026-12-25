@@ -15,11 +15,10 @@ import { Prop } from "@/components/ui/Prop";
 import { Record } from "@/components/ui/Record";
 import { Roll } from "@/components/ui/Roll";
 import { TalkLink } from "@/components/ui/TalkLink";
-import { homeQuestions, reviewPlaceholders, reviews } from "@/content/about";
+import { homeQuestions, reviews } from "@/content/about";
 import { getProject } from "@/content/projects";
 import { getService, leadServices, services } from "@/content/services";
 import { hero, liveSites, site } from "@/content/site";
-import { hidePlaceholders } from "@/lib/launch";
 import { faqLd, Ld, meta, pageLd } from "@/lib/seo";
 
 export const metadata = meta({ description: site.description, path: "/" });
@@ -81,7 +80,6 @@ function Chapter({
 
 /** Home page. Most of its words come from src/content. */
 export default function Home() {
-  const real = reviews.length > 0;
   return (
     <>
       <section className="hero sec" data-ground="deep" data-tone="deep" data-world="field">
@@ -188,17 +186,17 @@ export default function Home() {
         </div>
       </section>
 
-      {(real || !hidePlaceholders) && (
-        <section className="sec rev-sec" data-tone="chalk" aria-labelledby="rev-title">
+      {reviews.length > 0 && (
+        <section id="reviews" className="sec rev-sec" data-tone="chalk" aria-labelledby="rev-title">
           <Edge />
           <div className="wrap rev-wrap">
             <div className="rev-head">
               <h2 id="rev-title" className="head" data-lines>
                 What clients say
               </h2>
-              <p className="lead">Reviews from Fiverr, copied word for word.</p>
+              <p className="lead">Written to Ikram on Fiverr, copied word for word.</p>
             </div>
-            <Reviews items={real ? reviews : reviewPlaceholders} />
+            <Reviews items={reviews} />
             <TalkLink className="btn btn-main btn-wide">Let&apos;s talk about yours</TalkLink>
           </div>
         </section>

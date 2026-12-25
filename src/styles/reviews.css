@@ -1,0 +1,432 @@
+.rev-head .lead {
+  text-wrap: balance;
+}
+
+/* Reviews: solid plates in a 3D ring. The front plate stands flat, so its words stay sharp. */
+.rev {
+  --w: min(78vw, 340px);
+  --h: 510px;
+  --lift: 96px;
+  --step: calc(360deg / var(--n));
+  /* The plates stand edge to edge with a small gap */
+  --r: calc(var(--w) / 2 / tan(180deg / var(--n)) * 1.09);
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 30px;
+  justify-items: center;
+  width: 100%;
+}
+/* As wide as the window. The eye is a little above the ring, so the far plates show over the front one. */
+.rev-stage {
+  position: relative;
+  justify-self: start;
+  width: 100vw;
+  margin-left: calc(50% - 50vw);
+  height: calc(var(--h) + var(--lift) + 34px);
+  margin-top: -20px;
+  overflow: clip;
+  perspective: 800px;
+  perspective-origin: 50% -40px;
+  touch-action: pan-y;
+  user-select: none;
+  -webkit-user-select: none;
+  cursor: grab;
+}
+.rev-stage:active {
+  cursor: grabbing;
+}
+.rev-ring {
+  --drag: 0;
+  position: absolute;
+  left: calc(50% - var(--w) / 2);
+  top: var(--lift);
+  width: var(--w);
+  height: var(--h);
+  transform-style: preserve-3d;
+  transform: translateZ(calc(var(--r) * -1))
+    rotateY(calc((var(--drag) - var(--turn)) * var(--step)));
+  transition: transform 1100ms var(--ease-set);
+  will-change: transform;
+}
+.rev-ring[data-drag] {
+  transition: none;
+}
+
+/* One plate: a front, a back and three sides */
+.rev-card {
+  --d: 20px;
+  --tone: color-mix(in srgb, var(--face), var(--bg) calc(var(--far) * 26%));
+  position: absolute;
+  inset: 0;
+  margin: 0;
+  background: var(--tone);
+  color: #e6eff6;
+  transform-style: preserve-3d;
+  transform: rotateY(calc(var(--k) * var(--step))) translateZ(var(--r));
+  transition: transform 1400ms var(--ease-set);
+  text-align: left;
+}
+.rev-card[data-now="false"] {
+  cursor: pointer;
+}
+.rev-ring[data-wait] .rev-card {
+  transform: rotateY(calc(var(--k) * var(--step) - 150deg)) translateZ(calc(var(--r) * 0.16));
+}
+.rev-card[data-face="0"] {
+  --face: #74182a;
+}
+.rev-card[data-face="1"] {
+  --face: #3b0a16;
+}
+.rev-card[data-face="2"] {
+  --face: #551425;
+}
+.rev-card > i {
+  position: absolute;
+  left: 0;
+  top: 0;
+  transform-origin: 0 0;
+  background: color-mix(in srgb, var(--tone) 66%, #1c0308);
+}
+.rev-card > i:nth-child(1),
+.rev-card > i:nth-child(2) {
+  width: var(--d);
+  height: 100%;
+  transform: rotateY(90deg);
+}
+.rev-card > i:nth-child(2) {
+  left: 100%;
+}
+.rev-card > i:nth-child(3) {
+  width: 100%;
+  height: var(--d);
+  transform: rotateX(-90deg);
+  background: color-mix(in srgb, var(--tone) 82%, #cfe3f2);
+}
+.rev-card > i:nth-child(4) {
+  width: 100%;
+  height: 100%;
+  transform: translateZ(calc(var(--d) * -1));
+}
+
+/* What is written on it */
+.rev-in {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  gap: 16px;
+  padding: 24px 22px;
+  text-align: center;
+  backface-visibility: hidden;
+  transition: opacity 700ms linear;
+}
+.rev-card[data-now="false"] .rev-in {
+  opacity: calc(0.62 - var(--far) * 0.6);
+}
+/* Plates on the far half show their backs, so their words need not be drawn */
+.rev-card[data-far="true"] .rev-in {
+  visibility: hidden;
+}
+.rev-top {
+  display: grid;
+  justify-items: center;
+  gap: 10px;
+}
+.rev-stars {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  color: #ffc23a;
+}
+.rev-stars svg {
+  width: 25px;
+  height: 25px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.6;
+}
+.rev-stars svg[data-on="true"] {
+  fill: currentColor;
+}
+.rev-stars b {
+  margin-left: 7px;
+  font-stretch: 118%;
+  font-weight: 800;
+  font-size: 22px;
+  line-height: 1;
+}
+.rev-real {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font-weight: 650;
+  font-size: 14px;
+  white-space: nowrap;
+}
+.rev-real .seal {
+  width: 21px;
+}
+.rev-card blockquote {
+  align-self: center;
+  margin: 0;
+  font-weight: 600;
+  line-height: 1.36;
+  text-wrap: pretty;
+}
+.rev-card blockquote[data-size="s"] {
+  font-size: 24px;
+  line-height: 1.26;
+}
+.rev-card blockquote[data-size="m"] {
+  font-size: 18.5px;
+}
+.rev-card blockquote[data-size="l"] {
+  font-size: 16px;
+}
+.rev-card figcaption {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  padding-top: 16px;
+  border-top: 1px solid rgb(207 227 242 / 0.3);
+  text-align: left;
+  line-height: 1.25;
+}
+.rev-card figcaption b {
+  display: block;
+  font-stretch: 112%;
+  font-weight: 750;
+  font-size: 18px;
+}
+.rev-from {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 5px;
+  font-size: 15px;
+}
+.rev-from img {
+  width: auto;
+  height: 14px;
+}
+.rev-face {
+  flex: none;
+  width: 56px;
+  aspect-ratio: 1;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  border-radius: 50%;
+  background: #cfe3f2;
+  color: #3b0a16;
+  font-stretch: 118%;
+  font-weight: 800;
+  font-size: 23px;
+  line-height: 1;
+  text-transform: uppercase;
+}
+/* The photos were round on Fiverr. A little larger hides their old edge. */
+.rev-face img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transform: scale(1.05);
+}
+
+/* Arrows, faces and count */
+.rev-bar {
+  display: grid;
+  grid-template-columns: 50px 1fr 50px;
+  gap: 22px 12px;
+  align-items: center;
+  justify-items: center;
+  width: 100%;
+  max-width: 440px;
+}
+.rev-who {
+  grid-column: 1 / -1;
+  grid-row: 1;
+  display: grid;
+  grid-template-columns: repeat(6, auto);
+  gap: 8px;
+}
+.rev-who button {
+  display: block;
+  padding: 3px;
+  border: 3px solid transparent;
+  border-radius: 50%;
+  transition:
+    border-color var(--quick) linear,
+    transform var(--move) var(--ease-set);
+}
+.rev-who .rev-face {
+  width: 38px;
+  font-size: 17px;
+  background: var(--fg);
+  color: var(--bg);
+}
+.rev-who [aria-current="true"] {
+  border-color: #f24424;
+  transform: scale(1.12);
+}
+.rev-prev {
+  grid-column: 1;
+}
+.rev-nav {
+  grid-column: 2;
+  grid-row: 2;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+.rev-next {
+  grid-column: 3;
+}
+.rev-count {
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+.rev-stop {
+  width: 44px;
+  height: 44px;
+  display: grid;
+  place-items: center;
+}
+.rev-stop svg {
+  width: 14px;
+  height: 14px;
+}
+@media (hover: hover) {
+  .rev-who button:hover {
+    border-color: var(--fg);
+  }
+  .rev-who [aria-current="true"]:hover {
+    border-color: #f24424;
+  }
+}
+
+@media (min-width: 700px) {
+  .rev {
+    --w: 540px;
+    --h: 440px;
+    --lift: 138px;
+    gap: 34px;
+  }
+  .rev-stage {
+    perspective: 1400px;
+    perspective-origin: 50% -56px;
+  }
+  .rev-card {
+    --d: 30px;
+  }
+  .rev-in {
+    gap: 20px;
+    padding: 34px 40px 32px;
+  }
+  .rev-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .rev-stars svg {
+    width: 30px;
+    height: 30px;
+  }
+  .rev-stars b {
+    font-size: 26px;
+  }
+  .rev-real {
+    font-size: 15px;
+  }
+  .rev-card blockquote[data-size="s"] {
+    font-size: 32px;
+  }
+  .rev-card blockquote[data-size="m"] {
+    font-size: 24px;
+    line-height: 1.32;
+  }
+  .rev-card blockquote[data-size="l"] {
+    font-size: 19px;
+  }
+  .rev-card .rev-face {
+    width: 62px;
+    font-size: 26px;
+  }
+  .rev-card figcaption {
+    padding-top: 20px;
+  }
+  .rev-card figcaption b {
+    font-size: 21px;
+  }
+  .rev-from {
+    font-size: 16px;
+  }
+  .rev-bar {
+    grid-template-columns: 64px 1fr 64px;
+    max-width: 620px;
+  }
+  .rev-who {
+    grid-template-columns: repeat(12, auto);
+    gap: 2px;
+  }
+}
+@media (min-width: 900px) {
+  .rev-bar {
+    grid-template-columns: 64px auto 64px;
+    column-gap: 26px;
+    width: auto;
+    max-width: none;
+  }
+  .rev-who {
+    grid-column: 2;
+  }
+  .rev-prev,
+  .rev-next {
+    grid-row: 1;
+  }
+}
+/* Narrow phones: the longest review needs a taller plate */
+@media (max-width: 379px) {
+  .rev {
+    --w: 80vw;
+    --h: 560px;
+  }
+  .rev-in {
+    gap: 12px;
+    padding: 22px 16px;
+  }
+  .rev-card blockquote[data-size="m"] {
+    font-size: 17px;
+  }
+  .rev-card blockquote[data-size="l"] {
+    font-size: 15.5px;
+  }
+}
+/* From here the words start at the left, like the rest of the desktop pages */
+@media (min-width: 1080px) {
+  .rev {
+    --w: 600px;
+  }
+  .rev-in {
+    text-align: left;
+  }
+  .rev-card figcaption {
+    justify-content: flex-start;
+  }
+  .rev-who {
+    gap: 8px;
+  }
+  .rev-who .rev-face {
+    width: 44px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .rev-ring,
+  .rev-card,
+  .rev-card > i,
+  .rev-in {
+    transition: none;
+  }
+}

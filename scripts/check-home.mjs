@@ -299,19 +299,67 @@ if (part !== "1") {
       .evaluate((e) => getComputedStyle(e).transform !== "none"),
   );
 
-  await see(".rev-deck", -0.2);
+  await see(".rev-stage", 0);
   await p.mouse.move(2, 2);
   const n = () => p.locator(".rev-count").textContent();
   const a0 = await n();
-  await p.waitForTimeout(3500);
+  await p.waitForTimeout(6600);
   const a1 = await n();
   say("reviews change by themselves", a0 !== a1, `${a0} then ${a1}`);
   await press(p.getByRole("button", { name: "Stop changing by itself" }));
   const s0 = await n();
-  await p.waitForTimeout(3400);
+  await p.waitForTimeout(6400);
   say("reviews stop", (await n()) === s0);
   await press(p.getByRole("button", { name: "Next review" }));
   say("next review", (await n()) !== s0);
+  await press(p.locator(".rev-who button").nth(4));
+  say(
+    "a face brings its review to the front, and only that one is read out",
+    (await p.locator('.rev-card[aria-hidden="false"]').textContent()).includes("Rebecca H") &&
+      (await n()).startsWith("5 "),
+  );
+  await p.waitForTimeout(1300);
+  await see(".rev-stage", 0);
+  const card = await p.locator(".rev-card[data-now='true']").boundingBox();
+  const y = card.y + card.height * 0.5,
+    x = (part) => card.x + card.width * part;
+  if (phone) {
+    // A real finger, so the browser decides between turning the ring and scrolling the page
+    const cdp = await p.context().newCDPSession(p);
+    const touch = (type, touchPoints) =>
+      cdp.send("Input.dispatchTouchEvent", { type, touchPoints });
+    await touch("touchStart", [{ x: x(0.85), y }]);
+    for (let i = 1; i <= 8; i++) {
+      await touch("touchMove", [{ x: x(0.85 - i * 0.09), y }]);
+      await p.waitForTimeout(20);
+    }
+    await touch("touchEnd", []);
+  } else {
+    await p.mouse.move(x(0.85), y);
+    await p.mouse.down();
+    await p.mouse.move(x(0.1), y, { steps: 8 });
+    await p.mouse.up();
+  }
+  await p.waitForTimeout(200);
+  say("dragging turns the ring to the next review", (await n()).startsWith("6 "), await n());
+  await p.mouse.move(2, 2);
+  say(
+    "every review fits its card, one for each client",
+    await p.evaluate(() => {
+      const cards = [...document.querySelectorAll(".rev-card")];
+      const names = cards.map((c) => c.querySelector("figcaption b").textContent);
+      return (
+        new Set(names).size === cards.length &&
+        cards.every((c) => {
+          const [top, quote, who] = c.querySelector(".rev-in").children;
+          return (
+            quote.offsetTop >= top.offsetTop + top.offsetHeight &&
+            quote.offsetTop + quote.offsetHeight <= who.offsetTop
+          );
+        })
+      );
+    }),
+  );
   if (phone) {
     const y = await p.evaluate(() => {
       const l = document.querySelector(".us-more").getBoundingClientRect(),
@@ -324,7 +372,7 @@ if (part !== "1") {
   say(
     "experience tags and the seller badge",
     (await p.locator(".fd-tags li").allTextContents()).join(" / ") ===
-      "3 years of experience / 6 years of experience / Level 2 seller on Fiverr",
+      "3 years of experience / 8+ years of experience / Level 2 seller on Fiverr",
   );
   await see(".faq-sec", 0.05);
   say(

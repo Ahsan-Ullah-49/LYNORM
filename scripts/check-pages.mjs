@@ -88,7 +88,7 @@ async function visit(path) {
         b.right > vw + 2 &&
         s.position !== "absolute" &&
         !e.closest(
-          "svg, .hero h1, [data-cursor-drag], .stage, .rec, .edge, .peek, .rev-deck, .slab, .stage-top, .film, .door",
+          "svg, .hero h1, [data-cursor-drag], .stage, .rec, .edge, .peek, .rev-stage, .slab, .stage-top, .film, .door",
         )
       )
         out.wide.push(e.className || e.tagName);

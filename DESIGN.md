@@ -114,6 +114,8 @@ Every hover also works with keyboard focus and has a visible touch version.
 
 **Service pictures** exist in a tall, a wide and (for the lead three) a square cut. Use the cut that fits the frame, so the subject is never cut off.
 
+**Reviews:** twelve solid plates stand in a 3D ring, seen from a little above, so the far plates rise behind the front one. The front plate stands flat and holds the whole review: gold stars, the words, then the photo, name and flag. The ring turns every 6 seconds, rests under the pointer, and can be dragged or turned with the arrows and the row of faces. Gold (`#ffc23a`) is used for stars and nowhere else.
+
 **Phone:** 45% of the blocks, no shadows, 1.5 pixel ratio at most, smoothed touch scrolling. Services become a deck of cards that stack while you scroll.
 
 **Phone and tablet layout, below 1080 px:** words and buttons are centered. A section reads words, picture, buttons, in that order. On phones the main buttons are as wide as the page. Marks at the end of a row stay at the edge. Form labels, legal text and chat bubbles start at the left, because they are read or filled in line by line. All of it is in `src/styles/small.css`, so desktop is never touched.

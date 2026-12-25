@@ -10,7 +10,8 @@ The website of LYNORM, a remote studio for web development, AI automation and vi
 | Norm, the assistant with prepared answers | Built |
 | Contact form with checks, limits and storage on the server | Built |
 | Email and Google Sheet accounts for the form | To be connected |
-| Projects and reviews | Samples and placeholders, to be replaced with real ones |
+| Projects | Samples, to be replaced with real ones |
+| Reviews | Twelve real reviews from Fiverr |
 | Legal details and hosting | To be added |
 
 `npm run check:launch` prints what is still missing.

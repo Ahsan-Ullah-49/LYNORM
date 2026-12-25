@@ -38,10 +38,6 @@ const must: [boolean, string][] = [
     "Email sending, SMTP_USER and SMTP_PASS (.env.local or hosting panel)",
   ],
   [
-    env.NEXT_PUBLIC_HIDE_PLACEHOLDERS === "1",
-    "NEXT_PUBLIC_HIDE_PLACEHOLDERS=1, so empty sections are hidden",
-  ],
-  [
     /^[12]$/.test(env.TRUST_PROXY || ""),
     "TRUST_PROXY=1 on Hostinger, so message limits apply per visitor",
   ],

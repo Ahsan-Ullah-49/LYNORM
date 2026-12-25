@@ -33,6 +33,7 @@ function boxes(limit: number): Box[] {
   )) {
     const r = el.getBoundingClientRect();
     if (r.left >= limit || r.right <= 0 || r.bottom <= 0 || r.top >= H || !r.width) continue;
+    if (el.closest(".rev-ring")) continue;
     // The real lines of text, because a paragraph's own box is as wide as its column
     for (const n of el.childNodes) {
       if (n.nodeType !== 3 || !n.nodeValue?.trim()) continue;
@@ -41,6 +42,15 @@ function boxes(limit: number): Box[] {
         if (q.left < limit && q.right > 0 && q.width > 1)
           out.push({ l: q.left, t: q.top, r: q.right, b: q.bottom, hard: false });
     }
+  }
+  // The review ring turns while he looks, so the place of its front card counts and not the words
+  const ring = document.querySelector<HTMLElement>(".rev-ring");
+  if (ring) {
+    const r = ring.parentElement!.getBoundingClientRect(),
+      t = r.top + ring.offsetTop,
+      b = t + ring.offsetHeight;
+    if (b > 0 && t < H && ring.offsetLeft < limit)
+      out.push({ l: ring.offsetLeft, t, r: limit, b, hard: false });
   }
   const bar = document.querySelector(".head-bar");
   if (bar) {

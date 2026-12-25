@@ -193,7 +193,7 @@ const general: Answer[] = [
     id: "experience",
     q: "How much experience do you have?",
     k: "years tajurba experienced clients projects numbers track record history many completed",
-    a: `Before LYNORM, our founders delivered ${record[0].to.toLocaleString("en-US")}+ projects for ${record[1].to}+ clients on Fiverr. Ikram has 6 years of experience and Ahsan has 3.`,
+    a: `Before LYNORM, our founders delivered ${record[0].to.toLocaleString("en-US")}+ projects for ${record[1].to}+ clients on Fiverr. Ikram has 8+ years of experience and Ahsan has 3.`,
     acts: [go("About us", "/about")],
     next: ["reviews", "work"],
   },
@@ -270,7 +270,8 @@ const general: Answer[] = [
     id: "reviews",
     q: "Do you have client reviews?",
     k: "testimonials feedback rating stars fiverr references proof happy clients",
-    a: "Our founders earned their reviews on Fiverr, and Ikram holds a Level 2 seller profile there. We're adding selected ones to this site in the clients' own words.",
+    a: "Yes. Ikram's clients reviewed the work on Fiverr, and a dozen of those reviews are on our home page in the clients' own words.",
+    acts: [go("Read the reviews", "/#reviews")],
     next: ["experience", "work"],
   },
   {
