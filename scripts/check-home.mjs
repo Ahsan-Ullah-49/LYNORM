@@ -315,6 +315,12 @@ if (part !== "1") {
       x: new DOMMatrix(getComputedStyle(e).transform).e,
       state: getComputedStyle(e).animationPlayState,
     }));
+  // They only run while they are on screen
+  const toLogos = async () => {
+    await p.locator(".trail").evaluate((e) => e.scrollIntoView({ block: "center" }));
+    await p.waitForTimeout(1500);
+  };
+  await toLogos();
   const t0 = await track();
   await p.waitForTimeout(500);
   const t1 = await track();
@@ -330,8 +336,40 @@ if (part !== "1") {
     }),
   );
   await press(p.getByRole("button", { name: "Change by itself" }));
-  await p.waitForTimeout(700);
-  say("the logos run again", (await track()).x < t1.x);
+  await toLogos();
+  say("the logos run again", (await track()).x !== t1.x && (await track()).state === "running");
+  // Header and WhatsApp: away on the way down, back when the page rests, there on the way up
+  const fixed = () =>
+    p.evaluate(() => {
+      const wa = document.querySelector(".dock").getBoundingClientRect();
+      return [
+        document.querySelector(".head-row").getBoundingClientRect().bottom > 20,
+        wa.top < innerHeight - 20,
+      ].join();
+    });
+  const roll = async (d) => {
+    for (let i = 0; i < 9; i++) {
+      await p.mouse.wheel(0, d);
+      await p.waitForTimeout(90);
+    }
+  };
+  await roll(-150);
+  say("header and WhatsApp stay on the way up", (await fixed()) === "true,true");
+  await roll(150);
+  say("header and WhatsApp leave on the way down", (await fixed()) === "false,false");
+  await p.waitForTimeout(2200);
+  say("header and WhatsApp return when the page rests", (await fixed()) === "true,true");
+  say(
+    "the header stands on its glass plate",
+    await p.evaluate(() => {
+      const g = document.querySelector(".head-glass").getBoundingClientRect();
+      const inside = [".head-logo", ".head-end"].every((s) => {
+        const r = document.querySelector(".head-row > " + s).getBoundingClientRect();
+        return r.left >= g.left && r.right <= g.right && r.top >= g.top && r.bottom <= g.bottom;
+      });
+      return inside && g.width < innerWidth;
+    }),
+  );
   await press(p.getByRole("button", { name: "Stop changing by itself" }));
   await press(p.getByRole("button", { name: "Next review" }));
   say("next review", (await n()) !== s0);
@@ -403,7 +441,7 @@ if (part !== "1") {
   say(
     "experience tags and the seller badge",
     (await p.locator(".fd-tags li").allTextContents()).join(" / ") ===
-      "3 years of experience / 8+ years of experience / Level 2 seller on Fiverr",
+      "8+ years of experience / Level 2 seller on Fiverr / 3 years of experience",
   );
   await see(".faq-sec", 0.05);
   say(

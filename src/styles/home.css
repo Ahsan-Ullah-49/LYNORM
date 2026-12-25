@@ -1159,7 +1159,8 @@
     grid-template-columns: minmax(0, 6fr) minmax(0, 7fr);
     grid-template-rows: auto minmax(0, 1fr);
     gap: 20px clamp(40px, 5vw, 72px);
-    padding-block: 40px 36px;
+    /* The header comes back whenever the page rests, so stuck parts leave room for it */
+    padding-block: calc(var(--header) + 12px) 24px;
   }
   .ai-chat {
     --d: 16px;
@@ -1190,7 +1191,7 @@
     font-size: 18px;
   }
   .wf {
-    --m: min(100%, calc((100svh - 358px) * 1.45));
+    --m: min(100%, calc((100svh - 382px) * 1.45));
     align-self: start;
     gap: 18px;
   }
@@ -1265,7 +1266,7 @@ html:not([data-theme="light"]) .picks-sec > .edge {
 }
 .svc-list li {
   position: sticky;
-  top: calc(14px + var(--i) * 9px);
+  top: calc(var(--header) + 6px + var(--i) * 9px);
   margin-bottom: 22px;
 }
 .svc-list li::before {
@@ -1453,24 +1454,25 @@ html:not([data-theme="light"]) .picks-sec > .edge {
     transform: translateX(14px);
   }
 }
-/* Maroon rises over the whole row, cut at the brand angle */
+/* A color comes down over the whole row, cut at the brand angle: maroon on light, white on maroon */
 @media (min-width: 1080px) {
   .svc-list a::before {
     content: "";
     position: absolute;
     z-index: -1;
     inset: 0 -26px;
-    background: #74182a;
-    clip-path: polygon(
-      0 calc(100% + 2px),
-      100% calc(100% + 92px),
-      100% calc(100% + 93px),
-      0 calc(100% + 93px)
-    );
+    background: var(--fall);
+    clip-path: polygon(0 -93px, 100% -93px, 100% -92px, 0 -2px);
     transition: clip-path 560ms var(--ease-set);
   }
   .svc-list a {
+    --fall: #74182a;
+    --on: #e2eef7;
     isolation: isolate;
+  }
+  html[data-theme="light"] .svc-list a {
+    --fall: #f3f6f6;
+    --on: #3b0a16;
   }
   .svc-name,
   .svc-line {
@@ -1479,18 +1481,18 @@ html:not([data-theme="light"]) .picks-sec > .edge {
       transform var(--move) var(--ease-set);
   }
   .svc-list a:focus-visible::before {
-    clip-path: polygon(0 -90px, 100% 0, 100% calc(100% + 93px), 0 calc(100% + 93px));
+    clip-path: polygon(0 -93px, 100% -93px, 100% 100%, 0 calc(100% + 90px));
   }
   .svc-list a:focus-visible > :is(.svc-name, .svc-line) {
-    color: #e2eef7;
+    color: var(--on);
   }
 }
 @media (hover: hover) and (min-width: 1080px) {
   .svc-list a:hover::before {
-    clip-path: polygon(0 -90px, 100% 0, 100% calc(100% + 93px), 0 calc(100% + 93px));
+    clip-path: polygon(0 -93px, 100% -93px, 100% 100%, 0 calc(100% + 90px));
   }
   .svc-list a:hover > :is(.svc-name, .svc-line) {
-    color: #e2eef7;
+    color: var(--on);
   }
   .svc-list a:hover .svc-name {
     transform: translateX(14px);

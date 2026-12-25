@@ -4,7 +4,8 @@ import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { services } from "@/content/services";
 import { nav, site } from "@/content/site";
-import { lockScroll } from "@/lib/ui";
+import { lockScroll, watchTravel } from "@/lib/ui";
+import { HeadGlass } from "./HeadGlass";
 import { NavServices } from "./NavServices";
 import { Logo } from "./ui/Logo";
 import { Roll } from "./ui/Roll";
@@ -19,23 +20,25 @@ export function Header() {
   const menu = useRef<HTMLDialogElement>(null);
   const [open, setOpen] = useState(false);
 
-  // Solid once the page moves. Hides on the way down, returns on the way up.
+  // Gathers on its glass plate once the page moves.
   useEffect(() => {
-    let last = window.scrollY;
-    const onScroll = () => {
-      const y = window.scrollY;
-      const el = bar.current;
-      if (!el) return;
-      el.dataset.solid = String(y > 40);
-      if (Math.abs(y - last) > 6) {
-        el.dataset.away = String(y > last && y > 400 && !el.contains(document.activeElement));
-        last = y;
-      }
+    const solid = () => {
+      if (bar.current) bar.current.dataset.solid = String(window.scrollY > 40);
     };
-    onScroll();
-    window.addEventListener("scroll", onScroll, { passive: true });
-    return () => window.removeEventListener("scroll", onScroll);
+    solid();
+    window.addEventListener("scroll", solid, { passive: true });
+    return () => window.removeEventListener("scroll", solid);
   }, []);
+
+  // Steps aside while you scroll down. Not while someone is using it with the keyboard.
+  useEffect(
+    () =>
+      watchTravel((away) => {
+        const el = bar.current;
+        if (el) el.dataset.away = String(away && !el.contains(document.activeElement));
+      }),
+    [],
+  );
 
   // The dialog closes after its leaving animation.
   const close = () => {
@@ -62,6 +65,7 @@ export function Header() {
   return (
     <header className="head-bar" ref={bar} data-tone="deep">
       <div className="wrap head-row">
+        <HeadGlass />
         <Link href="/" className="head-logo" aria-label="LYNORM home">
           <Logo />
         </Link>

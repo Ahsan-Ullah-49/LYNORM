@@ -126,7 +126,7 @@ Open `src/content/about.ts`.
 
 - `reviews`: one review for each client, in the client's exact words, spelling included. Give the name, the country, the stars (`rating`) and the `flag`, a file in `public/flags/`. `photo` is a square WebP in `public/reviews/`, about 144 pixels. Leave it out and the card shows the first letter of the name. Every review gets the same card.
 - `clients`: the logos that run past under the reviews. They must be dark or colored, for a light ground. The files are in `public/clients/`. Never write a review for a client. When one sends their own words, add them to `reviews`.
-- `founders`: put photos in `public/team/` and write the path in `photo`, for example `"/team/ahsan-ullah-afzal.webp"`. WebP or JPG, portrait shape, about 900 by 1,125 pixels. The large originals are in `scripts/art/raw/team/`, because everything in `public/` can be opened by anyone.
+- `founders`: put photos in `public/team/` and write the path in `photo`, for example `"/team/ahsan-ullah-office.webp"`. WebP or JPG, portrait shape, about 900 by 1,125 pixels. The large originals are in `scripts/art/raw/team/`, because everything in `public/` can be opened by anyone.
 - `record` and `level`: check the numbers and the seller level against the Fiverr profile. Its address is in `profile`.
 
 ## 6. The assistant

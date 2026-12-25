@@ -757,7 +757,7 @@
 }
 .va-list li {
   position: sticky;
-  top: calc(20px + var(--i) * var(--lip));
+  top: calc(var(--header) + 4px + var(--i) * var(--lip));
   --lip: clamp(56px, 5.6vw, 92px); /* All four let go together at the end */
   margin-bottom: calc((3 - var(--i)) * var(--lip));
   display: grid;

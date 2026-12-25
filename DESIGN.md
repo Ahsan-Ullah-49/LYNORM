@@ -98,11 +98,13 @@ Shape rules: square corners, 4 px on controls, and a 45 degree cut only on thing
 | Main button | A wedge fills it along 45 degrees and the label rolls |
 | Text link | Underline is set from the left |
 | Project | The corner is cut at 45 degrees and shows the open mark |
-| Service row | A dark plate slides in along 45 degrees and the picture beside the list changes |
+| Service row | A color comes down over the row with a slanted edge, maroon in the dark theme and white in the light one, and the picture beside the list changes |
 | Menu word | The word rolls over to its orange copy |
 | Footer name | Letters near the pointer shrink |
 
 Every hover also works with keyboard focus and has a visible touch version.
+
+**Header:** full width and clear at the top of a page. Once the page moves it gathers on a smaller plate of liquid glass with two corners cut at 45 degrees: the links keep their places, the logo and the buttons come in. The rim bends what passes behind it (Chromium only, other browsers show blurred glass). The plate is light over light sections and dark over dark ones, and the page you are on gets an orange mark, so the words stay readable over anything. The header and the WhatsApp button leave while you scroll down, return as soon as the page stands still, and stay while you scroll up.
 
 **At rest:** the opening field breathes slightly. Norm looks around the left edge with both hands on it, as if the screen had a wall there. He takes the place where he covers the least text and steps back so first letters stay readable. He hides while the page scrolls and leaves the end of the page to the name in the footer.
 

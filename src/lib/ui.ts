@@ -31,6 +31,28 @@ export function track(name: string, data: Record<string, string> = {}): boolean 
   if (name === "whatsapp_open" || name === "call_open") w.fbq?.("track", "Contact");
   return Boolean(w.gtag);
 }
+/**
+ * Tells when the fixed parts of the page should step aside: true while the visitor scrolls down,
+ * false on the way up and as soon as the page stands still. Returns a function that ends it.
+ */
+export function watchTravel(tell: (away: boolean) => void) {
+  if (prefersStill()) return () => {};
+  let last = window.scrollY,
+    rest: ReturnType<typeof setTimeout>;
+  const onScroll = () => {
+    const y = window.scrollY;
+    clearTimeout(rest);
+    rest = setTimeout(() => tell(false), 240);
+    if (Math.abs(y - last) < 5) return;
+    tell(y > last && y > 80);
+    last = y;
+  };
+  window.addEventListener("scroll", onScroll, { passive: true });
+  return () => {
+    clearTimeout(rest);
+    window.removeEventListener("scroll", onScroll);
+  };
+}
 /** Pause and resume smooth scrolling while a panel is open. */
 export function lockScroll(lock: boolean) {
   window.dispatchEvent(new CustomEvent("lynorm:lock", { detail: lock }));

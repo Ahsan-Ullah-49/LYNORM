@@ -773,7 +773,7 @@ html[data-theme="light"] .sg-dark {
   height: 100svh;
   display: grid;
   grid-template: auto minmax(0, 1fr) / minmax(0, 1fr);
-  padding-block: clamp(34px, 7svh, 88px) clamp(30px, 6svh, 72px);
+  padding-block: max(calc(var(--header) + 14px), 7svh) clamp(24px, 5svh, 72px);
 }
 .rl[data-on="true"] .rl-list {
   flex-wrap: nowrap;

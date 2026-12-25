@@ -3,7 +3,7 @@ import dynamic from "next/dynamic";
 import { usePathname } from "next/navigation";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { whatsappLink } from "@/content/site";
-import { openTalk, prefersStill, track } from "@/lib/ui";
+import { openTalk, prefersStill, track, watchTravel } from "@/lib/ui";
 import type { Mood, Norm, Place } from "@/three/norm";
 import { findSpot, type Spot } from "./spot";
 
@@ -178,29 +178,25 @@ export function Dock() {
     if (place === "peek" && near) norm.current?.mood("wave");
   }, [place, near, open, live]);
 
-  // On a phone the dock steps aside while you read down. It returns when you scroll up or reach the end.
-  // At the top of the home page the two main buttons do its job.
+  // The dock steps aside while you scroll down and returns when the page stands still or goes up.
+  // On a phone the two main buttons do its job at the top of the home page.
   useEffect(() => {
-    if (!window.matchMedia("(max-width: 759px)").matches) return;
-    let y = window.scrollY;
+    const phone = window.matchMedia("(max-width: 759px)");
     const hero = () =>
-      Boolean(document.querySelector(".hero")) && window.scrollY < window.innerHeight * 0.5;
-    const scroll = () => {
-      const now = window.scrollY,
-        d = now - y;
-      if (hero()) {
-        y = now;
-        setAway(true);
-        return;
-      }
-      if (Math.abs(d) < 10) return;
-      y = now;
-      setAway(d > 0 && now + window.innerHeight < document.documentElement.scrollHeight - 80);
+      phone.matches &&
+      Boolean(document.querySelector(".hero")) &&
+      window.scrollY < window.innerHeight * 0.5;
+    const place = () => {
+      if (hero()) setAway(true);
     };
     // eslint-disable-next-line react-hooks/set-state-in-effect -- depends on the page just opened
     setAway(hero());
-    window.addEventListener("scroll", scroll, { passive: true });
-    return () => window.removeEventListener("scroll", scroll);
+    const end = watchTravel((down) => setAway(down || hero()));
+    window.addEventListener("scroll", place, { passive: true });
+    return () => {
+      end();
+      window.removeEventListener("scroll", place);
+    };
   }, [path]);
 
   const show = useCallback((text?: string) => {

@@ -57,6 +57,15 @@ html[data-theme="light"] .head-bar .btn-main {
   --b-fill: #3b0a16;
   --b-on: #cfe3f2;
 }
+/* On the glass plate the tone follows the section below, not the theme */
+html .head-bar[data-tone="lacquer"] .btn-main {
+  --b-fill: #cfe3f2;
+  --b-on: #3b0a16;
+}
+html .head-bar[data-tone="plaster"] .btn-main {
+  --b-fill: #3b0a16;
+  --b-on: #cfe3f2;
+}
 /* Filled first, light on hover */
 .btn-solid {
   --b-bg: #74182a;

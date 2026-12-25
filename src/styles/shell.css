@@ -4,24 +4,146 @@
   inset: 0 0 auto;
   z-index: 60;
   background: transparent;
-  transition: transform var(--move) var(--ease-set);
+  color: var(--fg);
+  /* Only the plate and what stands on it take the pointer, the page beside it stays usable */
+  pointer-events: none;
+  transition:
+    transform var(--move) var(--ease-set),
+    color 240ms linear;
 }
-.head-bar::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  background: var(--bg);
-  border-bottom: 1px solid var(--line);
-  opacity: 0;
-  transition: opacity var(--quick) linear;
-}
-.head-bar[data-solid="true"]::before {
-  opacity: 1;
+.head-row > *,
+.menu {
+  pointer-events: auto;
 }
 .head-bar[data-away="true"] {
   transform: translateY(-101%);
 }
+/*
+ * Liquid glass: the full-width bar gathers on a smaller plate once the page moves. The links stay
+ * where they are, the logo and the buttons come in. HeadGlass.tsx measures --pull, --from and --to,
+ * picks a light or dark tone and draws the lens that bends the page along the rim.
+ */
+.head-glass {
+  --cut: 14px;
+  --tint: rgb(59 10 22 / 0.66);
+  --rim: rgb(207 227 242 / 0.85);
+  --rim-low: rgb(207 227 242 / 0.2);
+  position: absolute;
+  z-index: -1;
+  left: calc(var(--from, 0px) - var(--pad));
+  right: calc(var(--to, 0px) - var(--pad));
+  top: calc(50% - var(--plate) / 2 + var(--dip));
+  height: var(--plate);
+  background: linear-gradient(180deg, rgb(255 255 255 / 0.16), transparent 46%), var(--tint);
+  -webkit-backdrop-filter: blur(5px) saturate(1.5);
+  backdrop-filter: blur(5px) saturate(1.5);
+  clip-path: polygon(
+    var(--cut) 0,
+    100% 0,
+    100% calc(100% - var(--cut)),
+    calc(100% - var(--cut)) 100%,
+    0 100%,
+    0 var(--cut)
+  );
+  opacity: 0;
+  visibility: hidden;
+  transform: translateY(-14px) scaleX(1.14);
+  transition:
+    transform 640ms var(--ease-drop),
+    opacity 260ms linear,
+    background-color 240ms linear,
+    visibility 0s linear 260ms;
+}
+.head-glass[data-lens] {
+  backdrop-filter: blur(3px) url("#head-lens");
+}
+.head-bar[data-tone="plaster"] .head-glass {
+  --tint: rgb(230 235 236 / 0.66);
+  --rim: #fff;
+  --rim-low: rgb(59 10 22 / 0.2);
+}
+/* A hairline of light along the edge, brightest top left and bottom right, also on the cuts */
+.head-glass::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    100deg,
+    var(--rim),
+    var(--rim-low) 26%,
+    var(--rim-low) 74%,
+    var(--rim)
+  );
+  clip-path: polygon(
+    evenodd,
+    var(--cut) 0,
+    100% 0,
+    100% calc(100% - var(--cut)),
+    calc(100% - var(--cut)) 100%,
+    0 100%,
+    0 var(--cut),
+    var(--cut) 0,
+    calc(var(--cut) + 0.5px) 1.2px,
+    1.2px calc(var(--cut) + 0.5px),
+    1.2px calc(100% - 1.2px),
+    calc(100% - var(--cut) - 0.5px) calc(100% - 1.2px),
+    calc(100% - 1.2px) calc(100% - var(--cut) - 0.5px),
+    calc(100% - 1.2px) 1.2px,
+    calc(var(--cut) + 0.5px) 1.2px
+  );
+}
+.head-bar[data-solid="true"] .head-glass {
+  opacity: 1;
+  visibility: visible;
+  transform: none;
+  transition-delay: 0s;
+}
+.head-row > :is(.head-logo, .head-nav, .head-end) {
+  transition: transform 640ms var(--ease-drop);
+}
+.head-bar[data-solid="true"] .head-row > .head-logo {
+  transform: translate(var(--pull, 0px), var(--dip));
+}
+.head-bar[data-solid="true"] .head-row > .head-nav {
+  transform: translateY(var(--dip));
+}
+.head-bar[data-solid="true"] .head-row > .head-end {
+  transform: translate(calc(var(--pull, 0px) * -1), var(--dip));
+}
+/* Anything can pass behind the glass, so the page you are on gets a mark instead of a color */
+.head-bar[data-solid="true"] .head-nav .flip {
+  --hot: var(--fg);
+  position: relative;
+}
+.head-nav .flip::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 4px;
+  height: 4px;
+  background: #f24424;
+  clip-path: polygon(4px 0, 100% 0, calc(100% - 4px) 100%, 0 100%);
+  transform: scaleX(0);
+  transform-origin: 0 50%;
+  transition: transform var(--move) var(--ease-set);
+}
+.head-bar[data-solid="true"] .head-nav .flip[aria-current="page"]::after {
+  transform: none;
+}
+@media (prefers-reduced-transparency: reduce) {
+  .head-glass,
+  .head-glass[data-lens] {
+    --tint: var(--bg);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+}
 .head-row {
+  /* Height of the plate, how far it stands below the middle of the bar, room at its ends */
+  --plate: 52px;
+  --dip: 4px;
+  --pad: 12px;
   position: relative;
   height: var(--header);
   display: flex;
@@ -39,6 +161,9 @@
   width: auto;
 }
 .head-nav {
+  /* The rolling words carry room below them, so the row is set lower to line up with the logo */
+  position: relative;
+  top: 4px;
   display: none;
   gap: 36px;
   font-size: 16px;
@@ -61,6 +186,9 @@
   .head-nav {
     display: flex;
   }
+  .head-row {
+    --pad: 18px;
+  }
   .head-theme {
     display: block;
   }
@@ -69,6 +197,12 @@
   }
   .head-end {
     gap: 14px;
+  }
+}
+@media (min-width: 1080px) {
+  .head-row {
+    --plate: 60px;
+    --pad: 22px;
   }
 }
 .theme-toggle svg {
@@ -572,17 +706,22 @@ html[data-grounds] .sec[data-ground] {
 .ns-drop {
   position: absolute;
   left: -28px;
-  top: calc(50% + var(--header) / 2 - 8px);
+  top: calc(50% + var(--header) / 2 - 12px);
   width: 660px;
   display: grid;
   grid-template-columns: minmax(0, 1fr) 270px;
   background: var(--bg);
   color: var(--fg);
+  pointer-events: auto;
   visibility: hidden;
   clip-path: polygon(0 0, 100% 0, 100% 0, 100% 0, 0 0);
   transition:
     clip-path 340ms var(--ease-set),
     visibility 0s linear 340ms;
+}
+/* Below the glass plate, with a little air between them */
+.head-bar[data-solid="true"] .ns-drop {
+  top: calc(50% + var(--plate) / 2 + 4px);
 }
 .ns[data-open="true"] .ns-drop {
   visibility: visible;

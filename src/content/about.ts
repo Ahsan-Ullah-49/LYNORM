@@ -1,16 +1,6 @@
 /** The two founders, as shown on the home and about pages. */
 export const founders = [
   {
-    name: "Ahsan Ullah",
-    role: "Co-founder",
-    years: "3",
-    badge: "",
-    profile: "",
-    line: "Builds the websites, software and automation.",
-    text: "A developer with 3 years of experience. Ahsan plans how a project will work, builds it and keeps it fast.",
-    photo: "/team/ahsan-ullah-afzal.webp",
-  },
-  {
     name: "Ikram Raza",
     role: "Co-founder",
     years: "8+",
@@ -19,6 +9,16 @@ export const founders = [
     line: "Leads client work, from first message to final files.",
     text: "A freelancer with 8+ years of experience and a Level 2 seller profile on Fiverr. Ikram has spent those years learning what clients need and delivering it.",
     photo: "/team/ikram-raza.webp",
+  },
+  {
+    name: "Ahsan Ullah",
+    role: "Co-founder",
+    years: "3",
+    badge: "",
+    profile: "",
+    line: "Builds the websites, software and automation.",
+    text: "A developer with 3 years of experience. Ahsan plans how a project will work, builds it and keeps it fast.",
+    photo: "/team/ahsan-ullah-office.webp",
   },
 ];
 

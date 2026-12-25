@@ -300,6 +300,21 @@
 }
 
 /* Client logos in a loop. Both ends fade out softly. */
+.trail-set {
+  display: grid;
+  gap: 22px;
+  width: 100%;
+}
+.trail-title {
+  justify-self: center;
+  max-width: 24em;
+  text-align: center;
+  text-wrap: balance;
+  font-size: clamp(19px, 2vw, 27px);
+  font-weight: 750;
+  font-stretch: 112%;
+  line-height: 1.25;
+}
 .trail {
   --widest: 170px;
   --lap: 13s;
@@ -311,10 +326,10 @@
   -webkit-mask-image: linear-gradient(90deg, transparent, #000 16%, #000 84%, transparent);
   mask-image: linear-gradient(90deg, transparent, #000 16%, #000 84%, transparent);
 }
-/* The same slanted rise as the color in the list of services: left side first, right side after */
+/* A slanted rise: left side first, right side after. The loop already runs while they come up. */
 .trail-rise {
   clip-path: polygon(0 -90px, 100% 0, 100% calc(100% + 93px), 0 calc(100% + 93px));
-  transition: clip-path 1000ms var(--ease-set);
+  transition: clip-path 1300ms var(--ease-drop);
 }
 .trail[data-wait] .trail-rise {
   clip-path: polygon(
@@ -329,10 +344,11 @@
   display: flex;
   width: max-content;
   padding-block: 10px;
-  animation: trail var(--lap) linear 850ms infinite;
+  animation: trail var(--lap) linear infinite;
 }
+/* Out of sight it only holds its place, so it is moving from the first moment it shows */
 .trail[data-wait] .trail-track {
-  animation: none;
+  animation-play-state: paused;
 }
 .trail-track ul {
   display: flex;
@@ -344,7 +360,7 @@
 .trail-track li {
   flex: none;
   padding-inline: 24px;
-  transition: transform 1000ms var(--ease-set);
+  transition: transform 1300ms var(--ease-drop);
 }
 .trail[data-wait] li {
   transform: translateY(70px);
@@ -373,11 +389,6 @@
 /* The stop button of the reviews stops the logos too */
 .rev-sec:has(.rev-stop[data-off="true"]) .trail-track {
   animation-play-state: paused;
-}
-@media (hover: hover) {
-  .trail:hover .trail-track {
-    animation-play-state: paused;
-  }
 }
 
 /* Large quote marks behind the section. They drift a little against the page while it scrolls. */
