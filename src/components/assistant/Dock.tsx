@@ -22,7 +22,6 @@ const WA =
 export function Dock() {
   const [open, setOpen] = useState(false);
   const [used, setUsed] = useState(false);
-  const [ask, setAsk] = useState<{ text: string; n: number } | null>(null);
   const [live, setLive] = useState(false);
   const [away, setAway] = useState(false);
   const [solid, setSolid] = useState(false);
@@ -199,10 +198,9 @@ export function Dock() {
     };
   }, [path]);
 
-  const show = useCallback((text?: string) => {
+  const show = useCallback(() => {
     setUsed(true);
     setOpen(true);
-    if (text) setAsk((a) => ({ text, n: (a?.n || 0) + 1 }));
     track("assistant_open");
   }, []);
   /** Closes the panel and gives the focus back to Norm. */
@@ -210,17 +208,12 @@ export function Dock() {
     setOpen(false);
     if (focus) requestAnimationFrame(() => button.current?.focus({ preventScroll: true }));
   }, []);
-  // Other parts of the site can open the panel. The contact panel closes it.
+  // The contact panel closes this one.
   useEffect(() => {
-    const on = (e: Event) => show((e as CustomEvent<string | undefined>).detail);
     const talk = () => setOpen(false);
-    window.addEventListener("lynorm:ask", on);
     window.addEventListener("lynorm:talk", talk);
-    return () => {
-      window.removeEventListener("lynorm:ask", on);
-      window.removeEventListener("lynorm:talk", talk);
-    };
-  }, [show]);
+    return () => window.removeEventListener("lynorm:talk", talk);
+  }, []);
   // Following a link on a small screen should show the new page, not the panel.
   useEffect(() => {
     // eslint-disable-next-line react-hooks/set-state-in-effect -- reacts to a page change
@@ -312,9 +305,7 @@ export function Dock() {
           <b>Hi, I&apos;m Norm.</b> Ask me anything
         </span>
       </button>
-      {used && (
-        <Panel open={open} ask={ask} live={live && solid} onClose={hide} seat={seat} mood={mood} />
-      )}
+      {used && <Panel open={open} live={live && solid} onClose={hide} seat={seat} mood={mood} />}
     </section>
   );
 }

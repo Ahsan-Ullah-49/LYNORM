@@ -1,6 +1,6 @@
 /** Sends one test message to the founders themselves, the same way the contact form does. Run: npm run check:mail */
 import nextEnv from "@next/env";
-import { deliverLead } from "../src/lib/leads.server";
+import { deliverLead } from "../../src/lib/leads.server";
 
 // The same loader as the site, so a password with # or $ is read the same way.
 nextEnv.loadEnvConfig(process.cwd(), false, { info: () => {}, error: console.error });

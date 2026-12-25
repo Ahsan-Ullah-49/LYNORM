@@ -1,5 +1,5 @@
 // Walks through Work, a project, About, Contact, a legal page, the services menu and Norm like a visitor.
-// Usage: PORT=3211 PART=menu|work|about|contact node scripts/check-inner.mjs <width> [story|light]
+// Usage: PORT=3211 PART=menu|work|about|contact node scripts/check/inner.mjs <width> [story|light]
 import { chromium } from "playwright";
 const [w = "1340", theme = "story"] = process.argv.slice(2),
   W = +w,

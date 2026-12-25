@@ -1,7 +1,7 @@
 import { site } from "@/content/site";
 import { Toc } from "./Toc";
-import { Edge } from "./ui/Edge";
-import { SignHead } from "./ui/SignHead";
+import { Edge } from "@/components/ui/Edge";
+import { SignHead } from "@/components/ui/SignHead";
 
 /** Shared layout of the Privacy, Terms and Refund pages. */
 export function LegalPage({
@@ -40,5 +40,13 @@ export function LegalPage({
 }
 /** Shows a clear placeholder until the founders give the real value. */
 export const fill = (value: string, label: string) => value || `[${label}]`;
+/** Who runs the site, as the Privacy and Terms pages name it. */
+export const Who = () => (
+  <>
+    {fill(site.legal.businessName, "legal business name")}, run by{" "}
+    {fill(site.legal.owners, "owners")}
+    {site.legal.address && `, ${site.legal.address}`} in {fill(site.legal.country, "country")}
+  </>
+);
 /** The contact address as a link. */
 export const Mail = () => <a href={`mailto:${site.email}`}>{site.email}</a>;

@@ -633,12 +633,6 @@ html[data-theme="light"] .tt-half {
   height: 100%;
   display: block;
 }
-.world-still {
-  position: absolute;
-  inset: 0;
-  background-size: cover;
-  background-position: center;
-}
 /* Cut here, not on the page: a phone zooms out when anything reaches past its edge. */
 main {
   position: relative;

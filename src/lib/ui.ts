@@ -9,10 +9,6 @@ export type TalkDetail = {
 export function openTalk(detail: TalkDetail = {}) {
   window.dispatchEvent(new CustomEvent<TalkDetail>("lynorm:talk", { detail }));
 }
-/** Opens Norm's answers, with a question if one is given. */
-export function openAssistant(question?: string) {
-  window.dispatchEvent(new CustomEvent<string | undefined>("lynorm:ask", { detail: question }));
-}
 /** True only while the visitor's answer to the cookie question is Yes. */
 let allowed = false;
 /** Only the cookie bar calls this. track() sends nothing while the answer is not Yes, also when the question is opened again. */

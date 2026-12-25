@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { fill, LegalPage, Mail } from "@/components/LegalPage";
+import { fill, LegalPage, Mail, Who } from "@/components/legal/LegalPage";
 import { site } from "@/content/site";
 import { crumbsLd, Ld, meta, pageLd } from "@/lib/seo";
 
@@ -24,9 +24,7 @@ export default function Privacy() {
     >
       <h2>Who we are</h2>
       <p>
-        This website is run by {fill(site.legal.businessName, "legal business name")},{" "}
-        {fill(site.legal.address, "business address")}, {fill(site.legal.country, "country")}. For
-        anything about your data, write to <Mail />.
+        This is the website of <Who />. For anything about your data, write to <Mail />.
       </p>
       <h2>What you send us</h2>
       <p>

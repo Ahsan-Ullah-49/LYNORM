@@ -1,6 +1,6 @@
 "use client";
 import { useCallback, useState } from "react";
-import { ContactForm } from "@/components/ContactForm";
+import { ContactForm } from "./ContactForm";
 import { Sign } from "@/components/services/Sign";
 import { serviceColors } from "@/content/service-colors";
 import { services } from "@/content/services";

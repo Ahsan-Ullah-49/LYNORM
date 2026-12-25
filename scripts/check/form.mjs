@@ -1,5 +1,5 @@
 // Uses the site as a visitor would: menu, contact panel, form with wrong and right input, refresh, theme, keyboard, no JavaScript.
-// Start the site with a test LEADS_DIR. Usage: PORT=3211 node scripts/check-form.mjs <width>
+// Start the site with a test LEADS_DIR. Usage: PORT=3211 node scripts/check/form.mjs <width>
 import { chromium } from "playwright";
 const w = Number(process.argv[2] || 1280),
   phone = w < 760;

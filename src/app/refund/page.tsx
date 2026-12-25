@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { fill, LegalPage, Mail } from "@/components/LegalPage";
+import { fill, LegalPage, Mail } from "@/components/legal/LegalPage";
 import { site } from "@/content/site";
 import { crumbsLd, Ld, meta, pageLd } from "@/lib/seo";
 
@@ -20,11 +20,17 @@ export default function Refund() {
       lead="When we return your advance, when we do not, and how to ask."
     >
       <h2>If we cannot finish</h2>
-      <p>If we are not able to complete the work we agreed on, we return your advance.</p>
+      <p>If we are not able to complete the agreed work, we return your advance.</p>
       <h2>If you stop the project</h2>
       <p>
-        If the work is going well and you decide to stop, the advance is not returned. It covers the
-        time already set aside and the work already done.
+        If our work matches the agreed scope and you decide to stop, the advance is not returned. It
+        covers the time already set aside and the work already done.
+      </p>
+      <h2>If the work goes badly</h2>
+      <p>
+        If you stop because our work does not match the agreed scope, or if we choose to end a
+        project we could have finished, we return the part of your advance for work we have not
+        done.
       </p>
       <h2>If you cancel before we begin</h2>
       <p>
@@ -32,8 +38,9 @@ export default function Refund() {
       </p>
       <h2>After you approve and pay</h2>
       <p>
-        [Rule for refunds after approval, to be decided]. If something does not work as agreed, we
-        fix it as described in our <Link href="/terms">terms</Link>.
+        Once you have approved the finished work and paid for it, we do not give refunds. If
+        something does not work as agreed, we fix it at no cost, as described in our{" "}
+        <Link href="/terms">terms</Link>.
       </p>
       <h2>Costs paid to others</h2>
       <p>

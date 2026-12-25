@@ -1,4 +1,4 @@
-// How busy is the page? Usage: PORT=3211 node scripts/perf.mjs <path> <width> [tier]
+// How busy is the page? Usage: PORT=3211 node scripts/check/speed.mjs <path> <width> [tier]
 import { chromium } from "playwright";
 const [path = "", w = "1280", tier] = process.argv.slice(2);
 const b = await chromium.launch({

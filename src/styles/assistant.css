@@ -148,7 +148,8 @@ body:has(dialog[open]) .dock {
   bottom: 0;
   color: var(--fg);
   visibility: hidden;
-  clip-path: polygon(100% 100%, 100% 100%, 100% 100%, 100% 100%, 100% 100%);
+  /* It rolls down from Norm, who sits at the top */
+  clip-path: polygon(0 0, 0 0, 100% 0, 100% 0, 0 0);
   transition:
     clip-path var(--move) var(--ease-set),
     visibility 0s linear var(--move);
@@ -159,6 +160,12 @@ body:has(dialog[open]) .dock {
   transition:
     clip-path 560ms var(--ease-drop),
     visibility 0s;
+}
+/* The panel is made on the first click, so it needs a place to start from */
+@starting-style {
+  .ask[data-open="true"] {
+    clip-path: polygon(0 0, 0 0, 100% 0, 100% 0, 0 0);
+  }
 }
 .ask-in {
   width: 100%;
@@ -201,14 +208,6 @@ body:has(dialog[open]) .dock {
   transition:
     width var(--move) var(--ease-set),
     height var(--move) var(--ease-set);
-}
-.ask-seat img {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  object-fit: contain;
-  object-position: 50% 100%;
 }
 .ask-top .icon-btn {
   position: absolute;
@@ -259,8 +258,15 @@ body:has(dialog[open]) .dock {
   position: relative;
   padding: 13px 16px 14px;
   margin-left: 52px;
+  isolation: isolate;
+}
+.say-norm::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: 0;
   background: #4b1020;
-  border-radius: 3px 16px 16px 16px;
+  clip-path: polygon(0 0, 100% 0, 100% calc(100% - 14px), calc(100% - 14px) 100%, 0 100%);
 }
 .say-face {
   position: absolute;
@@ -311,32 +317,10 @@ body:has(dialog[open]) .dock {
     transform: none;
   }
 }
-.ask-topics {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
-}
-.ask-topics button {
-  min-height: 44px;
-  padding: 0 15px;
-  font-weight: 650;
-  font-size: 15px;
-  box-shadow: inset 0 0 0 1.5px var(--line);
-  transition:
-    background-color var(--quick) linear,
-    color var(--quick) linear,
-    box-shadow var(--quick) linear;
-}
-.ask-topics button[aria-pressed="true"] {
-  background: #cfe3f2;
-  color: #3b0a16;
-  box-shadow: none;
-}
-.ask-chips ul {
-  margin-top: 14px;
+.ask-chips li + li {
+  border-top: 1px solid var(--line);
 }
 .ask-chips li {
-  border-top: 1px solid var(--line);
   animation: say-soft 420ms calc(var(--i) * 45ms) var(--ease-drop) both;
 }
 .ask-chips li button {
@@ -392,9 +376,6 @@ body:has(dialog[open]) .dock {
   .ask-chips li button:hover::after {
     transform: scale(1.7);
   }
-  .ask-topics button:not([aria-pressed="true"]):hover {
-    box-shadow: inset 0 0 0 1.5px var(--fg);
-  }
   .ask-next li button:hover {
     background: var(--color-signal);
     color: #2e0610;
@@ -403,12 +384,13 @@ body:has(dialog[open]) .dock {
 .ask-form {
   display: grid;
   grid-template-columns: minmax(0, 1fr) 56px;
-  margin: 0 24px 0 28px;
-  border: 1.5px solid var(--fg);
+  margin: 12px 24px 0 28px;
+  border: 1.5px solid var(--line);
+  transition: border-color var(--quick) linear;
 }
 .ask-form:focus-within {
-  outline: 3px solid var(--color-signal);
-  outline-offset: 2px;
+  border-color: var(--color-signal);
+  outline: 1.5px solid var(--color-signal);
 }
 .ask-form input {
   min-height: 52px;
@@ -439,28 +421,75 @@ body:has(dialog[open]) .dock {
   color: var(--soft);
 }
 .ask-foot {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 6px 18px;
-  padding: 12px 24px max(14px, env(safe-area-inset-bottom)) 28px;
+  padding: 10px 24px max(14px, env(safe-area-inset-bottom)) 28px;
 }
-.ask-wa {
-  display: inline-flex;
-  align-items: center;
+/* Our numbers, our address and three ways to write */
+.reach {
+  display: grid;
+  gap: 14px;
+  padding-top: 4px;
+}
+.reach dl {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 0 16px;
+}
+.reach dt {
+  grid-column: 1;
+  padding-top: 5px;
+  color: var(--soft);
+}
+.reach dd {
+  grid-column: 2;
+}
+.reach dd a {
+  display: inline-block;
+  padding: 5px 0;
+  font-weight: 650;
+  overflow-wrap: anywhere;
+}
+.reach-ways {
+  display: grid;
+  grid-template-columns: 1.3fr 1fr 1fr;
+  gap: 6px;
+}
+.reach-ways > * {
+  display: grid;
+  place-items: center;
   min-height: 44px;
-  padding: 0 18px;
-  background: #128c4b;
-  color: #fff;
+  font-size: 15px;
   font-weight: 700;
+  background: #cfe3f2;
+  color: #3b0a16;
   transition: background-color var(--quick) linear;
 }
+.reach-ways > .reach-wa {
+  background: #128c4b;
+  color: #fff;
+}
 @media (hover: hover) {
-  .ask-wa:hover {
+  .reach dd a:hover {
+    text-decoration: underline;
+    text-underline-offset: 4px;
+  }
+  .reach-ways > :hover {
+    background: #fff;
+  }
+  .reach-ways > .reach-wa:hover {
     background: #0b6e39;
   }
 }
 @media (max-width: 759px) {
+  .reach dl {
+    display: block;
+  }
+  .reach dt {
+    position: absolute;
+    overflow: hidden;
+    width: 1px;
+    height: 1px;
+    clip-path: inset(50%);
+  }
   .ask {
     left: 0;
     height: min(100dvh, 760px);
@@ -495,6 +524,13 @@ body:has(dialog[open]) .dock {
   }
 }
 @media (max-height: 720px) and (min-width: 760px) {
+  .ask-log {
+    padding-block: 16px;
+  }
+  .ask-chips li button {
+    min-height: 48px;
+    padding-block: 9px;
+  }
   .ask-top {
     min-height: 138px;
   }
@@ -508,9 +544,6 @@ body:has(dialog[open]) .dock {
     width: 126px;
     height: 130px;
     margin-right: 40px;
-  }
-  .ask-foot > span {
-    display: none;
   }
 }
 @media (max-height: 560px) {
@@ -539,5 +572,145 @@ body:has(dialog[open]) .dock {
   .say-norm,
   .say-wait i {
     animation: none;
+  }
+}
+
+/* Norm looks around the left edge of the screen, as if it were a wall. His box starts at the edge, so the edge cuts him where the wall would. */
+.dock-set {
+  display: contents;
+}
+.peek {
+  --w: 176px;
+  position: fixed;
+  z-index: 57;
+  left: 0;
+  top: 0;
+  width: var(--w);
+  height: calc(var(--w) * 1.0385);
+  pointer-events: none;
+  transform: translate(0, var(--top, 60svh)) scale(var(--s, 1));
+  transform-origin: 0 0;
+}
+.peek-body {
+  position: absolute;
+  inset: 0;
+  display: block;
+  transition: transform 420ms var(--ease-drop);
+}
+.peek[data-near="false"] .peek-body {
+  transform: translateX(var(--back, 0px));
+}
+.peek-hit {
+  position: absolute;
+  left: 0;
+  top: 14%;
+  height: 78%;
+  width: 44%;
+}
+.peek[data-place="peek"] .peek-hit {
+  pointer-events: auto;
+  cursor: pointer;
+}
+.peek[data-near="true"] .peek-hit {
+  top: 6%;
+  height: 90%;
+  width: 88%;
+}
+.norm-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.peek-still {
+  position: absolute;
+  inset: 0;
+  background: url("/norm/peek.webp") 0 0 / 100% 100% no-repeat;
+  transition: transform 520ms var(--ease-drop);
+}
+.peek[data-place="hide"] .peek-still {
+  transform: translateX(-60%);
+  transition: transform 300ms var(--ease-set);
+}
+.peek[data-live="true"] .peek-still,
+.ask-seat[data-live="true"] img {
+  visibility: hidden;
+}
+.peek:focus-visible {
+  outline: none;
+}
+.peek:focus-visible .peek-hit {
+  outline: 3px solid var(--color-signal);
+  outline-offset: 2px;
+}
+.peek-say {
+  position: absolute;
+  left: 47%;
+  bottom: 74%;
+  width: max-content;
+  max-width: 160px;
+  padding: 10px 14px 12px;
+  background: #cfe3f2;
+  color: #3b0a16;
+  font-size: 14px;
+  line-height: 1.3;
+  text-align: left;
+  border-radius: 14px 14px 14px 2px;
+  opacity: 0;
+  transform: scale(0.7);
+  transform-origin: 0 100%;
+  transition:
+    opacity 180ms linear,
+    transform 420ms var(--ease-drop);
+}
+.peek-say b {
+  display: block;
+}
+.peek[data-say="true"] .peek-say,
+.peek[data-near="true"] .peek-say {
+  opacity: 1;
+  transform: none;
+  transition-delay: 420ms;
+}
+.peek[data-near="true"] .peek-say {
+  left: 72%;
+  bottom: 78%;
+  transition-delay: 200ms;
+}
+.peek[data-open="true"] {
+  visibility: hidden;
+}
+.ask-seat img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  object-position: 50% 100%;
+}
+body:has(dialog[open]) .peek {
+  visibility: hidden;
+}
+@media (min-width: 760px) {
+  .peek {
+    --w: clamp(220px, 18.5vw, 340px);
+  }
+  .peek-say {
+    font-size: 16px;
+    max-width: 200px;
+  }
+  .ask {
+    right: auto;
+    left: 24px;
+  }
+}
+.ask-seat .norm-canvas {
+  filter: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .peek-still,
+  .peek-body,
+  .peek-say {
+    transition: none;
   }
 }

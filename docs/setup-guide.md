@@ -22,7 +22,7 @@ Open `src/content/site.ts`.
 | --- | --- | --- |
 | `phones` | `["+92 300 1234567"]` | WhatsApp and call links everywhere. The first number is behind the green button |
 | `bookingUrl` | a Google Calendar or Cal.com link | "Ask for a call" becomes "Pick a time" |
-| `legal` | legal name, address, country, days, law | Fills the brackets on the legal pages |
+| `legal` | name, owners, country, days, law | The facts on the legal pages. Change `updated` when you change one |
 | `social` | full addresses | Icons in the footer become links |
 
 ## 3. Messages from the form
@@ -33,7 +33,7 @@ Every message is written to `.data/leads.jsonl` on the server first. Then it goe
 
 **Look at it once a week**, and send yourself a test message each month. If the email password stops working, new messages are only in this file. In a flood, email notices stop at 5 a day from one address, 40 an hour and 100 a day in total. You get one email saying notices are paused, and every message is still kept in the file.
 
-**Deleting messages.** When someone asks, or when a message is older than the time on the privacy page, delete it in all three places: the inbox, the Sheet and every `leads*.jsonl` file (a file over 50 MB is put aside with its date in the name).
+**Deleting messages.** When someone asks, or when a message is older than the time on the privacy page, delete it everywhere: every inbox in `LEADS_TO`, WhatsApp on both phones, the Sheet and every `leads*.jsonl` file (a file over 50 MB is put aside with its date in the name). The privacy page promises 6 months, so do this on the first day of each month.
 
 ### Email with Gmail
 
@@ -139,6 +139,9 @@ To add an answer, copy a block in the list and change:
 - `k`: other words people use, including Roman Urdu
 - `a`: the answer
 - `next`: ids of two or three good follow-up questions
+- `reach: true`: shows your numbers and email with the WhatsApp, Form and Email buttons. They also appear when Norm does not know an answer
+
+The questions shown when he opens are in `firstQuestions`, at the end of the file.
 
 Then run `npm test`. It checks that every question finds its own answer.
 

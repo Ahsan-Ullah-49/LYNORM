@@ -1,6 +1,6 @@
 import { Bloom } from "./Bloom";
-import { Edge } from "./ui/Edge";
-import { Mark } from "./ui/Logo";
+import { Edge } from "./Edge";
+import { Mark } from "./Logo";
 
 /** Last scene of every page: the mark on its floor of blocks, one line, and a button that comes to the pointer. */
 export function Close({

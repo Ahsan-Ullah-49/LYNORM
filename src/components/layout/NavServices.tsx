@@ -4,8 +4,8 @@ import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { serviceColors } from "@/content/service-colors";
 import { services } from "@/content/services";
-import { Sign } from "./services/Sign";
-import { Roll } from "./ui/Roll";
+import { Sign } from "@/components/services/Sign";
+import { Roll } from "@/components/ui/Roll";
 
 /**
  * "Services" in the header. The word opens the Services page, a pointer or the arrow opens the list.

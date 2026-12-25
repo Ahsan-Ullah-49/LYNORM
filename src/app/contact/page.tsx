@@ -1,7 +1,7 @@
 import { CallTime } from "@/components/contact/CallTime";
 import { WriteUs } from "@/components/contact/WriteUs";
-import { ContactWays } from "@/components/ContactWays";
-import { Faq } from "@/components/Faq";
+import { ContactWays } from "@/components/contact/ContactWays";
+import { Faq } from "@/components/ui/Faq";
 import { Edge } from "@/components/ui/Edge";
 import { SignHead } from "@/components/ui/SignHead";
 import { homeQuestions } from "@/content/about";

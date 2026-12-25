@@ -1,8 +1,8 @@
 "use client";
 import Link from "next/link";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { answers, byId, firstQuestions, topics, type Answer } from "@/content/answers";
-import { whatsappLink } from "@/content/site";
+import { answers, byId, firstQuestions, type Answer } from "@/content/answers";
+import { site, whatsappLink } from "@/content/site";
 import { build, find } from "@/lib/search";
 import { lockScroll, openTalk, prefersStill, track } from "@/lib/ui";
 import type { Mood } from "@/three/norm";
@@ -10,26 +10,60 @@ import type { Mood } from "@/three/norm";
 /** One line of the conversation. */
 type Line = { n: number; who: "you" | "norm"; text: string; answer?: Answer | null };
 /**
- * `ask` is a question from outside the panel. `seat` moves Norm's figure into the panel and `mood`
- * sets what he does.
+ * `seat` moves Norm's figure into the panel and `mood` sets what he does.
  */
 type Props = {
   open: boolean;
-  ask: { text: string; n: number } | null;
   live: boolean;
   onClose: (focus?: boolean) => void;
   seat: (el: HTMLElement | null) => void;
   mood: (m: Mood) => void;
 };
 
+/** Our numbers and address, with a button for each way to write to us. */
+function Reach() {
+  return (
+    <div className="reach">
+      <dl>
+        <dt>Phone</dt>
+        {site.phones.map((n) => (
+          <dd key={n}>
+            <a href={`tel:${n.replace(/[^+\d]/g, "")}`} onClick={() => track("call_open")}>
+              {n}
+            </a>
+          </dd>
+        ))}
+        <dt>Email</dt>
+        <dd>
+          <a href={`mailto:${site.email}`}>{site.email}</a>
+        </dd>
+      </dl>
+      <div className="reach-ways">
+        <a
+          className="reach-wa"
+          href={whatsappLink() || "/contact"}
+          target="_blank"
+          rel="noopener noreferrer"
+          onClick={() => track("whatsapp_open", { topic: "assistant" })}
+        >
+          WhatsApp
+        </a>
+        <button type="button" onClick={() => openTalk({ view: "form" })}>
+          Form
+        </button>
+        <a href={`mailto:${site.email}`}>Email</a>
+      </div>
+    </div>
+  );
+}
+
 /**
  * Norm's answers. He finds prepared answers in the browser and sends nothing to a server or an AI.
  */
-export function Panel({ open, ask, live, onClose, seat, mood }: Props) {
+export function Panel({ open, live, onClose, seat, mood }: Props) {
   const index = useMemo(() => build(answers), []);
   const [lines, setLines] = useState<Line[]>([]);
-  const [chips, setChips] = useState<Answer[]>(() => firstQuestions.map((id) => byId.get(id)!));
-  const [group, setGroup] = useState(0);
+  const [chips, setChips] = useState<Answer[]>([]);
   const [text, setText] = useState("");
   const [busy, setBusy] = useState(false);
   const topic = useRef<string | undefined>(undefined);
@@ -38,7 +72,6 @@ export function Panel({ open, ask, live, onClose, seat, mood }: Props) {
   const log = useRef<HTMLDivElement>(null);
   const chair = useRef<HTMLDivElement>(null);
   const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
-  const asked = useRef(0);
 
   // While open: Norm sits in the panel, Escape closes it, and on a phone the page behind stands still.
   useEffect(() => {
@@ -85,8 +118,8 @@ export function Panel({ open, ask, live, onClose, seat, mood }: Props) {
               text:
                 answer?.a ||
                 (also.length
-                  ? "I don't have a prepared answer for that. One of these may help, or a person can answer you."
-                  : "I don't have a prepared answer for that. A person can help you with it."),
+                  ? "I don't know the answer to that. Please ask our team, or try one of the questions below."
+                  : "I don't know the answer to that. Please ask our team, one of our founders will help you."),
             },
           ]);
           setBusy(false);
@@ -98,18 +131,13 @@ export function Panel({ open, ask, live, onClose, seat, mood }: Props) {
     [busy, index, mood],
   );
 
-  useEffect(() => {
-    if (!ask || ask.n === asked.current) return;
-    asked.current = ask.n;
-    send(ask.text);
-  }, [ask, send]);
   // Keep the newest answer in view.
   useEffect(() => {
     const el = log.current;
     if (!el || !lines.length) return;
     const last = el.querySelector<HTMLElement>(".say:last-of-type");
     el.scrollTo({
-      top: last ? last.offsetTop - 60 : el.scrollHeight,
+      top: last ? last.offsetTop - 80 : el.scrollHeight,
       behavior: prefersStill() ? "auto" : "smooth",
     });
   }, [lines, busy]);
@@ -130,9 +158,7 @@ export function Panel({ open, ask, live, onClose, seat, mood }: Props) {
             <h2 id="ask-title" className="ask-title">
               {lines.length ? "Norm" : "Hello, I'm Norm"}
             </h2>
-            <p className="small soft">
-              I know the answers our founders wrote. Ask me, or pick a topic.
-            </p>
+            <p className="small soft">Ask me about our services, prices and how we work.</p>
           </div>
           <div ref={chair} className="ask-seat" data-live={live}>
             <img src="/norm/full.webp" alt="" width={640} height={655} />
@@ -168,12 +194,10 @@ export function Panel({ open, ask, live, onClose, seat, mood }: Props) {
                   .map((p, i) => (
                     <p key={i}>{p}</p>
                   ))}
-                {l.who === "norm" && (
+                {l.who === "norm" && (!l.answer || l.answer.reach) && <Reach />}
+                {l.answer?.acts && (
                   <div className="say-acts">
-                    {(
-                      l.answer?.acts ||
-                      (l.answer ? [] : [{ label: "Ask a person", talk: { view: "form" as const } }])
-                    ).map((a) =>
+                    {l.answer.acts.map((a) =>
                       a.href ? (
                         a.href.startsWith("/") ? (
                           <Link key={a.label} className="link" href={a.href}>
@@ -232,45 +256,27 @@ export function Panel({ open, ask, live, onClose, seat, mood }: Props) {
                 className="link ask-again"
                 onClick={() => {
                   setLines([]);
-                  setGroup(0);
                   topic.current = undefined;
                   mood("wave");
                 }}
               >
-                All topics
+                All questions
               </button>
             </div>
           )}
           {!busy && !lines.length && (
-            <div className="ask-chips">
-              <div className="ask-topics" role="group" aria-label="Topics">
-                {topics.map((t, i) => (
-                  <button
-                    key={t.label}
-                    type="button"
-                    aria-pressed={i === group}
-                    onClick={() => {
-                      setGroup(i);
-                      mood("listen");
-                    }}
-                  >
-                    {t.label}
-                  </button>
-                ))}
-              </div>
-              <ul key={group} aria-label={`Questions: ${topics[group].label}`}>
-                {topics[group].ids.map((id, i) => {
-                  const c = byId.get(id)!;
-                  return (
-                    <li key={id} style={{ "--i": i } as React.CSSProperties}>
-                      <button type="button" onClick={() => send(c.q, c)}>
-                        {c.q}
-                      </button>
-                    </li>
-                  );
-                })}
-              </ul>
-            </div>
+            <ul className="ask-chips" aria-label="Questions">
+              {firstQuestions.map((id, i) => {
+                const c = byId.get(id)!;
+                return (
+                  <li key={id} style={{ "--i": i } as React.CSSProperties}>
+                    <button type="button" onClick={() => send(c.q, c)}>
+                      {c.q}
+                    </button>
+                  </li>
+                );
+              })}
+            </ul>
           )}
         </div>
         <form
@@ -300,21 +306,7 @@ export function Panel({ open, ask, live, onClose, seat, mood }: Props) {
             </svg>
           </button>
         </form>
-        <div className="ask-foot">
-          <a
-            className="ask-wa"
-            href={whatsappLink() || "/contact"}
-            target="_blank"
-            rel="noopener noreferrer"
-            onClick={() => track("whatsapp_open", { topic: "assistant" })}
-          >
-            WhatsApp us
-          </a>
-          <button type="button" className="link" onClick={() => openTalk({ view: "call" })}>
-            Ask for a call
-          </button>
-          <span className="small soft">Nothing you type here is saved.</span>
-        </div>
+        <p className="ask-foot small soft">Nothing you type here is saved.</p>
       </div>
     </section>
   );

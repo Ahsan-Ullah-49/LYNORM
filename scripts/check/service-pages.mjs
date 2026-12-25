@@ -1,4 +1,4 @@
-// Uses the service pages like a visitor: node scripts/check-service-pages.mjs <width> <story|light> [slug,slug]
+// Uses the service pages like a visitor: node scripts/check/service-pages.mjs <width> <story|light> [slug,slug]
 import { chromium } from "playwright";
 const all = [
   "web-development",

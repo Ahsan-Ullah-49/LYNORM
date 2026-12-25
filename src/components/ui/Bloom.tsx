@@ -1,6 +1,6 @@
 "use client";
 import { useEffect, useRef } from "react";
-import { Roll } from "@/components/ui/Roll";
+import { Roll } from "./Roll";
 import { openTalk, prefersStill } from "@/lib/ui";
 
 /** Twelve round petals on a circle. */

@@ -1,4 +1,4 @@
-// Assistant and dock walk-through. Usage: node scripts/walk.mjs <width> <height> <theme>
+// Assistant and dock walk-through. Usage: node scripts/check/norm.mjs <width> <height> <theme>
 import { mkdirSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { chromium } from "playwright";

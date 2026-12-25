@@ -19,6 +19,12 @@ const cases: [string, string | string[]][] = [
   ["can you edit reels", ["sub-video-editing-0", "sv-video-editing"]],
   ["whatsapp chatbot", "ai-whatsapp"],
   ["what is your whatsapp number", "whatsapp"],
+  ["give me your number", "number"],
+  ["apna whatsapp number do", "whatsapp"],
+  ["contact details", "contact"],
+  ["i want to talk to your team", "human"],
+  ["team se rabta karna hai", ["contact", "human"]],
+  ["email address", "email"],
   ["refund", "refund"],
   ["can i get my money back", "refund"],
   ["how long will it take", "speed"],
@@ -77,6 +83,10 @@ test("hostile input is safe and quick", () => {
   const t = performance.now();
   find(index, "<script>alert(1)</script> ".repeat(400));
   assert.ok(performance.now() - t < 400);
+});
+test("contact questions bring our numbers and buttons", () => {
+  for (const id of ["human", "contact", "email", "whatsapp", "number"])
+    assert.ok(byId.get(id)?.reach, id);
 });
 test("no dashes in the answers", () => {
   for (const a of answers) assert.doesNotMatch(a.a, /[\u2013\u2014]/, a.id);

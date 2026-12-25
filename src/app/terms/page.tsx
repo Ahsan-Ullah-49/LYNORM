@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { fill, LegalPage, Mail } from "@/components/LegalPage";
+import { fill, LegalPage, Mail, Who } from "@/components/legal/LegalPage";
 import { site } from "@/content/site";
 import { crumbsLd, Ld, meta, pageLd } from "@/lib/seo";
 
@@ -17,15 +17,13 @@ export default function Terms() {
     <LegalPage sign="paper" title="Terms" lead="How a project with us works, in plain words.">
       <h2>Who these terms are between</h2>
       <p>
-        These terms are between you and {fill(site.legal.businessName, "legal business name")},{" "}
-        {fill(site.legal.address, "business address")}, {fill(site.legal.country, "country")}. They
-        cover this website and the work we do for you. If we sign a separate agreement with you,
-        that agreement comes first.
+        These terms are between you and <Who />. They cover this website and the work we do for you.
+        If we sign a separate agreement with you, that agreement comes first.
       </p>
       <h2>Offer and scope</h2>
       <p>
         After we talk, we send you a written scope with what we will make, the price and the date.
-        Work starts when you accept it and pay the advance.
+        We can begin once you accept it and pay the advance.
       </p>
       <h2>Payment</h2>
       <p>

@@ -7,11 +7,11 @@ import { nav, site } from "@/content/site";
 import { lockScroll, watchTravel } from "@/lib/ui";
 import { HeadGlass } from "./HeadGlass";
 import { NavServices } from "./NavServices";
-import { Logo } from "./ui/Logo";
-import { Roll } from "./ui/Roll";
-import { Social } from "./ui/Social";
-import { TalkLink } from "./ui/TalkLink";
-import { ThemeToggle } from "./ui/ThemeToggle";
+import { Logo } from "@/components/ui/Logo";
+import { Roll } from "@/components/ui/Roll";
+import { Social } from "@/components/ui/Social";
+import { TalkLink } from "@/components/ui/TalkLink";
+import { ThemeToggle } from "@/components/ui/ThemeToggle";
 
 /** The bar at the top and the full-screen menu for phones. */
 export function Header() {

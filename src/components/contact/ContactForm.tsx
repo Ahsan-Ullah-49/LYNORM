@@ -11,7 +11,7 @@ import {
   type LeadInput,
 } from "@/lib/lead";
 import { track } from "@/lib/ui";
-import { Roll } from "./ui/Roll";
+import { Roll } from "@/components/ui/Roll";
 
 const empty: LeadInput = { name: "", email: "", phone: "", topic: "", message: "" };
 /** Name of the unsent draft in sessionStorage. */

@@ -1,8 +1,8 @@
 import Link from "next/link";
-import { Close } from "@/components/Close";
-import { Faq } from "@/components/Faq";
-import { Founders } from "@/components/Founders";
-import { ProjectCard } from "@/components/ProjectCard";
+import { Close } from "@/components/ui/Close";
+import { Faq } from "@/components/ui/Faq";
+import { Founders } from "@/components/about/Founders";
+import { ProjectCard } from "@/components/work/ProjectCard";
 import { FilmDemo } from "@/components/demos/FilmDemo";
 import { FlowDemo } from "@/components/demos/FlowDemo";
 import { WebDemo } from "@/components/demos/WebDemo";

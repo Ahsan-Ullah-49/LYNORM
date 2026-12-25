@@ -1,6 +1,6 @@
 import Image from "next/image";
 import { Record } from "@/components/ui/Record";
-import { Close } from "@/components/Close";
+import { Close } from "@/components/ui/Close";
 import { Square } from "@/components/about/Square";
 import { Edge } from "@/components/ui/Edge";
 import { SellerBadge } from "@/components/ui/SellerBadge";

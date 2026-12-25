@@ -1,4 +1,4 @@
-// Uses the Services page like a visitor: node scripts/check-services.mjs <width> <story|light>
+// Uses the Services page like a visitor: node scripts/check/services.mjs <width> <story|light>
 import { chromium } from "playwright";
 const [w = "1280", theme = "story"] = process.argv.slice(2),
   W = +w,

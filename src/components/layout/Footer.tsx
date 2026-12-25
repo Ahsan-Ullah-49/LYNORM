@@ -2,12 +2,12 @@ import Link from "next/link";
 import { services } from "@/content/services";
 import { legalNav, nav, site } from "@/content/site";
 import { CookieButton } from "./CookieBar";
-import { BackToTop } from "./ui/BackToTop";
-import { BigWord } from "./ui/BigWord";
-import { Logo } from "./ui/Logo";
-import { Roll } from "./ui/Roll";
-import { Social } from "./ui/Social";
-import { TalkLink } from "./ui/TalkLink";
+import { BackToTop } from "@/components/ui/BackToTop";
+import { BigWord } from "@/components/ui/BigWord";
+import { Logo } from "@/components/ui/Logo";
+import { Roll } from "@/components/ui/Roll";
+import { Social } from "@/components/ui/Social";
+import { TalkLink } from "@/components/ui/TalkLink";
 
 /** Footer on every page: contact, services, pages and legal links. */
 export function Footer() {

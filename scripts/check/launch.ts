@@ -1,17 +1,16 @@
 /** Lists what is still missing before the site goes live. Run: npm run check:launch */
-import { readFileSync } from "node:fs";
 import nextEnv from "@next/env";
-import { founders, reviews } from "../src/content/about";
-import { projects } from "../src/content/projects";
-import { site } from "../src/content/site";
+import { founders, reviews } from "../../src/content/about";
+import { projects } from "../../src/content/projects";
+import { site } from "../../src/content/site";
 
 nextEnv.loadEnvConfig(process.cwd(), false, { info: () => {}, error: console.error });
 const env = process.env;
 const must: [boolean, string][] = [
   [site.phones.length > 0, "WhatsApp number (src/content/site.ts)"],
   [
-    Boolean(site.legal.businessName && site.legal.address && site.legal.country),
-    "Legal name, address and country, for the legal pages (src/content/site.ts)",
+    Boolean(site.legal.businessName && site.legal.owners && site.legal.country),
+    "Business name, owners and country, for the legal pages (src/content/site.ts)",
   ],
   [Boolean(site.legal.refundDays), "Days to send a refund (src/content/site.ts)"],
   [
@@ -22,10 +21,6 @@ const must: [boolean, string][] = [
   [
     Boolean(site.legal.keepMonths && site.legal.law),
     "Months to keep old messages, and the law that applies (src/content/site.ts)",
-  ],
-  [
-    !readFileSync("src/app/refund/page.tsx", "utf8").includes("[Rule for refunds after approval"),
-    "Rule for refunds after approval (src/app/refund/page.tsx)",
   ],
   [
     !projects.some((p) => p.sample),

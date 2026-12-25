@@ -222,8 +222,7 @@ html .head-bar[data-tone="plaster"] .btn-main {
   display: grid;
   gap: 8px;
 }
-.field > label,
-.field-label {
+.field > label {
   font-weight: 600;
   font-size: 15px;
 }

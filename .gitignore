@@ -1,69 +1,31 @@
-# See https://help.github.com/articles/ignoring-files/ for more about ignoring files.
-
-# dependencies
-/node_modules
-/.pnp
-.pnp.*
-.yarn/*
-!.yarn/patches
-!.yarn/plugins
-!.yarn/releases
-!.yarn/versions
-
-# testing
-/coverage
-
-# next.js
+# Installed and built by tools
+/node_modules/
 /.next/
 /out/
-
-# production
-/build
-
-# misc
+/coverage/
+/.playwright-cli/
+/test-results/
+/playwright-report/
+next-env.d.ts
+*.tsbuildinfo
+*.log
 .DS_Store
-*.pem
-
-# debug
-npm-debug.log*
-yarn-debug.log*
-yarn-error.log*
-.pnpm-debug.log*
-
-# env files (can opt-in for committing if needed)
-.env*
-
-# vercel
 .vercel
 
-# typescript
-*.tsbuildinfo
-next-env.d.ts
-
-# messages from the contact form
-/.data/
+# Keys and settings
+.env*
 !.env.example
-/test-shots/
-.next-dev.log
-.next-build.log
-.next-start.log
-
-# private files that must never be saved in git
-leads*.jsonl
-*.log
+*.pem
 *.key
 *.p12
 *.pfx
 
-# internal documents and original photos, kept on our own computers
-/docs/PRD.md
-/docs/BUILD-LOG.md
-/docs/competitor-analysis.md
-/docs/design-brief.md
-/docs/founder-decisions.md
-docs/review-requests.md
-/docs/headline-choices.jpg
-/docs/research/
+# Messages from the contact form
+/.data/
+leads*.jsonl
+
+# Internal documents and original photos, kept on our own computers
+/docs/private/
 /scripts/art/raw/team/
 
 # Claude Code session files

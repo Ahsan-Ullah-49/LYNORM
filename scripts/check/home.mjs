@@ -1,4 +1,4 @@
-// Uses the home page like a visitor: PART=1 node scripts/check-home.mjs <width> <story|light> [tier]
+// Uses the home page like a visitor: PART=1 node scripts/check/home.mjs <width> <story|light> [tier]
 // PART=1 is the top half, PART=2 the bottom half, without PART it does both.
 import { chromium } from "playwright";
 const [w = "1280", theme = "story", tier = "off"] = process.argv.slice(2);

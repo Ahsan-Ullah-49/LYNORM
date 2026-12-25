@@ -405,7 +405,7 @@ export const services: Service[] = [
         text: "We follow how the job is done today and where it goes wrong.",
       },
       { name: "Design the first version", text: "We agree on every screen before we write code." },
-      { name: "Build in short rounds", text: "You use each part as it is finished." },
+      { name: "Build in short rounds", text: "You try each part as it is finished." },
       {
         name: "Launch and support",
         text: "We show your team how it works and agree on any care after launch.",

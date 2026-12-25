@@ -47,7 +47,6 @@ body {
   outline-offset: 3px;
   border-radius: 2px;
 }
-.on-signal:focus-visible,
 .btn-main:focus-visible {
   outline-color: var(--fg);
 }

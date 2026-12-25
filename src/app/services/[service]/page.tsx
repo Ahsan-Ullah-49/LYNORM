@@ -1,9 +1,9 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { Close } from "@/components/Close";
-import { Faq } from "@/components/Faq";
-import { ProjectCard } from "@/components/ProjectCard";
+import { Close } from "@/components/ui/Close";
+import { Faq } from "@/components/ui/Faq";
+import { ProjectCard } from "@/components/work/ProjectCard";
 import { FilmDemo } from "@/components/demos/FilmDemo";
 import { FlowDemo } from "@/components/demos/FlowDemo";
 import { LookDemo } from "@/components/demos/LookDemo";

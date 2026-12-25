@@ -1,4 +1,4 @@
-// Reads every page the way a search engine does and lists what is wrong: PORT=3211 node scripts/check-seo.mjs
+// Reads every page the way a search engine does and lists what is wrong: PORT=3211 node scripts/check/seo.mjs
 const base = `http://localhost:${process.env.PORT || 3211}`;
 const get = async (p) => {
   const r = await fetch(base + p, { redirect: "manual" });

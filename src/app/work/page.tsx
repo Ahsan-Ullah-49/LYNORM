@@ -1,9 +1,9 @@
 import { Suspense } from "react";
-import { Close } from "@/components/Close";
+import { Close } from "@/components/ui/Close";
 import { Edge } from "@/components/ui/Edge";
 import { LiveSites } from "@/components/work/LiveSites";
 import { Pile } from "@/components/work/Pile";
-import { AllWork, WorkList } from "@/components/WorkList";
+import { AllWork, WorkList } from "@/components/work/WorkList";
 import { projects } from "@/content/projects";
 import { liveSites } from "@/content/site";
 import { at, crumbsLd, Ld, meta, pageLd } from "@/lib/seo";

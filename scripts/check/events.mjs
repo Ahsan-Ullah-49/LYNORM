@@ -1,5 +1,5 @@
 // Checks which actions reach analytics, and that nothing personal does. Google and Meta are never contacted.
-// Needs a build with test IDs and a test LEADS_DIR. Usage: PORT=3211 node scripts/check-events.mjs <width> [light]
+// Needs a build with test IDs and a test LEADS_DIR. Usage: PORT=3211 node scripts/check/events.mjs <width> [light]
 import { chromium } from "playwright";
 const w = Number(process.argv[2] || 1280),
   phone = w < 760,
@@ -135,6 +135,20 @@ ok(
   (await named("lead_sent")).length === 1 && /with us/i.test(await p.locator("main").innerText()),
   await all(),
 );
+// A question to Norm stays in the page too
+const asked = [];
+p.on("request", (r) => asked.push(`${r.url()} ${r.postData() || ""}`));
+await p.locator(".peek-hit").evaluate((e) => e.click());
+await p.locator("#ask-input").fill("zubaida private words biryani");
+await p.keyboard.press("Enter");
+await p.waitForTimeout(1500);
+ok(
+  "a question to Norm is counted without its words",
+  (await named("assistant_question")).at(-1)?.answer === "none" &&
+    !asked.some((r) => /zubaida|biryani/i.test(r)),
+  asked,
+);
+await p.keyboard.press("Escape");
 ok(
   "nothing typed reaches analytics",
   !/zubaida|testperson|example\.com|private words|wrong@/i.test(

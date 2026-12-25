@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { Close } from "@/components/Close";
+import { Close } from "@/components/ui/Close";
 import { Doors } from "@/components/services/Doors";
 import { Finder } from "@/components/services/Finder";
 import { HeroIndex } from "@/components/services/HeroIndex";

@@ -15,6 +15,7 @@ export type Site = {
   location: string;
   legal: {
     businessName: string;
+    owners: string;
     address: string;
     country: string;
     updated: string;
@@ -45,17 +46,20 @@ export const site: Site = {
   bookingHours: "",
   location: "Remote team, clients worldwide",
   legal: {
-    businessName: "",
+    businessName: "LYNORM",
+    owners: "Ahsan Ullah and Ikram Raza",
+    /** Street address. Leave it empty and the pages show only the country. */
     address: "",
-    country: "",
+    country: "Pakistan",
     updated: "December 25, 2026",
-    refundDays: "",
-    cancelBeforeStart: "",
-    freeFixDays: "",
+    refundDays: "30",
+    cancelBeforeStart:
+      "If you cancel before we begin, we return your advance minus any costs we have already paid to others for your project, such as a domain or a license.",
+    freeFixDays: "30",
     /** Months to keep messages that did not become a project */
-    keepMonths: "",
+    keepMonths: "6",
     /** Country or state whose law applies to the terms */
-    law: "",
+    law: "Pakistan",
   },
   /** Add the full address and the icon becomes a link. */
   social: [

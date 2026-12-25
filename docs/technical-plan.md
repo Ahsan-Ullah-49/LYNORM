@@ -14,12 +14,13 @@
 
 ```
 src/app         pages, sitemap, robots, api
-src/components  shared parts and home sections
+src/components  one folder for each part of the site, shared parts in ui
 src/content     all text and data
 src/lib         form storage, email, limits, search
 src/three       the 3D field and the assistant character
 src/styles      tokens and component styles
-scripts         image generation and checks
+scripts/art     image generation
+scripts/check   checks in a real browser
 ```
 
 ## Lead flow

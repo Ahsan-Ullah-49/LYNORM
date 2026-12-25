@@ -1,5 +1,5 @@
 // Opens every page at one width and reports overflow, console errors, missing files, unloaded pictures and accessibility problems.
-// Usage: PORT=3211 node scripts/check-pages.mjs <width> [story|light] [axe]
+// Usage: PORT=3211 node scripts/check/pages.mjs <width> [story|light] [axe]
 import { readFileSync } from "node:fs";
 import { chromium } from "playwright";
 const [w = "1280", theme = "story", axe] = process.argv.slice(2);

@@ -23,6 +23,8 @@ export type Answer = {
   /** Topic name, used to understand short follow-up questions. */
   topic?: string;
   acts?: Act[];
+  /** Shows our numbers and email with buttons for WhatsApp, the form and email. */
+  reach?: boolean;
   /** Ids of good next questions. */
   next?: string[];
 };
@@ -77,9 +79,9 @@ const general: Answer[] = [
   {
     id: "human",
     q: "Can I talk to a real person?",
-    k: "human someone representative agent insaan baat banda speak connect support",
-    a: "Yes. One of our founders will read your message. You can write to us or ask for a call.",
-    acts: [talk("Talk to a person"), talk("Ask for a call", undefined, "call")],
+    k: "human someone representative agent insaan baat banda speak connect support team person talk",
+    a: "Yes. One of our founders will read your message.",
+    reach: true,
     next: ["call", "whatsapp", "reply-time"],
   },
   {
@@ -208,7 +210,7 @@ const general: Answer[] = [
     id: "where",
     q: "Where are you based?",
     k: "location address office city country pakistan located place kahan visit map",
-    a: "We're a remote team and work with clients worldwide, so we meet on a call.",
+    a: "We work remotely from Pakistan with clients worldwide, so we meet on a call.",
     next: ["timezone", "call"],
   },
   {
@@ -555,7 +557,7 @@ const general: Answer[] = [
     id: "refund",
     q: "What is your refund policy?",
     k: "refund money back return cancel wapas guarantee advance",
-    a: "If we can't finish the work, we return your advance. If you stop while the work is going well, the advance isn't returned.",
+    a: `If we can't finish the work, we return your advance. If you stop while the work is going well, it isn't returned. If our work doesn't match the scope, or we choose to end the project, we return the part for work not done. After you approve and pay, there are no refunds, but we fix what doesn't work as agreed if you tell us within ${L.freeFixDays || "[number]"} days of delivery.`,
     acts: [go("Read the refund page", "/refund")],
     next: ["cancel", "payment"],
   },
@@ -563,7 +565,7 @@ const general: Answer[] = [
     id: "cancel",
     q: "Can I cancel a project?",
     k: "cancel stop end quit terminate pause khatam band",
-    a: `Yes, in writing. If the work is already going well, the advance is not returned. ${L.cancelBeforeStart || "For a cancellation before work begins, ask us and we will tell you what applies."}`,
+    a: `Yes, in writing. If the work is already going well, the advance is not returned. If our work does not match the scope, we return the part for work not done. ${L.cancelBeforeStart || "For a cancellation before work begins, ask us and we will tell you what applies."}`,
     acts: [go("Read the refund page", "/refund")],
     next: ["refund", "contract"],
   },
@@ -597,7 +599,7 @@ const general: Answer[] = [
     q: "Something you built isn't working",
     k: "broken not working error down problem issue bug crash help masla kharab",
     a: "Sorry about that. Send us what happened, the page or file, and a screenshot if you can.",
-    acts: [talk("Report it", undefined, "form"), go("Email us", `mailto:${site.email}`)],
+    reach: true,
     next: ["after", "contact"],
   },
   {
@@ -661,17 +663,17 @@ const general: Answer[] = [
   {
     id: "contact",
     q: "How can I contact you?",
-    k: "contact reach email phone number message rabta address get in touch write",
-    a: `Write to ${site.email}, use the contact form or ask for a call.${site.phones.length ? ` Our numbers are ${site.phones.join(" and ")}.` : ""}`,
-    acts: [talk("Open contact options"), go("Contact page", "/contact")],
-    next: ["whatsapp", "call", "reply-time"],
+    k: "contact reach email phone number message rabta address get in touch write details info team",
+    a: "Choose the way that suits you. One of our founders will answer.",
+    reach: true,
+    next: ["call", "reply-time", "first-message"],
   },
   {
     id: "email",
     q: "What is your email address?",
     k: "email mail gmail address",
-    a: `${site.email}`,
-    acts: [go("Email us", `mailto:${site.email}`)],
+    a: "Here it is. Longer briefs, links and files are welcome.",
+    reach: true,
     next: ["contact", "reply-time"],
   },
   {
@@ -679,17 +681,17 @@ const general: Answer[] = [
     q: "Are you on WhatsApp?",
     k: "whatsapp number wa chat text message watsapp whatsap",
     a: site.phones.length
-      ? `Yes, on ${site.phones.join(" and ")}. Use the green button and your first line will already be typed.`
+      ? "Yes, on both numbers. Press WhatsApp and your first line is already typed."
       : "Our WhatsApp number is being added to this site. Until then, use the form or email and we will share it with you.",
-    acts: [talk("Contact options")],
+    reach: true,
     next: ["contact", "call"],
   },
   {
     id: "number",
     q: "What is your phone number?",
     k: "phone number mobile contact number call dial no",
-    a: `${site.phones.join(" and ")}. Both are on WhatsApp too.`,
-    acts: [talk("Ask for a call", undefined, "call")],
+    a: "You can call us or write on WhatsApp.",
+    reach: true,
     next: ["whatsapp", "call"],
   },
   {
@@ -1174,13 +1176,4 @@ export const answers: Answer[] = [...general, ...special, ...fromServices];
 /** Quick way to an answer by its id. */
 export const byId = new Map(answers.map((a) => [a.id, a]));
 /** Questions offered when the panel opens. */
-export const firstQuestions = ["services", "price", "process", "work"];
-/** Topics a visitor can pick in the panel, each with its best questions. */
-export const topics: { label: string; ids: string[] }[] = [
-  { label: "Start here", ids: ["services", "price", "process", "work"] },
-  { label: "Websites", ids: ["web-examples", "web-pages", "web-seo", "web-3d", "web-old"] },
-  { label: "AI", ids: ["ai-small", "ai-whatsapp", "ai-wrong", "ai-human", "ai-cost"] },
-  { label: "Video", ids: ["vid-send", "vid-shorts", "vid-phone", "vid-style"] },
-  { label: "Prices", ids: ["price", "why-no-price", "payment", "small-budget", "refund"] },
-  { label: "About us", ids: ["founders", "trust", "where", "experience"] },
-];
+export const firstQuestions = ["services", "price", "speed", "process", "work", "contact"];

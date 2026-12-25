@@ -1,5 +1,5 @@
 // Menu, contact panel, custom cursor, reduced motion, no 3D, and (with test IDs in the build) the cookie bar.
-// Usage: node scripts/check-extra.mjs [cookies]
+// Usage: node scripts/check/extra.mjs [cookies]
 import { tmpdir } from "node:os";
 import { chromium } from "playwright";
 const SHOTS = `${tmpdir()}/lynorm-shots`,
