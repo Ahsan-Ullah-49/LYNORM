@@ -11,7 +11,7 @@ The website of LYNORM, a remote studio for web development, AI automation and vi
 | Contact form with checks, limits and storage on the server | Built |
 | Email and Google Sheet accounts for the form | To be connected |
 | Projects | Samples, to be replaced with real ones |
-| Reviews | Twelve real reviews from Fiverr |
+| Reviews | Twelve real reviews from Fiverr and four client projects |
 | Legal details and hosting | To be added |
 
 `npm run check:launch` prints what is still missing.

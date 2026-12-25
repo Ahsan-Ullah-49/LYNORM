@@ -124,7 +124,9 @@ Five come from Unsplash, free for commercial use under the [Unsplash License](ht
 
 Open `src/content/about.ts`.
 
-- `reviews`: one review for each client, in the client's exact words, spelling included. Give the name, the country, the stars (`rating`) and the `flag`, a file in `public/flags/`. `photo` is a square WebP in `public/reviews/`, about 144 pixels. Leave it out and the card shows the first letter of the name. Ten to fourteen cards fit the ring best.
+- `reviews`: one review for each client, in the client's exact words, spelling included. Give the name, the country, the stars (`rating`) and the `flag`, a file in `public/flags/`. `photo` is a square WebP in `public/reviews/`, about 144 pixels. Leave it out and the card shows the first letter of the name. Twelve to sixteen cards fit the ring best.
+- `clientProjects`: work for clients who have not written a review yet. The text is ours, so it has no stars. Never write a review for a client. When one sends their own words, add them to `reviews`.
+- `fiverrScore`: the score and number of reviews on Ikram's Fiverr profile. Check both before launch and now and then after it.
 - `founders`: put photos in `public/team/` and write the path in `photo`, for example `"/team/ahsan-ullah-afzal.webp"`. WebP or JPG, portrait shape, about 900 by 1,125 pixels. The large originals are in `scripts/art/raw/team/`, because everything in `public/` can be opened by anyone.
 - `record` and `level`: check the numbers and the seller level against the Fiverr profile. Its address is in `profile`.
 

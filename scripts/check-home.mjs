@@ -310,13 +310,13 @@ if (part !== "1") {
   const s0 = await n();
   await p.waitForTimeout(6400);
   say("reviews stop", (await n()) === s0);
-  await press(p.getByRole("button", { name: "Next review" }));
+  await press(p.getByRole("button", { name: "Next client" }));
   say("next review", (await n()) !== s0);
-  await press(p.locator(".rev-who button").nth(4));
+  await press(p.locator(".rev-who button").nth(5));
   say(
     "a face brings its review to the front, and only that one is read out",
     (await p.locator('.rev-card[aria-hidden="false"]').textContent()).includes("Rebecca H") &&
-      (await n()).startsWith("5 "),
+      (await n()).startsWith("6 "),
   );
   await p.waitForTimeout(1300);
   await see(".rev-stage", 0);
@@ -341,7 +341,7 @@ if (part !== "1") {
     await p.mouse.up();
   }
   await p.waitForTimeout(200);
-  say("dragging turns the ring to the next review", (await n()).startsWith("6 "), await n());
+  say("dragging turns the ring to the next review", (await n()).startsWith("7 "), await n());
   await p.mouse.move(2, 2);
   say(
     "every review fits its card, one for each client",
@@ -354,12 +354,38 @@ if (part !== "1") {
           const [top, quote, who] = c.querySelector(".rev-in").children;
           return (
             quote.offsetTop >= top.offsetTop + top.offsetHeight &&
-            quote.offsetTop + quote.offsetHeight <= who.offsetTop
+            quote.offsetTop + quote.offsetHeight <= who.offsetTop &&
+            [
+              ...c.querySelectorAll(
+                ".rev-in, .rev-in > *, .rev-text > p, figcaption > span:not(.rev-face)",
+              ),
+            ].every(
+              (e) =>
+                !(e instanceof HTMLElement) || e.scrollWidth <= e.clientWidth + 1 || !e.clientWidth,
+            )
           );
         })
       );
     }),
   );
+  say(
+    "project cards carry no stars and no quote",
+    await p.evaluate(() => {
+      const own = [...document.querySelectorAll('.rev-card[data-face="project"]')];
+      return own.length > 0 && own.every((c) => !c.querySelector(".rev-stars, blockquote"));
+    }),
+  );
+  await press(p.locator(".rev-who button").nth(3));
+  await p.waitForTimeout(1400);
+  const [opened] = await Promise.all([
+    p
+      .context()
+      .waitForEvent("page", { timeout: 4000 })
+      .catch(() => null),
+    press(p.locator('.rev-card[data-now="true"] .rev-open')),
+  ]);
+  say("a project card opens the client's website in a new tab", !!opened);
+  await opened?.close();
   if (phone) {
     const y = await p.evaluate(() => {
       const l = document.querySelector(".us-more").getBoundingClientRect(),

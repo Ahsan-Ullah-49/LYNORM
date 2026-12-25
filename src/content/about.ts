@@ -191,6 +191,62 @@ export const reviews: Review[] = [
   },
 ];
 
+/** Ikram's score on his Fiverr profile, read on 25 December 2026. Update both numbers together. */
+export const fiverrScore = { rating: 5, count: 139, url: "https://www.fiverr.com/ikramraza" };
+
+/**
+ * Projects Ahsan built for clients. They stand among the reviews, but the words are ours, so they
+ * carry no stars and no quote. When a client writes a review, add it to `reviews` in their words.
+ */
+export type ClientProject = {
+  name: string;
+  country: string;
+  flag: string;
+  /** Round picture beside the name, and the full logo at the top. Both are in public/clients. */
+  photo: string;
+  logo: { src: string; width: number; height: number };
+  text: string;
+  /** Only pages that are public and that the client is happy to show. */
+  url?: string;
+};
+export const clientProjects: ClientProject[] = [
+  {
+    name: "Medicine Bear Arts",
+    country: "Canada",
+    flag: "ca",
+    photo: "/clients/jadeon-rathgeber.webp",
+    logo: { src: "/clients/medicine-bear-arts.webp", width: 199, height: 200 },
+    text: "A website and landing pages for Cree artist Jadeon Rathgeber. You read his story, choose a piece of jewellery and pay through his Shopify store.",
+    url: "https://medicine-bear-arts-landing-page-2-s.vercel.app",
+  },
+  {
+    name: "Tamseel Production",
+    country: "United Arab Emirates",
+    flag: "ae",
+    photo: "/clients/tamseel-mark.webp",
+    logo: { src: "/clients/tamseel.webp", width: 535, height: 200 },
+    text: "A landing page for a video and photography studio in Dubai. Its showreels play on the page and the phone number is always close.",
+    url: "https://tamseel-production-landing-page.vercel.app",
+  },
+  {
+    name: "Hammad Chaudhry",
+    country: "Australia",
+    flag: "au",
+    photo: "/clients/focus-tv-mark.webp",
+    logo: { src: "/clients/focus-tv.webp", width: 640, height: 145 },
+    text: "The Focus TV and Diskoshaman TV websites, a few landing pages, and two sponsor decks for his productions.",
+    url: "https://focustv.tv",
+  },
+  {
+    name: "Al-Asr School System",
+    country: "Pakistan",
+    flag: "pk",
+    photo: "/clients/al-asr-mark.webp",
+    logo: { src: "/clients/al-asr.webp", width: 332, height: 200 },
+    text: "School software for the Islah Campus. Attendance, fees, staff and WhatsApp messages to parents are all in one place.",
+  },
+];
+
 /** Questions at the end of the home page. */
 export const homeQuestions = [
   {

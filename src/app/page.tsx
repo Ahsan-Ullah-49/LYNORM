@@ -7,7 +7,7 @@ import { FilmDemo } from "@/components/demos/FilmDemo";
 import { FlowDemo } from "@/components/demos/FlowDemo";
 import { WebDemo } from "@/components/demos/WebDemo";
 import { Process } from "@/components/home/Process";
-import { Reviews } from "@/components/home/Reviews";
+import { FiverrScore, Reviews } from "@/components/home/Reviews";
 import { ServiceList } from "@/components/home/ServiceList";
 import { Edge } from "@/components/ui/Edge";
 import { AskMark } from "@/components/ui/AskMark";
@@ -15,7 +15,7 @@ import { Prop } from "@/components/ui/Prop";
 import { Record } from "@/components/ui/Record";
 import { Roll } from "@/components/ui/Roll";
 import { TalkLink } from "@/components/ui/TalkLink";
-import { homeQuestions, reviews } from "@/content/about";
+import { clientProjects, homeQuestions, reviews } from "@/content/about";
 import { getProject } from "@/content/projects";
 import { getService, leadServices, services } from "@/content/services";
 import { hero, liveSites, site } from "@/content/site";
@@ -79,6 +79,11 @@ function Chapter({
 }
 
 /** Home page. Most of its words come from src/content. */
+/** Three reviews, then one project, all the way round the ring. */
+const reviewCards = reviews.flatMap((r, k) =>
+  k % 3 === 2 && clientProjects[(k - 2) / 3] ? [r, clientProjects[(k - 2) / 3]] : [r],
+);
+
 export default function Home() {
   return (
     <>
@@ -194,9 +199,13 @@ export default function Home() {
               <h2 id="rev-title" className="head" data-lines>
                 What clients say
               </h2>
-              <p className="lead">Written to Ikram on Fiverr, copied word for word.</p>
+              <FiverrScore />
+              <p className="lead">
+                Reviews written to Ikram on Fiverr, copied word for word, and projects Ahsan built
+                for his clients.
+              </p>
             </div>
-            <Reviews items={reviews} />
+            <Reviews items={reviewCards} />
             <TalkLink className="btn btn-main btn-wide">Let&apos;s talk about yours</TalkLink>
           </div>
         </section>
