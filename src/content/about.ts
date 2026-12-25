@@ -192,36 +192,15 @@ export const reviews: Review[] = [
 ];
 
 /**
- * Clients Ahsan built websites and software for, shown as a row of logos under the reviews. The logos
- * are light, made for a dark ground. When one of them writes a review, add it to `reviews` in their
- * own words.
+ * Clients whose logos run under the reviews. The files are in public/clients. They are made
+ * for a light ground.
  */
 export const clients = [
-  { name: "Focus TV", country: "Australia", flag: "au", logo: "focus-tv", width: 640, height: 145 },
-  {
-    name: "Medicine Bear Arts",
-    country: "Canada",
-    flag: "ca",
-    logo: "medicine-bear-arts",
-    width: 199,
-    height: 200,
-  },
-  {
-    name: "Tamseel Production",
-    country: "United Arab Emirates",
-    flag: "ae",
-    logo: "tamseel",
-    width: 535,
-    height: 200,
-  },
-  {
-    name: "Al-Asr School System",
-    country: "Pakistan",
-    flag: "pk",
-    logo: "al-asr",
-    width: 332,
-    height: 200,
-  },
+  { name: "Focus TV", logo: "focus-tv", width: 640, height: 145 },
+  { name: "Medicine Bear Arts", logo: "medicine-bear-arts", width: 199, height: 200 },
+  { name: "Tamseel Production", logo: "tamseel", width: 642, height: 240 },
+  { name: "Diskoshaman TV", logo: "diskoshaman-tv", width: 239, height: 240 },
+  { name: "Al-Asr School System", logo: "al-asr", width: 398, height: 240 },
 ];
 
 /** Questions at the end of the home page. */

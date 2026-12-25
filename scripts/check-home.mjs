@@ -310,6 +310,29 @@ if (part !== "1") {
   const s0 = await n();
   await p.waitForTimeout(6400);
   say("reviews stop", (await n()) === s0);
+  const track = () =>
+    p.locator(".trail-track").evaluate((e) => ({
+      x: new DOMMatrix(getComputedStyle(e).transform).e,
+      state: getComputedStyle(e).animationPlayState,
+    }));
+  const t0 = await track();
+  await p.waitForTimeout(500);
+  const t1 = await track();
+  say("the stop button stops the logos too", t0.x === t1.x && t0.state === "paused");
+  say(
+    "no logo of the trail shows twice at a time",
+    await p.evaluate(() => {
+      const row = document.querySelector(".trail-track ul").getBoundingClientRect().width;
+      const widest = Math.max(
+        ...[...document.querySelectorAll(".trail-track img")].map((i) => i.offsetWidth),
+      );
+      return row >= document.querySelector(".trail").offsetWidth + widest;
+    }),
+  );
+  await press(p.getByRole("button", { name: "Change by itself" }));
+  await p.waitForTimeout(700);
+  say("the logos run again", (await track()).x < t1.x);
+  await press(p.getByRole("button", { name: "Stop changing by itself" }));
   await press(p.getByRole("button", { name: "Next review" }));
   say("next review", (await n()) !== s0);
   await press(p.locator(".rev-who button").nth(4));

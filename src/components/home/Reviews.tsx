@@ -9,6 +9,18 @@ const STAR = "M12 1.8l3.1 6.6 7.1.9-5.2 5 1.3 7.1L12 18l-6.3 3.4L7 14.3l-5.2-5 7
 /** Time to read a card before the next one comes. */
 const REST = 6000;
 
+/** Colors of the glass cards in turn. */
+const FACES = ["white", "sky", "maroon"];
+
+/** Quote mark with the 45 degree corners of the brand. */
+export function QuoteMark({ className }: { className?: string }) {
+  return (
+    <svg className={className} viewBox="0 0 46 34" aria-hidden>
+      <path d="M0 14 14 0h6v20L6 34H0zM26 14 40 0h6v20L32 34h-6z" />
+    </svg>
+  );
+}
+
 /** Long quotes get smaller letters, so every card shows its whole text. */
 const size = (text: string) => (text.length < 130 ? "s" : text.length < 250 ? "m" : "l");
 
@@ -133,6 +145,7 @@ export function Reviews({ items }: { items: Review[] }) {
               <figure
                 key={r.name}
                 className="rev-card"
+                data-face={FACES[k % FACES.length]}
                 data-now={away === 0}
                 data-away={Math.min(away, 3)}
                 aria-hidden={away !== 0}
@@ -144,9 +157,7 @@ export function Reviews({ items }: { items: Review[] }) {
                 <div className="rev-in">
                   <div className="rev-top">
                     <Stars rating={r.rating} />
-                    <svg className="rev-mark" viewBox="0 0 46 34" aria-hidden>
-                      <path d="M0 14 14 0h6v20L6 34H0zM26 14 40 0h6v20L32 34h-6z" />
-                    </svg>
+                    <QuoteMark className="rev-mark" />
                   </div>
                   <blockquote className="rev-text" data-size={size(r.quote)}>
                     {r.quote}
@@ -214,6 +225,7 @@ export function Reviews({ items }: { items: Review[] }) {
           <button
             type="button"
             className="rev-stop"
+            data-off={!auto}
             aria-label={auto ? "Stop changing by itself" : "Change by itself"}
             onClick={() => setAuto(!auto)}
           >

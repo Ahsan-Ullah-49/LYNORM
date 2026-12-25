@@ -5,8 +5,8 @@ export type Spot = { top: number; scale: number; wave: boolean; say: boolean; sh
 type Box = { l: number; t: number; r: number; b: number; hard: boolean };
 /** Elements whose words must stay readable. */
 const TEXT = "h1,h2,h3,p,li,dt,dd,a,button,label,summary,figcaption,blockquote,span,b,.split-line";
-/** Elements people click or use, and the clients' logos. */
-const HARD = "a,button,input,textarea,select,summary,[role=slider],video,.made-logo img";
+/** Elements people click or use. */
+const HARD = "a,button,input,textarea,select,summary,[role=slider],video";
 
 /** Everything on screen that starts within `limit` pixels of the left edge. */
 function boxes(limit: number): Box[] {
@@ -52,6 +52,10 @@ function boxes(limit: number): Box[] {
     if (b > 0 && t < H && ring.offsetLeft < limit)
       out.push({ l: ring.offsetLeft, t, r: limit, b, hard: false });
   }
+  // The logos run past, so their whole row counts
+  const trail = document.querySelector(".trail")?.getBoundingClientRect();
+  if (trail && trail.bottom > 0 && trail.top < H)
+    out.push({ l: trail.left, t: trail.top, r: limit, b: trail.bottom, hard: true });
   const bar = document.querySelector(".head-bar");
   if (bar) {
     const r = bar.getBoundingClientRect();
