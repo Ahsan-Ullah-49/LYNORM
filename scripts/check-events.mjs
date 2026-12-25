@@ -158,7 +158,29 @@ ok(
   (await all()).length === before,
   (await all()).slice(before),
 );
+const paused = (tab) =>
+  tab.evaluate(() =>
+    Object.keys(window).some((k) => k.startsWith("ga-disable-") && window[k] === true),
+  );
+const said = await p.evaluate(() =>
+  [...window.fbq.queue].map((a) => [...a].join(" ")).filter((x) => x.startsWith("consent")),
+);
+ok("Google and Meta are paused too", (await paused(p)) && said.at(-1) === "consent revoke", said);
+// A second tab where the answer is still Yes has to follow.
+const two = await c.newPage();
+await two.route(/googletagmanager|google-analytics|facebook/, (r) =>
+  r.fulfill({ status: 200, contentType: "text/javascript", body: "" }),
+);
+await two.goto(base + "/about");
+await two.waitForTimeout(1200);
+ok(
+  "the second tab runs analytics before the answer changes",
+  !(await paused(two)) && (await two.evaluate(() => Boolean(window.gtag))),
+);
 await p.getByRole("button", { name: /decline/i }).click();
+await p.waitForTimeout(500);
+ok("declining in one tab stops the other", await paused(two));
+await two.close();
 await p.waitForTimeout(2000);
 ok(
   "Decline after Accept turns analytics off",

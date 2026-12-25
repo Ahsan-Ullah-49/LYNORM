@@ -11,6 +11,16 @@ const PIXEL = process.env.NEXT_PUBLIC_META_PIXEL_ID;
 const KEY = "lynorm-cookies";
 export const analyticsConfigured = Boolean(GA || PIXEL);
 
+type Tools = { gtag?: unknown; fbq?: (...a: unknown[]) => void } & Record<string, unknown>;
+const tools = () => window as unknown as Tools;
+
+/** Our own events and the ones Google and Meta send by themselves only run while the answer is Yes. */
+function setTools(yes: boolean) {
+  allowTracking(yes);
+  if (GA) tools()[`ga-disable-${GA}`] = !yes;
+  tools().fbq?.("consent", yes ? "grant" : "revoke");
+}
+
 /** Footer link that opens the cookie question again. */
 export function CookieButton() {
   if (!analyticsConfigured) return null;
@@ -37,12 +47,21 @@ export function CookieBar() {
     // eslint-disable-next-line react-hooks/set-state-in-effect -- the saved choice only exists in the browser
     setChoice(saved === "yes" || saved === "no" ? saved : "ask");
     const again = () => setChoice("ask");
+    // An answer given in another tab counts here too.
+    const other = (e: StorageEvent) => {
+      if (e.key === KEY)
+        setChoice(e.newValue === "yes" || e.newValue === "no" ? e.newValue : "ask");
+    };
     window.addEventListener("lynorm:cookies", again);
-    return () => window.removeEventListener("lynorm:cookies", again);
+    window.addEventListener("storage", other);
+    return () => {
+      window.removeEventListener("lynorm:cookies", again);
+      window.removeEventListener("storage", other);
+    };
   }, []);
   // One listener for every link to a project: cards, the pile and "next project".
   useEffect(() => {
-    allowTracking(choice === "yes");
+    setTools(choice === "yes");
     if (choice !== "yes") return;
     const open = (e: MouseEvent) => {
       const a = (e.target as Element).closest?.<HTMLAnchorElement>('a[href^="/work/"]');
@@ -53,15 +72,14 @@ export function CookieBar() {
   }, [choice]);
   if (!analyticsConfigured) return null;
 
-  /** Saves the answer. Changing from Yes to No removes the cookies and loads the page again without the tools. */
+  /** Saves the answer. If the tools already run, No stops them, removes their cookies and loads the page without them. */
   const pick = (v: "yes" | "no") => {
-    let before: string | null = null;
     try {
-      before = localStorage.getItem(KEY);
       localStorage.setItem(KEY, v);
     } catch {}
     setChoice(v);
-    if (before === "yes" && v === "no") {
+    if (v === "no" && (tools().gtag || tools().fbq)) {
+      setTools(false);
       document.cookie.split(";").forEach((c) => {
         const n = c.split("=")[0].trim();
         if (/^_(ga|gid|fbp|fbc)/.test(n))

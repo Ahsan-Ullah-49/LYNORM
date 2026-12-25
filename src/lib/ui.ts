@@ -15,7 +15,7 @@ export function openAssistant(question?: string) {
 }
 /** True only while the visitor's answer to the cookie question is Yes. */
 let allowed = false;
-/** Only the cookie bar calls this. Nothing is recorded while the answer is not Yes, also when the question is opened again. */
+/** Only the cookie bar calls this. track() sends nothing while the answer is not Yes, also when the question is opened again. */
 export function allowTracking(yes: boolean) {
   allowed = yes;
 }
