@@ -6,11 +6,17 @@ export function openTalk(detail: TalkDetail = {}) {
 export function openAssistant(question?: string) {
   window.dispatchEvent(new CustomEvent<string | undefined>("lynorm:ask", { detail: question }));
 }
-export function track(name: string, data: Record<string, string> = {}) {
+let allowed = false;
+/** Only the cookie bar calls this. Nothing is recorded while the answer is not Yes, also when the question is opened again. */
+export function allowTracking(yes: boolean) { allowed = yes; }
+/** Returns true when analytics is on and took the event, so a one-time event can try again after consent. */
+export function track(name: string, data: Record<string, string> = {}): boolean {
+  if (!allowed) return false;
   const w = window as unknown as { gtag?: (...a: unknown[]) => void; fbq?: (...a: unknown[]) => void };
   w.gtag?.("event", name, data);
   if (name === "lead_sent") w.fbq?.("track", "Lead");
   if (name === "whatsapp_open" || name === "call_open") w.fbq?.("track", "Contact");
+  return Boolean(w.gtag);
 }
 /** Pause and resume smooth scrolling while a panel is open. */
 export function lockScroll(lock: boolean) {

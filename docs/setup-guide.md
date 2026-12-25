@@ -125,7 +125,7 @@ Five come from Unsplash, free for commercial use under the [Unsplash License](ht
 Open `src/content/about.ts`.
 
 - `reviews`: copy the client's exact words from Fiverr, with the name, country, stars (`rating`) and the service they bought.
-- `founders`: put photos in `public/people/` and write the path in `photo`, for example `"/people/ahsan.jpg"`. Portrait shape, about 900 by 1,125 pixels.
+- `founders`: put photos in `public/team/` and write the path in `photo`, for example `"/team/ahsan-ullah.webp"`. WebP or JPG, portrait shape, about 900 by 1,125 pixels. The large originals are in `scripts/art/raw/team/`, because everything in `public/` can be opened by anyone.
 - `record` and `level`: check the numbers and the seller level against the Fiverr profile.
 
 ## 6. The assistant
@@ -158,7 +158,7 @@ A live AI can be added later. The place for it is a server route that calls the 
 
 ## 7. Analytics
 
-Set `NEXT_PUBLIC_GA_ID`, `NEXT_PUBLIC_META_PIXEL_ID` and `NEXT_PUBLIC_GOOGLE_VERIFICATION`. The cookie question appears by itself once an ID is set, and nothing loads until the visitor accepts. These values are read while building, so build again after changing them. In Meta's Events Manager keep "Automatic Advanced Matching" off, because the privacy page promises that Meta never receives what people type in the form.
+Set `NEXT_PUBLIC_GA_ID`, `NEXT_PUBLIC_META_PIXEL_ID` and `NEXT_PUBLIC_GOOGLE_VERIFICATION`. The cookie question appears by itself once an ID is set, and nothing loads until the visitor accepts. These values are read while building, so build again after changing them. In Meta's Events Manager keep "Automatic Advanced Matching" off, because the privacy page promises that Meta never receives what people type in the form. In Google Analytics keep the collection of user-provided data off and turn on the redaction of email addresses in page addresses. Never put a person's name, email or phone in a campaign link: both tools see the full page address.
 
 ## 8. Going live on Hostinger
 

@@ -27,7 +27,7 @@ export const site: Site = {
     businessName: "",
     address: "",
     country: "",
-    updated: "December 24, 2026",
+    updated: "December 25, 2026",
     refundDays: "",
     cancelBeforeStart: "",
     freeFixDays: "",

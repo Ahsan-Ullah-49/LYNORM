@@ -17,7 +17,7 @@ export function ContactForm({ topic = "", call = false, note = "", onTopic }: { 
   const [problem, setProblem] = useState("");
   const [ready, setReady] = useState(false);
   const [delayed, setDelayed] = useState(false);
-  const started = useRef(0);
+  const started = useRef(0), touched = useRef(false);
   const form = useRef<HTMLFormElement>(null);
   const done = useRef<HTMLHeadingElement>(null);
 
@@ -42,6 +42,8 @@ export function ContactForm({ topic = "", call = false, note = "", onTopic }: { 
   }, [id, state]);
   useEffect(() => { onTopic?.(v.topic); }, [v.topic, onTopic]);
 
+  const where = call ? "call" : "form";
+  const begin = () => { if (!touched.current) touched.current = track("lead_form_start", { form: where }); };
   const set = (k: keyof LeadInput, value: string) => {
     const next = { ...v, [k]: value };
     setV(next);
@@ -59,7 +61,8 @@ export function ContactForm({ topic = "", call = false, note = "", onTopic }: { 
     if (state === "sending") return;
     const found = checkLead(v);
     setErrors(found);
-    if (Object.keys(found).length) return focusFirst(found);
+    // Only the names of the fields or the kind of problem, never what was typed.
+    if (Object.keys(found).length) { track("lead_form_error", { form: where, problem: Object.keys(found).join(",") }); return focusFirst(found); }
     setState("sending");
     try {
       const res = await fetch("/api/contact", {
@@ -78,10 +81,12 @@ export function ContactForm({ topic = "", call = false, note = "", onTopic }: { 
         requestAnimationFrame(() => done.current?.focus());
         return;
       }
+      track("lead_form_error", { form: where, problem: order.filter((k) => data?.errors?.[k]).join(",") || `server ${res.status}` });
       if (data.errors) { setErrors(data.errors); setState("idle"); return focusFirst(data.errors); }
       setProblem(data.error === "busy" ? "We are receiving too many messages right now, so yours was not sent. Nothing you typed is lost." : res.status === 429 ? "You have sent several messages already. Please wait a few minutes and try again." : "Your message was not sent. Nothing you typed is lost.");
       setState("failed");
     } catch {
+      track("lead_form_error", { form: where, problem: "no connection" });
       setProblem("We could not reach our server. Check your connection. Nothing you typed is lost.");
       setState("failed");
     }
@@ -94,7 +99,7 @@ export function ContactForm({ topic = "", call = false, note = "", onTopic }: { 
         <h3 className="sub" tabIndex={-1} ref={done}>Your message is with us.</h3>
         <p>One of our founders will read it and reply to {v.email.trim()}. If you cannot find our reply, check your spam folder.</p>
         {delayed && <p>Our mail service is slow right now. If this is urgent, please also write to <a className="link-in" href={`mailto:${site.email}`}>{site.email}</a>.</p>}
-        <button type="button" className="link" onClick={() => { setV({ ...empty }); started.current = Date.now(); setState("idle"); }}>Send another message</button>
+        <button type="button" className="link" onClick={() => { setV({ ...empty }); started.current = Date.now(); touched.current = false; setState("idle"); }}>Send another message</button>
       </div>
     );
   }
@@ -111,7 +116,7 @@ export function ContactForm({ topic = "", call = false, note = "", onTopic }: { 
   const wa = whatsappLink(v.topic || undefined);
 
   return (
-    <form ref={form} className="form" method="post" onSubmit={send} noValidate>
+    <form ref={form} className="form" method="post" onInput={begin} onSubmit={send} noValidate>
       <noscript><p className="err">This form needs JavaScript. Please write to {site.email} instead.</p></noscript>
       <div className="form-two">
         <div className="field"><label htmlFor={`${id}-name`}>Your name</label><input {...bind("name")} autoComplete="name" maxLength={limits.name} required />{err("name")}</div>

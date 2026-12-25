@@ -2,7 +2,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { createFilmSound, type FilmSound } from "@/lib/film-sound";
 import { useStage } from "@/lib/stage";
-import { prefersStill } from "@/lib/ui";
+import { prefersStill, track } from "@/lib/ui";
 
 const captions = [
   { from: 0, to: 2.2, text: "Six in the morning." },
@@ -61,7 +61,7 @@ export function FilmDemo({ src = "/video/cup.mp4", poster = "/video/cup.webp", s
 
   useEffect(() => {
     const v = video.current!, el = box.current!;
-    let raf = 0;
+    let raf = 0, counted = false;
     const tick = () => {
       raf = requestAnimationFrame(tick);
       el.dataset.at = v.duration ? (v.currentTime / v.duration).toFixed(4) : "0";
@@ -69,7 +69,7 @@ export function FilmDemo({ src = "/video/cup.mp4", poster = "/video/cup.webp", s
       const c = captions.find((x) => v.currentTime >= x.from && v.currentTime < x.to);
       setSay(c?.text || "");
     };
-    const start = () => { setOn(true); cancelAnimationFrame(raf); raf = requestAnimationFrame(tick); sing(false); };
+    const start = () => { setOn(true); cancelAnimationFrame(raf); raf = requestAnimationFrame(tick); sing(false); if (!counted) counted = track("video_play", { clip: src }); };
     const stop = () => { setOn(false); cancelAnimationFrame(raf); el.dataset.level = "0"; sound.current?.stop(); };
     v.addEventListener("play", start);
     v.addEventListener("pause", stop);
@@ -84,7 +84,7 @@ export function FilmDemo({ src = "/video/cup.mp4", poster = "/video/cup.webp", s
     const away = () => { if (document.hidden) v.pause(); else if (!byHand.current && !prefersStill() && el.getBoundingClientRect().top < innerHeight * 0.6 && el.getBoundingClientRect().bottom > innerHeight * 0.4) v.play().catch(() => {}); };
     document.addEventListener("visibilitychange", away);
     return () => { io.disconnect(); cancelAnimationFrame(raf); v.removeEventListener("play", start); v.removeEventListener("pause", stop); window.removeEventListener("click", first); window.removeEventListener("keydown", first); document.removeEventListener("visibilitychange", away); };
-  }, [sing]);
+  }, [sing, src]);
 
   const toggle = () => { byHand.current = true; const v = video.current!; if (v.paused) v.play().catch(() => {}); else v.pause(); };
   const drag = (e: React.PointerEvent) => {

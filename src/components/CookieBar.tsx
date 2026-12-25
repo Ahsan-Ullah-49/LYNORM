@@ -2,6 +2,7 @@
 import Script from "next/script";
 import { useEffect, useState } from "react";
 import Link from "next/link";
+import { allowTracking, track } from "@/lib/ui";
 
 const GA = process.env.NEXT_PUBLIC_GA_ID;
 const PIXEL = process.env.NEXT_PUBLIC_META_PIXEL_ID;
@@ -26,6 +27,17 @@ export function CookieBar() {
     window.addEventListener("lynorm:cookies", again);
     return () => window.removeEventListener("lynorm:cookies", again);
   }, []);
+  // One listener for every link to a project: cards, the pile and "next project".
+  useEffect(() => {
+    allowTracking(choice === "yes");
+    if (choice !== "yes") return;
+    const open = (e: MouseEvent) => {
+      const a = (e.target as Element).closest?.<HTMLAnchorElement>('a[href^="/work/"]');
+      if (a) track("project_open", { project: a.pathname.slice(6), from: location.pathname });
+    };
+    document.addEventListener("click", open, true);
+    return () => document.removeEventListener("click", open, true);
+  }, [choice]);
   if (!analyticsConfigured) return null;
 
   const pick = (v: "yes" | "no") => {

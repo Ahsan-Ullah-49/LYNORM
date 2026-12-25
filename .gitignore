@@ -48,5 +48,13 @@ next-env.d.ts
 .next-build.log
 .next-start.log
 
+# private files that must never be saved in git
+leads*.jsonl
+*.log
+*.key
+*.p12
+*.pfx
+
 # Claude Code session files
+/.claude/settings.local.json
 /.claude/*.lock
