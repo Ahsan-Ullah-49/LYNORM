@@ -113,13 +113,10 @@ html[data-world="still"][data-theme="light"] .sx-head[data-world="seven"] {
   top: var(--top, 0px);
 }
 /* The place a link jumps to. The scene itself is stuck, so it cannot be the target. A scene fills the
-   screen, so the room that is kept for the header is taken back here, and the smooth scroll keeps 90 px more. */
+   screen, so the room that is kept for the header is taken back here. */
 .sx-here {
   position: absolute;
   top: calc(var(--header) + 16px);
-}
-html[data-smooth="on"] .sx-here {
-  top: calc(var(--header) + 106px);
 }
 .sx-scene::after {
   content: "";
@@ -302,7 +299,6 @@ html[data-smooth="on"] .sx-here {
   overflow: hidden;
   background: var(--face);
   color: var(--ink);
-  scroll-margin-top: 90px;
 }
 .door:nth-child(2) {
   --face: #7db0d4;
@@ -350,6 +346,9 @@ html[data-smooth="on"] .sx-here {
   display: grid;
   grid-template-rows: 0fr;
   transition: grid-template-rows 620ms var(--ease-set);
+}
+.doors[data-jump] .door-body {
+  transition: none;
 }
 .door[data-open="true"] .door-body {
   grid-template-rows: 1fr;

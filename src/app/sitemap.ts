@@ -29,6 +29,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
       founders.map((f) => f.photo),
     ),
     page("/contact"),
+    page("/questions"),
     page("/privacy"),
     page("/terms"),
     page("/refund"),

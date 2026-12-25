@@ -58,7 +58,7 @@ export function Dock() {
             info ? String(test.getParameter(info.UNMASKED_RENDERER_WEBGL)) : "",
           );
         test?.getExtension("WEBGL_lose_context")?.loseContext();
-        // Without a graphics card his moves come from a sheet of pictures. For testing the 3D figure: localStorage "lynorm-norm" = on
+        // Without a graphics card his moves come from sheets of pictures. For testing the 3D figure: localStorage "lynorm-norm" = on
         const strip = soft && !(test && localStorage.getItem("lynorm-norm") === "on");
         const make = strip
           ? (await import("@/three/norm-strip")).createStrip
@@ -94,7 +94,10 @@ export function Dock() {
         );
         norm.current = n;
         n.run(true);
-        if (strip) setLive(true);
+        if (strip) {
+          setSolid(true);
+          setLive(true);
+        }
       } catch {
         setLive(false);
       }

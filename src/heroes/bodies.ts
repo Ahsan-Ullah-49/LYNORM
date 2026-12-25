@@ -28,8 +28,8 @@ const ARMS = [
 ];
 /** Distance from the middle and size of each ball. */
 const BALLS = [
-  { p: [0, 0, 0], r: 0.42 },
-  ...ARMS.flatMap((a) => [0.4, 0.7].map((d) => ({ p: a.map((v) => v * d), r: 0.36 }))),
+  { p: [0, 0, 0], r: 0.38 },
+  ...ARMS.flatMap((a) => [0.4, 0.72].map((d) => ({ p: a.map((v) => v * d), r: 0.325 }))),
 ];
 const INERTIA = 0.34,
   DT = 1 / 90;
@@ -80,8 +80,8 @@ export function step(list: Body[], post: Post, cx: number, cy: number, wide: num
     calm = Math.exp(-1.7 * DT);
   for (const b of list) {
     b.vx = (b.vx - ((b.x - cx) * 9 * DT) / wide) * slow;
-    b.vy = (b.vy - (b.y - cy) * 11 * DT) * slow;
-    b.vz = (b.vz - b.z * 15 * DT) * slow;
+    b.vy = (b.vy - (b.y - cy) * 7.5 * DT) * slow;
+    b.vz = (b.vz - b.z * 13 * DT) * slow;
     b.wx *= calm;
     b.wy *= calm;
     b.wz *= calm;

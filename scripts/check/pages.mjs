@@ -52,6 +52,8 @@ async function visit(path) {
     (m) =>
       ["error", "warning"].includes(m.type()) &&
       !(path === "/nope" && /404/.test(m.text())) &&
+      // Notes of the graphics driver and of a computer without a loudspeaker
+      !/GL Driver Message|AudioContext encountered/.test(m.text()) &&
       log.push(m.text().slice(0, 200)),
   );
   p.on("pageerror", (e) => log.push("ERR " + e.message.slice(0, 200)));

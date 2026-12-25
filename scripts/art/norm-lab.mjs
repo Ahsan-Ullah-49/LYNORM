@@ -18,10 +18,10 @@ export async function lab(w, h, scale = 2) {
         contentType: types.html,
         body: `<style>html,body{margin:0;background:transparent}canvas{display:block;width:${w}px;height:${h}px}</style><canvas></canvas><script type="importmap">{"imports":{"three":"/m/three/build/three.module.js","three/":"/m/three/"}}</script>`,
       });
-    if (x === "/norm.js")
+    if (x === "/norm" || x === "/norm-pose")
       return r.fulfill({
         contentType: types.js,
-        body: stripTypeScriptTypes(readFileSync("src/three/norm.ts", "utf8"), {
+        body: stripTypeScriptTypes(readFileSync(`src/three${x}.ts`, "utf8"), {
           mode: "transform",
         }),
       });
@@ -34,7 +34,7 @@ export async function lab(w, h, scale = 2) {
   await p.goto("http://norm.test/");
   await p.evaluate(async () => {
     Math.random = () => 0.5;
-    const m = await import("/norm.js");
+    const m = await import("/norm");
     window.norm = await m.createNorm(document.querySelector("canvas"), true, () => {});
   });
   /** Moves time on in small steps, so springs settle the same way every time. */

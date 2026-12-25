@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { services } from "@/content/services";
-import { legalNav, nav, site } from "@/content/site";
+import { legalNav, moreNav, nav, site } from "@/content/site";
 import { CookieButton } from "./CookieBar";
 import { BackToTop } from "@/components/ui/BackToTop";
 import { BigWord } from "@/components/ui/BigWord";
@@ -39,7 +39,7 @@ export function Footer() {
             <h2 id="f-pages" className="foot-head">
               Explore
             </h2>
-            {nav.map((n) => (
+            {[...nav, ...moreNav].map((n) => (
               <Link key={n.href} className="flip" href={n.href}>
                 <Roll>{n.label}</Roll>
               </Link>

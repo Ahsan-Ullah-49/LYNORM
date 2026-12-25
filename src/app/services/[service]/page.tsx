@@ -11,13 +11,14 @@ import { MarketDemo } from "@/components/demos/MarketDemo";
 import { SheetDemo } from "@/components/demos/SheetDemo";
 import { WebDemo } from "@/components/demos/WebDemo";
 import { WeekDemo } from "@/components/demos/WeekDemo";
+import { ServiceHero } from "@/components/heroes/ServiceHero";
 import { Rail } from "@/components/services/Rail";
-import { Sign } from "@/components/services/Sign";
 import { ServicePicture } from "@/components/services/ServicePicture";
 import { Edge } from "@/components/ui/Edge";
 import { TalkLink } from "@/components/ui/TalkLink";
 import { serviceColors } from "@/content/service-colors";
 import { projects } from "@/content/projects";
+import { serviceQuestions } from "@/content/questions";
 import { getService, services } from "@/content/services";
 import { liveSites } from "@/content/site";
 import { at, crumbsLd, faqLd, ids, Ld, meta, pageLd } from "@/lib/seo";
@@ -84,6 +85,7 @@ export default async function ServicePage({ params }: Props) {
   const s = getService((await params).service);
   if (!s) notFound();
   const path = `/services/${s.slug}`;
+  const questions = serviceQuestions(s);
   const demo = demos[s.slug];
   const own = projects.filter((p) => p.service === s.slug);
   const work = (
@@ -100,31 +102,7 @@ export default async function ServicePage({ params }: Props) {
     serviceColors[next.slug][0] === "#cfe3f2" ? ["#74182a", "#e2eef7"] : serviceColors[next.slug];
   return (
     <>
-      <section
-        className="sec page-head sx-head sv-head"
-        data-ground="deep"
-        data-tone="deep"
-        data-world="sign"
-        data-sign={s.slug}
-      >
-        <div className="sv-still">
-          <Sign slug={s.slug} />
-        </div>
-        <div className="wrap">
-          <nav aria-label="Breadcrumb" className="crumb small">
-            <Link className="link link-quiet" href="/services">
-              Services
-            </Link>
-          </nav>
-          <h1 className="title">
-            <span className="ml">
-              <span>{s.name}</span>
-            </span>
-          </h1>
-          <p className="lead">{s.intro}</p>
-          <TalkLink topic={s.ask}>{`Ask about ${s.ask}`}</TalkLink>
-        </div>
-      </section>
+      <ServiceHero s={s} />
 
       <section
         className={`sec chapter sv-demo sv-${s.slug}`}
@@ -231,8 +209,11 @@ export default async function ServicePage({ params }: Props) {
             <h2 id="q-title" className="head" data-lines>
               Questions we hear
             </h2>
+            <Link className="link" href="/questions">
+              Price, time and payment
+            </Link>
           </div>
-          <Faq items={s.questions} />
+          <Faq items={questions} />
         </div>
       </section>
 
@@ -276,7 +257,7 @@ export default async function ServicePage({ params }: Props) {
           pageLd("WebPage", path, s.seoTitle, s.metaDescription, {
             mainEntity: { "@id": `${at(path)}#service` },
           }),
-          faqLd(s.questions, path),
+          faqLd(questions, path),
           crumbsLd(["Services", "/services"], [s.name, path]),
         ]}
       />

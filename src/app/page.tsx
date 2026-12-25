@@ -244,7 +244,12 @@ export default function Home() {
             </h2>
             <AskMark />
           </div>
-          <Faq items={homeQuestions} />
+          <div className="faq-side">
+            <Faq items={homeQuestions} />
+            <Link className="link" href="/questions">
+              All questions and answers
+            </Link>
+          </div>
         </div>
       </section>
 

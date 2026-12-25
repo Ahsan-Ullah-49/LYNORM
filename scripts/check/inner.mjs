@@ -103,8 +103,11 @@ if (!part || part === "menu") {
   await p.waitForTimeout(2600);
   say("Norm looks out", (await place()) === "peek");
   await p.evaluate(() => scrollBy(0, 260));
-  await p.waitForTimeout(150);
-  const gone = await place();
+  // A slow computer tells the page about the scroll a little later.
+  const gone = await p
+    .locator('.peek[data-place="hide"]')
+    .waitFor({ state: "attached", timeout: 1000 })
+    .then(() => "hide", place);
   await p.waitForTimeout(1500);
   say(
     "he hides while the page moves and comes back",

@@ -41,8 +41,17 @@ if (phone) {
 ok("page change ends at the top", (await p.evaluate(() => scrollY)) < 5);
 ok(
   "curtain is gone",
-  (await p.evaluate(() => getComputedStyle(document.querySelector(".wipe")).visibility)) ===
-    "hidden",
+  // A slow computer needs a moment longer.
+  await p
+    .waitForFunction(
+      () => getComputedStyle(document.querySelector(".wipe")).visibility === "hidden",
+      null,
+      { timeout: 4000 },
+    )
+    .then(
+      () => true,
+      () => false,
+    ),
 );
 await p.goBack();
 await p.waitForTimeout(800);

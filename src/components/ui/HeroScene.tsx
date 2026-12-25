@@ -11,6 +11,14 @@ const scenes = {
   dominoes: () => import("@/heroes/dominoes"),
   boomerang: () => import("@/heroes/boomerang"),
   runaway: () => import("@/heroes/runaway"),
+  corridor: () => import("@/heroes/corridor"),
+  vending: () => import("@/heroes/vending"),
+  inbox: () => import("@/heroes/inbox"),
+  slit: () => import("@/heroes/slit"),
+  crowd: () => import("@/heroes/crowd"),
+  cube: () => import("@/heroes/cube"),
+  gears: () => import("@/heroes/gears"),
+  outline: () => import("@/heroes/outline"),
 } satisfies Record<string, () => Promise<{ default: Make }>>;
 
 /**

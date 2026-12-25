@@ -11,13 +11,14 @@ export function Square() {
   useEffect(() => {
     if (prefersStill()) return;
     const el = box.current!,
+      label = num.current!,
       scene = el.closest<HTMLElement>(".sq")!;
     return scrub(scene, "pin", (p) => {
       const k = Math.min(1, Math.max(0, (p - 0.08) / 0.5)),
         e = 1 - (1 - k) ** 3;
       el.style.setProperty("--turn", `${((1 - e) * OFF).toFixed(2)}deg`);
       el.style.setProperty("--set", Math.min(1, Math.max(0, (p - 0.52) / 0.16)).toFixed(3));
-      num.current!.textContent = String(Math.round(90 - (1 - e) * OFF));
+      label.textContent = String(Math.round(90 - (1 - e) * OFF));
       scene.dataset.square = String(k >= 1);
     });
   }, []);

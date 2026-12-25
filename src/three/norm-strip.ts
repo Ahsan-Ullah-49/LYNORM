@@ -1,121 +1,186 @@
 import moves from "./norm-moves.json";
-import type { Norm, Place } from "./norm";
+import type { Mood, Norm, Place } from "./norm";
 
-/** Names of the moves in the sheet. */
-type Clip = keyof typeof moves.clips;
-/** Pictures per second. */
-const FPS = 20;
-/** Plays Norm's moves from one sheet of pictures. It answers to the same calls as the 3D figure, for computers without a graphics card. */
+type Sheet = keyof typeof moves.sheets;
+type Shot = { sheet: Sheet; at: number; ms: number };
+/** What he does by himself at the wall. Each one may have several parts. */
+const ACTS = [["look"], ["hat"], ["knock"], ["nap", "nap1"], ["slip"], ["point"]];
+
+/**
+ * Plays Norm's moves from sheets of pictures. It answers to the same calls as the 3D figure, for computers
+ * without a graphics card. The first sheet is enough to start. The other two follow when the page is quiet.
+ */
 export async function createStrip(canvas: HTMLCanvasElement, onReady: () => void): Promise<Norm> {
-  const img = new Image();
-  img.src = "/norm/moves.webp";
-  await img.decode();
-  const ctx = canvas.getContext("2d")!;
-  canvas.width = moves.w;
-  canvas.height = moves.h;
-  const list = (c: Clip) => {
-    const [from, n] = moves.clips[c] as [number, number];
-    return Array.from({ length: n }, (_, i) => from + i);
+  const { w, h, cols } = moves,
+    ctx = canvas.getContext("2d")!,
+    sheets: Partial<Record<Sheet, HTMLImageElement>> = {};
+  const load = async (name: Sheet) => {
+    if (sheets[name]) return;
+    const img = new Image();
+    img.src = `/norm/${name}.webp`;
+    await img.decode();
+    sheets[name] = img;
   };
-  const back = (c: Clip) => list(c).reverse();
-  const quick = (l: number[]) => l.filter((_, i) => i % 2 === 0);
+  await load("base");
+  canvas.width = w;
+  canvas.height = h;
+
   let want: Place = "hide",
-    at: "hide" | "peek" | "peekWave" | "out" | "outWave" = "hide",
-    queue: number[] = [],
-    waves = 0,
-    shown = -2,
+    at: Place = "hide",
+    mood: Mood = "idle",
+    /** A mood that goes on until another one comes */
+    held: "think" | "listen" | null = null,
+    queue: Shot[] = [],
+    last = -1,
+    quiet = 0,
     on = false,
-    timer: ReturnType<typeof setInterval> | undefined;
-  const paint = (f: number) => {
-    if (f === shown) return;
-    shown = f;
-    ctx.clearRect(0, 0, moves.w, moves.h);
-    if (f >= 0)
-      ctx.drawImage(
-        img,
-        (f % moves.cols) * moves.w,
-        Math.floor(f / moves.cols) * moves.h,
-        moves.w,
-        moves.h,
-        0,
-        0,
-        moves.w,
-        moves.h,
-      );
+    dead = false,
+    timer: ReturnType<typeof setTimeout> | undefined;
+
+  const clip = (sheet: Sheet, name: string): Shot[] => {
+    const [from, n, ms] = (moves.sheets[sheet] as unknown as Record<string, number[]>)[name];
+    return Array.from({ length: n }, (_, i) => ({ sheet, at: from + i, ms }));
   };
-  const next = () => {
-    if (at === "hide") {
-      if (want === "peek" || want === "out") {
-        queue = list("enter");
-        at = "peek";
+  const paint = (s: Shot) => {
+    const img = sheets[s.sheet];
+    if (!img) return;
+    ctx.clearRect(0, 0, w, h);
+    if (s.at >= 0)
+      ctx.drawImage(img, (s.at % cols) * w, Math.floor(s.at / cols) * h, w, h, 0, 0, w, h);
+  };
+  const gone: Shot = { sheet: "base", at: -1, ms: 60 };
+  /** Three waves, with the swing in the middle repeated */
+  const wave = (sheet: Sheet, key: string) => [
+    ...clip(sheet, `${key}Up`),
+    ...clip(sheet, `${key}Sway`),
+    ...clip(sheet, `${key}Sway`),
+    ...clip(sheet, `${key}Down`),
+  ];
+  const calm = (sheet: Sheet, name: string) => {
+    quiet++;
+    return [
+      ...clip(sheet, name),
+      ...(sheet === "base" && name === "out" ? [] : clip(sheet, "blink")),
+    ];
+  };
+
+  /** What comes when the last move has ended. */
+  function next(): Shot[] {
+    if (at !== want) {
+      quiet = 0;
+      const from = at;
+      if (want === "seat" || from === "seat") {
+        at = want === "seat" ? "seat" : "hide";
+        held = null;
+        return want === "seat" ? [] : [gone];
       }
-      return;
-    }
-    if (at === "peek") {
-      if (want === "hide" || want === "seat") {
-        queue = [...quick(back("enter")), -1];
-        at = "hide";
-      } else if (want === "out") {
-        queue = list("step");
-        at = "out";
-      } else if (waves > 0) {
-        queue = list("rise");
-        at = "peekWave";
-      } else queue = list("peek");
-      return;
-    }
-    if (at === "out") {
-      if (want !== "out") {
-        queue = quick(back("step"));
+      if (from === "hide") {
         at = "peek";
-      } else if (waves > 0) {
-        queue = list("outRise");
-        at = "outWave";
-      } else queue = list("out");
+        return clip("base", "enter");
+      }
+      if (from === "peek") {
+        at = want;
+        return want === "out" ? clip("base", "step") : [...clip("base", "leave"), gone];
+      }
+      at = "peek";
+      return clip("base", "back");
+    }
+    if (at === "hide") return [];
+    if (at === "seat") {
+      if (held && mood !== held) {
+        const was = held;
+        held = null;
+        return clip("seat", `${was}Out`);
+      }
+      if (held) return clip("seat", held);
+      if (mood === "think" || mood === "listen") {
+        held = mood;
+        return clip("seat", `${mood}In`);
+      }
+      if (mood === "wave" || mood === "talk") {
+        const now = mood;
+        mood = "idle";
+        return now === "wave" ? wave("seat", "wave") : clip("seat", "talk");
+      }
+      if (quiet > 2) {
+        quiet = 0;
+        return clip("seat", "hat");
+      }
+      return calm("seat", "rest");
+    }
+    if (mood === "wave") {
+      mood = "idle";
+      quiet = 0;
+      return wave("base", at === "out" ? "outWave" : "wave");
+    }
+    if (at === "out") return calm("base", "out");
+    if (quiet > 0 && sheets.acts) {
+      quiet = 0;
+      last = (last + 1 + Math.floor(Math.random() * (ACTS.length - 1))) % ACTS.length;
+      return ACTS[last].flatMap((n) => clip("acts", n));
+    }
+    return calm("base", "rest");
+  }
+  const step = () => {
+    timer = undefined;
+    if (!on || dead || document.hidden) return;
+    // Until its sheet is here, his place in the panel keeps the still picture.
+    if (at === "seat" && !sheets.seat && want === "seat") {
+      timer = setTimeout(step, 120);
       return;
     }
-    const outside = at === "outWave";
-    if (waves > 0 && want === (outside ? "out" : "peek")) {
-      waves--;
-      queue = list(outside ? "outSway" : "sway");
-    } else {
-      waves = 0;
-      queue = quick(back(outside ? "outRise" : "rise"));
-      at = outside ? "out" : "peek";
-    }
+    for (let i = 0; i < 3 && !queue.length; i++) queue = next();
+    const s = queue.shift();
+    if (s) paint(s);
+    timer = setTimeout(step, s?.ms ?? 90);
   };
-  const tick = () => {
-    if (!queue.length) next();
-    if (queue.length) paint(queue.shift()!);
+  /** Drops what he is doing and starts the next thing at once. */
+  const now = () => {
+    queue = [];
+    if (timer) clearTimeout(timer);
+    step();
   };
   const run = (v: boolean) => {
     on = v;
-    const go = v && !document.hidden;
-    if (go && !timer) timer = setInterval(tick, 1000 / FPS);
-    if (!go && timer) {
-      clearInterval(timer);
-      timer = undefined;
-    }
+    if (v && !timer) step();
   };
   const seen = () => run(on);
   document.addEventListener("visibilitychange", seen);
+  const still = new Image();
+  still.src = "/norm/full.webp";
+  const more = setTimeout(() => {
+    if (!dead)
+      load("acts")
+        .then(() => load("seat"))
+        .catch(() => {});
+  }, 3500);
   onReady();
   return {
     mood: (m) => {
-      if (m === "wave") waves = 3;
+      if (m === mood) return;
+      mood = m;
+      if (at === "seat" && at === want) now();
     },
     look: () => {},
-    // Leaving never waits for the end of a wave.
+    act: () => {},
+    blink: () => {},
     place: (p) => {
       if (p === want) return;
       want = p;
-      if (at === "peekWave" || at === "outWave") queue = [];
-      if (p === "hide") waves = 0;
+      mood = "idle";
+      if (p === "seat" && !sheets.seat) {
+        ctx.clearRect(0, 0, w, h);
+        if (still.complete && still.naturalWidth) ctx.drawImage(still, 0, 0, w, h);
+        load("seat").catch(() => {});
+      }
+      now();
     },
     run,
     step: () => {},
     destroy: () => {
-      run(false);
+      dead = true;
+      if (timer) clearTimeout(timer);
+      clearTimeout(more);
       document.removeEventListener("visibilitychange", seen);
     },
   };

@@ -1,6 +1,7 @@
 "use client";
 import Link from "next/link";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import { flushSync } from "react-dom";
 import { ServicePicture } from "./ServicePicture";
 import { Roll } from "@/components/ui/Roll";
 import { TalkLink } from "@/components/ui/TalkLink";
@@ -13,17 +14,25 @@ type Item = { slug: string; name: string; line: string; ask: string; subs: strin
  */
 export function Doors({ items }: { items: Item[] }) {
   const [on, setOn] = useState(0);
+  const list = useRef<HTMLUListElement>(null);
   // The links at the top of the page can ask for a door by its name.
   useEffect(() => {
+    const el = list.current!;
+    /** The door opens at once here. If it moved, the doors above would still change the place to scroll to. */
     const open = (hash: string) => {
       const i = items.findIndex((s) => `#${s.slug}` === hash);
-      if (i >= 0) setOn(i);
+      if (i < 0) return null;
+      el.dataset.jump = "";
+      flushSync(() => setOn(i));
+      void el.offsetHeight;
+      delete el.dataset.jump;
+      return el.children[i];
     };
     const click = (e: MouseEvent) => {
       const a = (e.target as Element).closest?.("a[href^='#']");
       if (a) open(a.getAttribute("href")!);
     };
-    const hash = () => open(window.location.hash);
+    const hash = () => open(window.location.hash)?.scrollIntoView();
     const first = setTimeout(hash);
     document.addEventListener("click", click);
     window.addEventListener("hashchange", hash);
@@ -34,7 +43,7 @@ export function Doors({ items }: { items: Item[] }) {
     };
   }, [items]);
   return (
-    <ul className="doors">
+    <ul className="doors" ref={list}>
       {items.map((s, i) => (
         <li
           key={s.slug}

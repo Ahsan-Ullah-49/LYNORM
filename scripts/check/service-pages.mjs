@@ -161,28 +161,12 @@ for (const slug of only.split(",")) {
   };
   await p.goto(base + slug);
   await p.waitForTimeout(900);
+  const call = p.locator("[data-hero] :is(.btn, .btn-main)").first();
   say(
     "the opening fits on the first screen",
-    await p
-      .locator(".sv-head .btn")
-      .evaluate((e) => e.getBoundingClientRect().bottom < innerHeight),
+    await call.evaluate((e) => e.getBoundingClientRect().bottom < innerHeight),
   );
-  say(
-    "the opening picture stays clear of the words",
-    await p.evaluate(() => {
-      const a = document.querySelector(".sv-still").getBoundingClientRect();
-      return [
-        ...document.querySelectorAll(".sv-head h1 span span, .sv-head .lead, .sv-head .btn"),
-      ].every((e) => {
-        const g = document.createRange();
-        g.selectNodeContents(e);
-        return [...g.getClientRects()].every(
-          (r) => r.right <= a.left + 60 || r.top >= a.bottom - 6,
-        );
-      });
-    }),
-  );
-  await press(p.locator(".sv-head .btn"));
+  await press(call);
   await p.waitForTimeout(900);
   say("the button opens the talk panel", (await p.locator("#talk-title").innerText()).length > 4);
   await p.keyboard.press("Escape");

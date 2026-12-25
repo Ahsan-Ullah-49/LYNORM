@@ -704,8 +704,8 @@
 }
 .ct-days {
   display: grid;
-  grid-template-columns: repeat(5, minmax(0, 1fr));
-  gap: 0 10px;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 0 clamp(5px, 0.7vw, 10px);
 }
 .ct-days button {
   position: relative;
@@ -718,7 +718,7 @@
 .ct-days b {
   font-stretch: 114%;
   font-weight: 760;
-  font-size: clamp(14px, 1.7vw, 27px);
+  font-size: clamp(13px, 1.3vw, 23px);
   line-height: 1.15;
 }
 .ct-days span {
@@ -730,10 +730,11 @@
     display: none;
   }
   .ct-days b {
-    font-size: 19px;
+    font-size: 17px;
   }
   .ct-days span {
-    font-size: 13px;
+    font-size: 12.5px;
+    white-space: nowrap;
   }
 }
 .ct-days i {
@@ -924,5 +925,81 @@
 @media (min-width: 1080px), (min-width: 760px) and (orientation: landscape) {
   .sx-head .title {
     font-size: clamp(44px, min(5.6vw, 0.6vw + 78px), 104px);
+  }
+}
+
+/* Questions: the mark is stacked block by block */
+.qh {
+  padding-top: calc(var(--header) + clamp(28px, 6svh, 72px));
+  overflow: clip;
+}
+.qh-in {
+  display: grid;
+  gap: 36px;
+  align-items: center;
+}
+.qh-words {
+  display: grid;
+  gap: 18px;
+}
+.qh .title {
+  font-size: clamp(44px, 12.4vw, 76px);
+}
+.qh-mark {
+  width: min(44vw, 200px);
+  justify-self: center;
+  overflow: visible;
+}
+.qh-mark rect {
+  fill: var(--fg);
+  animation: stack 620ms calc(200ms + var(--n) * 62ms) var(--ease-drop) both;
+}
+.qh-mark rect[data-part="1"] {
+  fill: color-mix(in srgb, var(--fg) 84%, var(--bg));
+}
+.qh-mark rect[data-part="dot"] {
+  fill: var(--color-signal);
+}
+@keyframes stack {
+  from {
+    transform: translateY(-120px);
+    opacity: 0;
+  }
+}
+.qa > section {
+  display: grid;
+  gap: 26px;
+}
+.qa > section + section {
+  margin-top: 46px;
+  padding-top: 8px;
+  border-top: 2px solid var(--line);
+}
+.qa h3 {
+  font-size: clamp(19px, 1.5vw, 22px);
+  font-weight: 750;
+  line-height: 1.25;
+}
+.qa h3 + p {
+  margin-top: 6px;
+  white-space: pre-line;
+}
+@media (min-width: 900px) {
+  .qh-in {
+    grid-template-columns: minmax(0, 1fr) auto;
+    column-gap: 64px;
+  }
+  .qh .title {
+    font-size: clamp(72px, min(8.6vw, 18svh), 168px);
+  }
+  .qh-mark {
+    width: auto;
+    height: min(52svh, 420px);
+    margin-right: 7vw;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .qh-mark rect {
+    animation: none;
   }
 }

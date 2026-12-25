@@ -2,6 +2,8 @@
 import { useEffect, useState } from "react";
 import { openTalk } from "@/lib/ui";
 
+/** A visitor can pick any of the next seven days, starting tomorrow. */
+const WEEK = [0, 1, 2, 3, 4, 5, 6];
 /** Hours a visitor can pick, in their own time zone. */
 const HOURS = Array.from({ length: 15 }, (_, i) => i + 8);
 const clock = (h: number) => `${h % 12 || 12} ${h < 12 ? "am" : "pm"}`;
@@ -21,9 +23,7 @@ export function CallTime() {
   useEffect(() => {
     const now = new Date();
     // eslint-disable-next-line react-hooks/set-state-in-effect -- the visitor's own clock exists only in the browser
-    setDays(
-      [1, 2, 3, 4, 5].map((n) => new Date(now.getFullYear(), now.getMonth(), now.getDate() + n)),
-    );
+    setDays(WEEK.map((n) => new Date(now.getFullYear(), now.getMonth(), now.getDate() + n + 1)));
     setZone(Intl.DateTimeFormat().resolvedOptions().timeZone?.replace(/_/g, " ") || "");
   }, []);
   const pick = days[d],
@@ -38,7 +38,7 @@ export function CallTime() {
   return (
     <div className="ct-call">
       <div className="ct-days" role="group" aria-label="Day">
-        {(days.length ? days : [0, 1, 2, 3, 4]).map((x, i) => (
+        {(days.length ? days : WEEK).map((x, i) => (
           <button key={i} type="button" aria-pressed={i === d} onClick={() => setD(i)}>
             {x instanceof Date ? (
               <>

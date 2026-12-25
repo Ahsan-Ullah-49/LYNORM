@@ -36,6 +36,7 @@ ${homeQuestions.map((x) => `- ${x.q} ${x.a}`).join("\n")}
 - [Work](${site.url}/work)
 - [About](${site.url}/about)
 - [Contact](${site.url}/contact)
+- [Questions and answers](${site.url}/questions): price, payment, time, changes and ownership
 - [Terms](${site.url}/terms)
 - [Refund policy](${site.url}/refund)
 - [Privacy policy](${site.url}/privacy)

@@ -1948,6 +1948,14 @@ html:not([data-theme="light"]) .picks-sec > .edge {
   text-align: center;
   gap: 22px;
 }
+.faq-side {
+  display: grid;
+  gap: 28px;
+  align-content: start;
+}
+.faq-side > .link {
+  justify-self: start;
+}
 .faq details {
   transition:
     background-color var(--move) linear,

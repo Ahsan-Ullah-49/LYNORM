@@ -2,7 +2,7 @@ import { Suspense } from "react";
 import { Close } from "@/components/ui/Close";
 import { Edge } from "@/components/ui/Edge";
 import { LiveSites } from "@/components/work/LiveSites";
-import { Pile } from "@/components/work/Pile";
+import { Corridor } from "@/components/work/Corridor";
 import { AllWork, WorkList } from "@/components/work/WorkList";
 import { projects } from "@/content/projects";
 import { liveSites } from "@/content/site";
@@ -24,7 +24,7 @@ export default function Work() {
   return (
     <>
       <section className="sec wo" data-ground="deep" data-tone="deep" data-hero>
-        <Pile />
+        <Corridor />
         <div className="wrap wo-words">
           <h1 className="wo-title">
             <span className="ml">
@@ -34,13 +34,15 @@ export default function Work() {
               <span>work</span>
             </span>
           </h1>
-          <p className="lead">
-            Start with two client websites you can open right now. Everything else is sorted by
-            type.
-          </p>
-          <p className="small hint" aria-hidden>
-            Pick one up and throw it. Press it to open it.
-          </p>
+          <div className="wo-foot">
+            <p className="lead">
+              Start with two client websites you can open right now. Everything else is sorted by
+              type.
+            </p>
+            <p className="small hint" aria-hidden>
+              Steer with the pointer. Press a picture to open it.
+            </p>
+          </div>
         </div>
       </section>
       <section className="sec" data-tone="wine" aria-labelledby="live">

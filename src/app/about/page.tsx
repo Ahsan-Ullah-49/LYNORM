@@ -22,7 +22,7 @@ export const metadata = meta(seo);
 export default function About() {
   return (
     <>
-      <section className="sec ah" data-ground="deep" data-tone="deep" data-hero>
+      <section className="sec ah" data-tone="plaster" data-hero>
         <div className="wrap ah-in">
           <h1 className="title">
             <span className="ml">
@@ -35,9 +35,9 @@ export default function About() {
           <HeroScene kind="jacks" className="ah-box" />
           <p className="ah-hint small hint" aria-hidden>
             <i />
-            <span>Push them around</span>
             <i />
-            <span>Press to change the color</span>
+            <span>Scroll to meet us</span>
+            <i />
             <i />
           </p>
         </div>
@@ -51,7 +51,8 @@ export default function About() {
           </h2>
           <p className="lead">Every new message is read and answered by one of these two.</p>
         </div>
-        {founders.map((f, i) => (
+        {/* Ahsan stands first here. On the home page Ikram does, as the list says. */}
+        {[...founders].reverse().map((f, i) => (
           <article key={f.name} className={`fo-one fo-${i}`} data-tone={i ? "wine" : "chalk"}>
             <div className="wrap">
               <div className="fo-pic slab">

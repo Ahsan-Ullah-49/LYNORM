@@ -97,6 +97,7 @@ export const orgLd = {
     areaServed: "Worldwide",
     availableLanguage: ["English"],
   })),
+  address: { "@type": "PostalAddress", addressCountry: "PK" },
   areaServed: "Worldwide",
   knowsAbout: services.map((s) => s.name),
   founder: people.map((p) => ({ "@id": p["@id"], "@type": "Person", name: p.name })),

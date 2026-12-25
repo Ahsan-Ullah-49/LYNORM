@@ -26,16 +26,18 @@ import {
 } from "three";
 import { RoundedBoxGeometry } from "three/examples/jsm/geometries/RoundedBoxGeometry.js";
 import { RoomEnvironment } from "three/examples/jsm/environments/RoomEnvironment.js";
+import { ACTS, pose, Spring, type Act, type HandPose, type Mood, type Place } from "./norm-pose";
 
-/** What he is doing right now. */
-export type Mood = "idle" | "listen" | "think" | "talk" | "wave";
-/** hide: behind the wall. peek: his face and one hand around it. out: he stands in front of it. seat: in the answer panel, no wall. */
-export type Place = "hide" | "peek" | "out" | "seat";
+export type { Act, Mood, Place } from "./norm-pose";
 /** Controls for the figure. The picture version in norm-strip.ts answers to the same ones. */
 export type Norm = {
   mood: (m: Mood) => void;
+  /** For the picture scripts: when he blinks next */
+  blink: (at: number) => void;
   look: (x: number, y: number) => void;
   place: (p: Place) => void;
+  /** One of his small performances, now */
+  act: (a: Act) => void;
   run: (on: boolean) => void;
   step: (dt: number, show?: boolean) => void;
   destroy: () => void;
@@ -52,22 +54,8 @@ const COLOR: Record<string, string> = {
   foot_left: "#cfe3f2",
 };
 
-// Distances from the wall, in millimeters of the figure
-const FAR = 390,
-  PEEK = 0,
-  OUT = 68,
-  HIDE = -92,
-  LEAN = 0.36;
-type Three = [number, number, number];
-/** Where the hand holds the wall and how far its fingers close. */
-const GRIP: { x: number; y: number; z: number; along: Three; palm: Three; curl: number } = {
-  x: 33,
-  y: 24,
-  z: 30,
-  along: [-1, 0.16, 0.1],
-  palm: [-0.1, 0, -1],
-  curl: 0.3,
-};
+/** Distance of the camera, in millimeters of the figure */
+const FAR = 390;
 
 /** The figure was designed in millimeters with Z up. Each part keeps its own origin, so joints turn where they really are. */
 export async function createNorm(
@@ -283,10 +271,10 @@ export async function createNorm(
     hose: { m: Mesh; t: number }[];
     ball: Mesh;
     side: number;
+    /** Three springs for the place of the hand */
+    pull: [Spring, Spring, Spring];
     to: Vector3;
     turn: Quaternion;
-    curl: number;
-    spread: number;
   };
   /** A chain of joints, each one fixed to the end of the one before. */
   const finger = (to: Group, x: number, y: number, z: number, lens: number[], rad: number) => {
@@ -340,10 +328,9 @@ export async function createNorm(
       hose,
       ball: mesh(shape.ball, steel, stage),
       side,
+      pull: [new Spring(0, 4.2, 0.68), new Spring(0, 4.2, 0.62), new Spring(0, 4.2, 0.74)],
       to: v(0, 0, 0),
       turn: new Quaternion(),
-      curl: 0.3,
-      spread: 0,
     };
   };
   // His right hand is on the left of the picture: it holds the wall. The other one waves.
@@ -357,7 +344,12 @@ export async function createNorm(
   up.add(body, neck, ...feet);
 
   let mood: Mood = "idle",
+    act: Act | null = null,
+    lastAct: Act | null = null,
     since = 0,
+    came = 0,
+    began = 0,
+    nextAct = 5,
     spot: Place = "hide",
     clock = 0;
   let on = false,
@@ -368,13 +360,33 @@ export async function createNorm(
     dead = false,
     ready = false;
   const aim = { x: 0, y: 0 };
-  let ax = 0,
-    ay = 0,
-    blinkAt = 1.5,
-    glance = 0,
-    glanceAt = 3,
+  let blinkAt = 1.5,
+    twice = false,
     near = 0;
-  const cur = { yaw: 0, pitch: 0, roll: 0, hop: 0, open: 1, smile: 1, x: -150, lean: 0, grab: 0 };
+  // Every part has its own weight: the eyes jump, the head follows, the body leans, the hat comes last.
+  const on3 = (hz: number, d: number, x = 0) => new Spring(x, hz, d);
+  const go = {
+    x: on3(2.3, 0.66, -150),
+    y: on3(5, 0.55),
+    lean: on3(2, 0.56),
+    headLean: on3(1.6, 0.5),
+    yaw: on3(2.7, 0.72),
+    pitch: on3(3, 0.62),
+    roll: on3(2.4, 0.52),
+    gx: on3(9, 0.9),
+    gy: on3(9, 0.9),
+    left: on3(11, 0.95, 1),
+    right: on3(11, 0.95, 1),
+    wide: on3(7, 0.6, 1),
+    grin: on3(6, 0.6, 1),
+    mouth: on3(13, 0.9),
+    hat: on3(3.3, 0.24),
+    hatUp: on3(6, 0.6),
+    tall: on3(5.4, 0.42, 1),
+    feet: on3(3, 0.5),
+  };
+  /** The picture scripts choose his acts themselves. */
+  let wild = true;
   let cam = 0,
     cameraWide = 160;
 
@@ -392,6 +404,8 @@ export async function createNorm(
     camera.updateProjectionMatrix();
     cameraWide = 2 * FAR * Math.tan((12 * Math.PI) / 180) * camera.aspect;
   }
+  /** The wall is the left edge of the picture. */
+  const cameraX = () => -cameraWide / 2;
   /** Moves a towards b at a speed that does not depend on the frame rate. */
   const damp = (a: number, b: number, k: number, dt: number) =>
     a + (b - a) * (1 - Math.exp(-k * dt));
@@ -423,18 +437,27 @@ export async function createNorm(
   };
   const curve = new CubicBezierCurve3(S, A, B, T);
   /** Brings a hand to its goal, bends its fingers and lays the hose between shoulder and wrist. */
-  function reach(h: Hand, k: number, dt: number) {
-    const e = 1 - Math.exp(-k * dt);
-    h.g.position.lerp(h.to, e);
-    h.g.quaternion.slerp(h.turn, e);
-    for (const f of h.fingers)
+  function reach(h: Hand, p: HandPose, firm: number, dt: number) {
+    if (p.wall) h.to.set(-cameraWide / 2 + p.at[0], p.at[1], p.at[2]);
+    else h.to.set(h.side * p.at[0], p.at[1], p.at[2]).applyMatrix4(root.matrixWorld);
+    point(h.turn, ...p.along, ...p.palm);
+    h.g.position.set(
+      h.pull[0].to(h.to.x, dt, firm),
+      h.pull[1].to(h.to.y, dt, firm),
+      h.pull[2].to(h.to.z, dt, firm),
+    );
+    h.g.quaternion.slerp(h.turn, 1 - Math.exp(-firm * 3.6 * dt));
+    h.fingers.forEach((f, n) => {
+      const bend = p.curl + p.each[h.side > 0 ? n : 3 - n];
       f.joints.forEach((j, i) => {
-        j.rotation.x = damp(j.rotation.x, h.curl * [0.75, 1.15, 0.85][i], 14, dt);
-        if (!i) j.rotation.z = damp(j.rotation.z, -f.side * h.spread, 14, dt);
+        // The tips come a little later than the knuckles.
+        j.rotation.x = damp(j.rotation.x, bend * [0.75, 1.15, 0.85][i], 24 - i * 5, dt);
+        if (!i) j.rotation.z = damp(j.rotation.z, -f.side * p.spread, 14, dt);
       });
+    });
     h.thumb.forEach((j, i) => {
-      j.rotation.x = damp(j.rotation.x, h.curl * [0.5, 0.9][i], 14, dt);
-      if (!i) j.rotation.z = damp(j.rotation.z, h.side * (0.95 - h.curl * 0.3), 14, dt);
+      j.rotation.x = damp(j.rotation.x, p.curl * [0.5, 0.9][i], 14, dt);
+      if (!i) j.rotation.z = damp(j.rotation.z, h.side * (0.95 - p.curl * 0.3), 14, dt);
     });
     // The hose leaves the shoulder sideways and enters the cuff straight.
     root.updateMatrixWorld();
@@ -450,134 +473,107 @@ export async function createNorm(
     }
   }
 
-  /** One frame: place, look, mood, blink and hands. */
+  /** Picks what he does next while nobody asks for anything. */
+  function idle(t: number) {
+    if (act && t - began > ACTS[act].time) {
+      act = null;
+      nextAct = t + 2.4 + Math.random() * 3.6;
+    }
+    if (act || mood !== "idle" || t < nextAct || spot === "hide" || t - came < 2.2) return;
+    const all = (Object.keys(ACTS) as Act[]).filter(
+      (a) => ACTS[a].at.includes(spot) && a !== lastAct,
+    );
+    act = lastAct = all[Math.floor(Math.random() * all.length)];
+    began = t;
+  }
+
+  /** One frame: the pose of this moment, brought to life by the springs. */
   function draw(t: number, dt: number, show = true) {
-    const s = t - since,
-      seat = spot === "seat",
-      left = -cameraWide / 2;
-    if (t > glanceAt) {
-      glance = glance ? 0 : (Math.random() - 0.5) * 1.1;
-      glanceAt = t + (glance ? 1.1 : 3.5 + Math.random() * 4);
-    }
-    if (t > blinkAt + 0.16) blinkAt = t + 2.4 + Math.random() * 3.6;
-    near = damp(near, Math.hypot(aim.x, aim.y) > 0.02 ? 1 : 0, 4, dt);
-    ax = damp(ax, aim.x, 7, dt);
-    ay = damp(ay, aim.y, 7, dt);
-    let yaw = ax * 0.75 * near + glance * (1 - near) * (seat ? 0.8 : 0.4),
-      pitch = ay * 0.36,
-      roll = 0,
-      hop = 0,
-      open = 1,
-      grin = 1;
-    const wave = mood === "wave";
-    if (mood === "listen") {
-      roll = 0.11;
-      pitch += 0.05;
-    }
-    if (mood === "think") {
-      yaw = 0.42;
-      pitch = -0.2;
-      roll = -0.09;
-      open = 0.72;
-      grin = 0.55;
-    }
-    if (mood === "talk") {
-      pitch += Math.sin(s * 9) * 0.045;
-      grin = 1.06 + Math.sin(s * 15) * 0.18;
-      if (s > 1.7) set("idle");
-    }
-    if (wave) {
-      roll = -0.09;
-      hop = seat || spot === "out" ? Math.max(0, Math.sin(s * 7)) * 2.4 * Math.max(0, 1 - s) : 0;
-      grin = 1.18;
-      if (s > 2.5) set("idle");
-    }
-    const wall = spot === "peek" || spot === "out";
-    if (!seat) yaw = Math.max(-0.35, Math.min(0.5, yaw * 0.6)) + (spot === "out" ? 0.1 : 0.26);
-    // Where he stands, and how far he leans around the wall
-    const x = seat ? 0 : left + (spot === "out" ? OUT : spot === "peek" ? PEEK : HIDE),
-      lean = spot === "peek" ? LEAN : spot === "hide" ? 0.05 : 0;
-    const K = 11,
-      slow = spot === "hide" ? 13 : 6.5;
-    if (Math.abs(cur.x - x) > 400) cur.x = x;
-    cur.x = damp(cur.x, x, slow, dt);
-    cur.lean = damp(cur.lean, lean, slow, dt);
-    cur.yaw = damp(cur.yaw, yaw, K, dt);
-    cur.pitch = damp(cur.pitch, pitch, K, dt);
-    cur.roll = damp(cur.roll, roll, K, dt);
-    cur.hop = damp(cur.hop, hop, 18, dt);
-    cur.open = damp(cur.open, open, 14, dt);
-    cur.smile = damp(cur.smile, grin, 14, dt);
-    neck.rotation.set(cur.pitch, cur.roll + cur.lean * 0.25, cur.yaw, "ZXY");
-    root.rotation.set(0, cur.yaw * 0.24, -cur.lean);
-    root.position.set(cur.x, cur.hop + Math.sin(t * 1.9) * 0.5, 0);
-    root.updateMatrixWorld();
-    // Hands. "at" is a place on his body, the wall is a place in the picture.
-    const at = (h: Hand, px: number, py: number, pz: number) =>
-      h.to.set(h.side * px, py, pz).applyMatrix4(root.matrixWorld);
-    for (const h of [hold, free]) {
-      const n = h.side;
-      at(h, 33, 8 + Math.sin(t * 1.9 + n) * 0.7, 6);
-      point(h.turn, n * 0.16, -1, 0.1, -n * 0.9, 0, 0.45);
-      h.curl = 0.42;
-      h.spread = 0.03;
-      if (mood === "talk") {
-        at(h, 37, 13 + Math.sin(s * 6 + n) * 5, 20);
-        point(h.turn, n * 0.5, 0.35 + Math.sin(s * 6 + n) * 0.25, 0.9, 0, 1, 0.1);
-        h.curl = 0.25;
-        h.spread = 0.14;
-      }
-      if (mood === "listen") {
-        at(h, 24, 9, 21);
-        point(h.turn, -n * 0.85, 0.35, 0.35, 0, 0.2, -1);
-        h.curl = 0.5;
-      }
-    }
-    if (mood === "think") {
-      at(free, 25, 31, 27);
-      point(free.turn, -0.5, 1, 0.05, -0.3, 0, -1);
-      free.curl = 0.95;
-    }
-    if (wall) {
-      hold.to.set(left + GRIP.x, GRIP.y, GRIP.z);
-      point(hold.turn, ...GRIP.along, ...GRIP.palm);
-      hold.curl = GRIP.curl;
-      hold.spread = 0.1;
-    }
-    // Leaning around the wall, he keeps both hands on it.
-    if (spot === "peek" && !wave) {
-      free.to.set(left + GRIP.x + 1, GRIP.y - 23, GRIP.z + 4);
-      point(free.turn, GRIP.along[0], -0.1, 0.1, ...GRIP.palm);
-      free.curl = GRIP.curl;
-      free.spread = 0.1;
-    }
-    if (spot === "hide") {
-      hold.to.set(left - 46, GRIP.y, GRIP.z);
-      point(hold.turn, ...GRIP.along, ...GRIP.palm);
-      hold.curl = 0.1;
-    }
-    if (wave) {
-      const w = Math.sin(s * 10.5);
-      at(free, (spot === "peek" ? 47 : 43) + w * 5, spot === "peek" ? 47 : 51, 22);
-      point(free.turn, 0.18 + w * 0.42 + (spot === "peek" ? cur.lean : 0), 1, 0.06, 0, -0.06, 1);
-      free.curl = 0.06;
-      free.spread = 0.2;
-    }
-    reach(hold, wall ? 17 : 12, dt);
-    reach(free, 13, dt);
-    const b = Math.abs(t - blinkAt - 0.08);
-    const lid = b < 0.08 ? 0.12 + (b / 0.08) * 0.88 : 1;
-    eyes.forEach((e) => {
-      e.scale.y = Math.min(lid, cur.open);
+    const seat = spot === "seat";
+    if (wild) idle(t);
+    const { p, over } = pose({
+      place: spot,
+      mood,
+      act,
+      t,
+      placed: t - came,
+      felt: t - since,
+      acted: t - began,
+      steady: !wild,
     });
-    smile.scale.set(cur.smile, cur.smile, 1);
+    if (over) set("idle");
+    // The pointer: his eyes find it at once, his head turns to it, unless he is busy.
+    const free3 = act && act !== "drum" ? 0.25 : mood === "think" ? 0 : 1;
+    near = damp(near, Math.hypot(aim.x, aim.y) > 0.02 ? 1 : 0, 4, dt);
+    const lx = aim.x * near * free3,
+      ly = aim.y * near * free3;
+    p.gx = Math.max(-1, Math.min(1, p.gx + lx * 1.5));
+    p.gy = Math.max(-1, Math.min(1, p.gy + ly * 1.4));
+    p.yaw += lx * (seat ? 0.6 : 0.34);
+    p.pitch += ly * 0.3;
+    if (!seat) p.yaw = Math.max(-0.3, Math.min(0.62, p.yaw));
+    if (t > blinkAt + 0.16) {
+      twice = !twice && Math.random() < 0.28;
+      blinkAt = t + (twice ? 0.14 : 2 + Math.random() * 3.4);
+    }
+    if (Math.abs(go.x.x - cameraX() - p.x) > 400) go.x.set(cameraX() + p.x);
+    const hidden = spot === "hide";
+    go.x.to((seat ? 0 : cameraX()) + p.x, dt, hidden ? 3.4 : undefined);
+    go.lean.to(p.lean, dt, hidden ? 3.4 : undefined);
+    go.headLean.to(p.lean, dt);
+    for (const k of ["y", "yaw", "pitch", "roll", "gx", "gy", "left", "right"] as const)
+      go[k].to(p[k], dt);
+    for (const k of ["wide", "grin", "mouth", "hatUp", "tall", "feet"] as const) go[k].to(p[k], dt);
+    // The hat is loose: it swings against every move of the head.
+    go.hat.to(p.hat - go.roll.v * 0.05 - go.lean.v * 0.05 + go.y.v * 0.0016, dt);
+
+    // The head keeps upright for a moment longer than the body, that is what gives him weight.
+    neck.rotation.set(
+      go.pitch.x,
+      go.roll.x + go.headLean.x * 0.25 + (go.lean.x - go.headLean.x) * -0.55,
+      go.yaw.x,
+      "ZXY",
+    );
+    root.rotation.set(0, go.yaw.x * 0.24, -go.lean.x);
+    root.position.set(go.x.x, go.y.x, 0);
+    const tall = go.tall.x,
+      thick = 1 / Math.sqrt(tall);
+    root.scale.set(thick, tall, thick);
+    root.updateMatrixWorld();
+    const firm = act === "knock" || act === "drum" ? 7 : mood === "wave" ? 5 : 4.2;
+    reach(hold, p.hold, p.hold.wall ? 5.4 : firm, dt);
+    reach(free, p.free, firm, dt);
+
+    const b = Math.abs(t - blinkAt - 0.08),
+      lid = b < 0.08 ? 0.08 + (b / 0.08) * 0.92 : 1;
+    eyes.forEach((e, i) => {
+      const open = Math.max(0.07, Math.min(lid, i ? go.right.x : go.left.x)),
+        big = go.wide.x;
+      e.position.set((i ? 11 : -11) + go.gx.x * 2.7, 4 - go.gy.x * 2.1, 2.2);
+      // An eye that closes gets a little wider, as a soft thing does.
+      e.scale.set(big * (1 + (1 - open) * 0.16), big * open, 1);
+    });
+    const mouth = Math.max(0, go.mouth.x);
+    smile.position.set(go.gx.x * 1.1, -go.gy.x * 0.9, 2.2);
+    smile.scale.set(go.grin.x * (1 - mouth * 0.14), go.grin.x * (1 + mouth * 0.75), 1);
+    wedge.rotation.set(go.hat.x * 0.5, go.hat.x, 0);
+    wedge.position.set(-6, 3, 59 + Math.max(0, go.hatUp.x));
+    feet.forEach((f, i) => {
+      f.rotation.x = (i ? 1 : -1) * go.feet.x;
+    });
+    const talking = mood === "talk" || (act === "call" && mouth > 0.1),
+      s = t - since;
     bars.forEach((m, i) => {
-      m.scale.z =
-        mood === "talk"
-          ? 3 + Math.abs(Math.sin(s * 11 + i * 1.3)) * 7
+      m.scale.z = damp(
+        m.scale.z,
+        talking
+          ? 3 + Math.abs(Math.sin(t * 11 + i * 1.3)) * 7
           : mood === "think"
             ? 2 + (Math.floor(s * 6) % 4 === i ? 5 : 0)
-            : 3 + Math.sin(t * 2.2 + i * 0.9) * 1.6;
+            : 3 + Math.sin(t * 2.2 + i * 0.9) * 1.6,
+        22,
+        dt,
+      );
     });
     cam = seat ? damp(cam, 1, 9, dt) : 0;
     camera.position.set(-32 * cam, 57 + 15 * cam, FAR + 26 * cam);
@@ -591,11 +587,14 @@ export async function createNorm(
   function set(m: Mood) {
     mood = m;
     since = clock;
+    act = null;
+    nextAct = clock + 2.6 + Math.random() * 3;
   }
   function loop(now: number) {
     raf = requestAnimationFrame(loop);
-    // 30 frames a second is plenty for a figure this small. It saves battery.
-    const gap = soft ? 90 : 31;
+    // At rest 30 frames a second are plenty and save battery. When he moves, he gets them all.
+    const busy = act || mood !== "idle" || clock - came < 2 || Math.abs(go.yaw.v) > 0.1,
+      gap = soft ? 90 : busy ? 0 : 31;
     if (now - last < gap) return;
     const dt = Math.min(0.1, (now - last) / 1000 || 0.03);
     last = now;
@@ -626,12 +625,25 @@ export async function createNorm(
       aim.y = y;
     },
     place: (p) => {
-      if ((p === "seat") !== (spot === "seat")) cur.x = p === "seat" ? 0 : -300;
+      if (p === spot) return;
+      if ((p === "seat") !== (spot === "seat")) go.x.set(p === "seat" ? 0 : -300);
+      // Going back to lean on the wall he skips the careful first look.
+      came = p === "peek" && spot === "out" ? clock - 1.2 : clock;
       spot = p;
+      act = null;
+      if (p === "hide") mood = "idle";
     },
     run,
+    blink: (at) => {
+      blinkAt = clock + at;
+    },
+    act: (a) => {
+      act = lastAct = a;
+      began = clock;
+    },
     /** For the picture scripts: moves time by hand. */
     step: (dt, show = true) => {
+      wild = false;
       size();
       clock += dt;
       draw(clock, dt, show);

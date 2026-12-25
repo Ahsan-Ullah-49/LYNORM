@@ -30,7 +30,7 @@ export function Motion() {
           syncTouch: true,
           syncTouchLerp: 0.085,
           touchInertiaExponent: 1.75,
-          anchors: { offset: -90 },
+          anchors: true,
         });
         const tick = (t: number) => lenis.raf(t * 1000);
         gsap.registerPlugin(ScrollTrigger);

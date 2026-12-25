@@ -1,4 +1,14 @@
 /**
+ * The public address. Set NEXT_PUBLIC_SITE_URL once the domain is connected. Until then Vercel's own
+ * address counts, because a search engine drops pages that point to an address that is not online.
+ */
+const home =
+  process.env.NEXT_PUBLIC_SITE_URL ||
+  (process.env.VERCEL_PROJECT_PRODUCTION_URL
+    ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}`
+    : "https://lynorm.com");
+
+/**
  * Everything the founders may need to change lives here.
  * Empty strings are safe: the site hides or explains whatever is missing.
  * Run `npm run check:launch` to list what is still empty.
@@ -34,7 +44,7 @@ export type Site = {
  */
 export const site: Site = {
   name: "LYNORM",
-  url: process.env.NEXT_PUBLIC_SITE_URL || "https://lynorm.com",
+  url: home.replace(/\/+$/, ""),
   tagline: "Make your business hard to ignore.",
   description:
     "LYNORM builds websites, sets up AI automation and edits video for growing businesses. Two experienced founders, one team, clients worldwide.",
@@ -119,6 +129,9 @@ export const legalNav = [
   { label: "Terms", href: "/terms" },
   { label: "Refunds", href: "/refund" },
 ];
+
+/** Shown in the footer and in the sitemap. */
+export const moreNav = [{ label: "Questions", href: "/questions" }];
 
 /** WhatsApp link with a message already typed. Returns null while no number is set. */
 export function whatsappLink(topic?: string, number = site.phones[0]) {

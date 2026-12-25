@@ -157,7 +157,7 @@ const general: Answer[] = [
     id: "founders",
     q: "Who runs LYNORM?",
     k: "founder owner ceo team ahsan ikram malik co-founder boss leader people behind",
-    a: founders.map((f) => f.text).join(" "),
+    a: founders.map((f) => `${f.name} is a${f.text.slice(1)}`).join(" "),
     acts: [go("Meet the founders", "/about")],
     next: ["ahsan", "ikram", "team"],
   },

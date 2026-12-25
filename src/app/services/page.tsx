@@ -1,14 +1,16 @@
 import Link from "next/link";
 import { Close } from "@/components/ui/Close";
+import { ClassicServices } from "@/components/heroes/ClassicServices";
+import { VendingHero } from "@/components/heroes/VendingHero";
 import { Doors } from "@/components/services/Doors";
 import { Finder } from "@/components/services/Finder";
-import { HeroIndex } from "@/components/services/HeroIndex";
 import { ServicePicture } from "@/components/services/ServicePicture";
 import { Stack } from "@/components/services/Stack";
 import { SubPicker } from "@/components/services/SubPicker";
 import { Edge } from "@/components/ui/Edge";
 import { Roll } from "@/components/ui/Roll";
 import { TalkLink } from "@/components/ui/TalkLink";
+import { openings } from "@/content/heroes";
 import { getService, leadServices, otherServices, problems, services } from "@/content/services";
 import { at, crumbsLd, Ld, meta, pageLd } from "@/lib/seo";
 
@@ -28,13 +30,10 @@ const tones = ["chalk", "wine", "deep"];
 export default function Services() {
   return (
     <>
-      <section
-        className="sec page-head sx-head"
-        data-ground="deep"
-        data-tone="deep"
-        data-world="seven"
-      >
-        <div className="wrap">
+      {openings.services === "classic" ? (
+        <ClassicServices />
+      ) : (
+        <VendingHero items={services.map((s) => ({ slug: s.slug, name: s.name }))}>
           <h1 className="title">
             <span className="ml">
               <span>Seven services,</span>
@@ -47,10 +46,8 @@ export default function Services() {
             Start with one. The others are there when you need them, and they already know your
             business.
           </p>
-          <TalkLink />
-          <HeroIndex items={services.map((s) => ({ slug: s.slug, name: s.name }))} />
-        </div>
-      </section>
+        </VendingHero>
+      )}
 
       <Stack>
         {leadServices.map((s, i) => (
