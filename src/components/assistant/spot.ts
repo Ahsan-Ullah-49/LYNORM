@@ -5,8 +5,8 @@ export type Spot = { top: number; scale: number; wave: boolean; say: boolean; sh
 type Box = { l: number; t: number; r: number; b: number; hard: boolean };
 /** Elements whose words must stay readable. */
 const TEXT = "h1,h2,h3,p,li,dt,dd,a,button,label,summary,figcaption,blockquote,span,b,.split-line";
-/** Elements people click or use. */
-const HARD = "a,button,input,textarea,select,summary,[role=slider],video";
+/** Elements people click or use, and the clients' logos. */
+const HARD = "a,button,input,textarea,select,summary,[role=slider],video,.made-logo img";
 
 /** Everything on screen that starts within `limit` pixels of the left edge. */
 function boxes(limit: number): Box[] {
@@ -43,7 +43,7 @@ function boxes(limit: number): Box[] {
           out.push({ l: q.left, t: q.top, r: q.right, b: q.bottom, hard: false });
     }
   }
-  // The review ring turns while he looks, so the place of its front card counts and not the words
+  // The row of reviews moves while he looks, so the place of its front card counts and not the words
   const ring = document.querySelector<HTMLElement>(".rev-ring");
   if (ring) {
     const r = ring.parentElement!.getBoundingClientRect(),

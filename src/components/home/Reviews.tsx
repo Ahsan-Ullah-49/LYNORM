@@ -2,15 +2,12 @@
 import Image from "next/image";
 import { type CSSProperties, type PointerEvent, useEffect, useRef, useState } from "react";
 import { Seal } from "@/components/ui/Seal";
-import { type ClientProject, fiverrScore, type Review } from "@/content/about";
+import type { Review } from "@/content/about";
 import { prefersStill } from "@/lib/ui";
 
 const STAR = "M12 1.8l3.1 6.6 7.1.9-5.2 5 1.3 7.1L12 18l-6.3 3.4L7 14.3l-5.2-5 7.1-.9z";
-/** Time to read a card before the ring turns by itself. */
+/** Time to read a card before the next one comes. */
 const REST = 6000;
-
-/** A card holds a client's own words, or a project in ours. */
-type Card = Review | ClientProject;
 
 /** Long quotes get smaller letters, so every card shows its whole text. */
 const size = (text: string) => (text.length < 130 ? "s" : text.length < 250 ? "m" : "l");
@@ -28,22 +25,8 @@ function Stars({ rating }: { rating: number }) {
   );
 }
 
-/** Ikram's whole score on Fiverr, above the ring. Opens his profile. */
-export function FiverrScore() {
-  return (
-    <a className="rev-score" href={fiverrScore.url} target="_blank" rel="noopener noreferrer">
-      <b>{fiverrScore.rating.toFixed(1)}</b>
-      <span>
-        <Stars rating={fiverrScore.rating} />
-        <span className="rev-score-of">{fiverrScore.count} reviews on Ikram&apos;s Fiverr</span>
-      </span>
-      <span className="sr-only">, opens in a new tab</span>
-    </a>
-  );
-}
-
 /** The client's picture, or the first letter of the name when there is none. */
-function Face({ who }: { who: Card }) {
+function Face({ who }: { who: Review }) {
   return (
     <span className="rev-face" aria-hidden>
       {who.photo ? <Image src={who.photo} alt="" width={144} height={144} /> : who.name.charAt(0)}
@@ -52,12 +35,12 @@ function Face({ who }: { who: Card }) {
 }
 
 /**
- * Reviews and client projects on solid plates that stand in a 3D ring. The ring turns by itself, by hand, with the
- * arrows or by choosing a face, and rests while someone reads.
+ * One review stands in front and its neighbours wait beside it, a little smaller. The row moves by
+ * itself, by hand, with the arrows or with the marks below, and rests while someone reads.
  */
-export function Reviews({ items }: { items: Card[] }) {
+export function Reviews({ items }: { items: Review[] }) {
   const n = items.length;
-  /** Turns made so far. It is never wrapped, so the ring always takes the short way round. */
+  /** Steps made so far. It is never wrapped, so the row always takes the short way round. */
   const [turn, setTurn] = useState(0);
   const [auto, setAuto] = useState(true);
   const [held, setHeld] = useState(false);
@@ -73,7 +56,7 @@ export function Reviews({ items }: { items: Card[] }) {
     // eslint-disable-next-line react-hooks/set-state-in-effect -- depends on a browser setting
     if (still) setAuto(false);
     const el = ring.current!;
-    // The cards wait together in the middle and open into a ring when they come into view
+    // The cards wait behind the front one and spread out when they come into view
     if (!still && stage.current!.getBoundingClientRect().top > innerHeight) el.dataset.wait = "";
     const io = new IntersectionObserver(
       (list) => {
@@ -94,7 +77,7 @@ export function Reviews({ items }: { items: Card[] }) {
     return () => clearInterval(t);
   }, [auto, held, n, turn]);
 
-  /** Turns to one card along the shorter side of the ring. */
+  /** Brings one card to the front, the shorter way round. */
   const show = (k: number) =>
     setTurn((v) => {
       const d = (((k - v) % n) + n) % n;
@@ -126,7 +109,7 @@ export function Reviews({ items }: { items: Card[] }) {
   };
 
   return (
-    <div className="rev" style={{ "--n": n } as CSSProperties}>
+    <div className="rev">
       <div
         className="rev-stage"
         ref={stage}
@@ -140,74 +123,47 @@ export function Reviews({ items }: { items: Card[] }) {
         onPointerUp={drop}
         onPointerCancel={drop}
       >
-        <div className="rev-ring" ref={ring} style={{ "--turn": turn } as CSSProperties}>
+        <div className="rev-ring" ref={ring}>
           {items.map((r, k) => {
             const d = (k - now + n) % n;
-            const away = Math.min(d, n - d);
+            /** Places from the front card, negative on its left. */
+            const place = d > n / 2 ? d - n : d;
+            const away = Math.abs(place);
             return (
               <figure
                 key={r.name}
                 className="rev-card"
-                data-face={"quote" in r ? (k - Math.floor(k / 4)) % 3 : "project"}
                 data-now={away === 0}
-                data-far={away > n / 4 + 0.5}
+                data-away={Math.min(away, 3)}
                 aria-hidden={away !== 0}
-                style={{ "--k": k, "--far": away / (n / 2) } as CSSProperties}
+                style={{ "--place": place } as CSSProperties}
                 onPointerMove={(e) => e.pointerType === "mouse" && setHeld(away === 0)}
                 onPointerLeave={(e) => e.pointerType === "mouse" && setHeld(false)}
                 onClick={() => !dragged.current && away && show(k)}
               >
-                <i />
-                <i />
-                <i />
-                <i />
                 <div className="rev-in">
-                  {"quote" in r ? (
-                    <>
-                      <div className="rev-top">
-                        <b aria-hidden>{r.rating.toFixed(1)}</b>
-                        <Stars rating={r.rating} />
-                        <span className="rev-real">
-                          <Seal />
-                          Verified on Fiverr
-                        </span>
-                      </div>
-                      <blockquote className="rev-text" data-size={size(r.quote)}>
-                        {r.quote}
-                      </blockquote>
-                    </>
-                  ) : (
-                    <>
-                      <div className="rev-top">
-                        <Image className="rev-logo" {...r.logo} alt="" draggable={false} />
-                        <span className="rev-real">Built by Ahsan</span>
-                      </div>
-                      <div className="rev-text" data-size="m">
-                        <p>{r.text}</p>
-                        {r.url && (
-                          <a
-                            className="rev-open"
-                            href={r.url}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            draggable={false}
-                            tabIndex={away ? -1 : 0}
-                            onClick={(e) => (dragged.current || away) && e.preventDefault()}
-                          >
-                            Open the website
-                            <span className="sr-only">, opens in a new tab</span>
-                          </a>
-                        )}
-                      </div>
-                    </>
-                  )}
+                  <div className="rev-top">
+                    <Stars rating={r.rating} />
+                    <svg className="rev-mark" viewBox="0 0 46 34" aria-hidden>
+                      <path d="M0 14 14 0h6v20L6 34H0zM26 14 40 0h6v20L32 34h-6z" />
+                    </svg>
+                  </div>
+                  <blockquote className="rev-text" data-size={size(r.quote)}>
+                    {r.quote}
+                  </blockquote>
                   <figcaption>
                     <Face who={r} />
-                    <span>
+                    <span className="rev-name">
                       <b>{r.name}</b>
                       <span className="rev-from">
                         <Image src={`/flags/${r.flag}.svg`} alt="" width={30} height={20} />
                         {r.country}
+                      </span>
+                    </span>
+                    <span className="rev-real">
+                      <Seal />
+                      <span>
+                        Fiverr<span className="rev-word"> review</span>
                       </span>
                     </span>
                   </figcaption>
@@ -222,7 +178,7 @@ export function Reviews({ items }: { items: Card[] }) {
         <button
           type="button"
           className="tap rev-prev"
-          aria-label="Previous client"
+          aria-label="Previous review"
           onClick={() => setTurn((v) => v - 1)}
         >
           <svg viewBox="0 0 22 22" aria-hidden>
@@ -234,19 +190,17 @@ export function Reviews({ items }: { items: Card[] }) {
             <li key={r.name}>
               <button
                 type="button"
-                aria-label={`${"quote" in r ? "Review by" : "Project for"} ${r.name}, ${r.country}`}
+                aria-label={`Review by ${r.name}, ${r.country}`}
                 aria-current={k === now}
                 onClick={() => show(k)}
-              >
-                <Face who={r} />
-              </button>
+              ></button>
             </li>
           ))}
         </ul>
         <button
           type="button"
           className="tap rev-next"
-          aria-label="Next client"
+          aria-label="Next review"
           onClick={() => setTurn((v) => v + 1)}
         >
           <svg viewBox="0 0 22 22" aria-hidden>

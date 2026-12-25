@@ -1,69 +1,21 @@
-.rev-head .lead {
-  max-width: 34em;
-  text-wrap: balance;
-}
-
-/* Ikram's whole score, above the ring */
-.rev-score {
-  display: inline-flex;
-  align-items: center;
-  gap: 16px;
-  margin-block: 6px 4px;
-  padding: 14px 22px 14px 18px;
-  background: #3b0a16;
-  color: #f3f6f7;
-  text-align: left;
-  transition: background-color var(--quick) linear;
-}
-.rev-score > b {
-  color: #ffc23a;
-  font-stretch: 122%;
-  font-weight: 850;
-  font-size: 54px;
-  line-height: 0.86;
-  letter-spacing: -0.03em;
-}
-.rev-score > span:not(.sr-only) {
-  display: grid;
-  gap: 7px;
-}
-.rev-score-of {
-  font-weight: 650;
-  font-size: 15px;
-  text-decoration: underline;
-  text-underline-offset: 3px;
-}
-@media (hover: hover) {
-  .rev-score:hover {
-    background: #74182a;
-  }
-}
-
-/* Reviews: solid plates in a 3D ring. The front plate stands flat, so its words stay sharp. */
+/* Reviews: one card in front, its neighbours a little smaller on both sides. Every card is the same. */
 .rev {
-  --w: min(78vw, 340px);
-  --h: 530px;
-  --lift: 96px;
-  --step: calc(360deg / var(--n));
-  /* The plates stand edge to edge with a small gap */
-  --r: calc(var(--w) / 2 / tan(180deg / var(--n)) * 1.09);
+  --w: min(84vw, 380px);
+  --h: 470px;
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   gap: 30px;
   justify-items: center;
   width: 100%;
 }
-/* As wide as the window. The eye is a little above the ring, so the far plates show over the front one. */
+/* As wide as the window */
 .rev-stage {
   position: relative;
   justify-self: start;
   width: 100vw;
   margin-left: calc(50% - 50vw);
-  height: calc(var(--h) + var(--lift) + 34px);
-  margin-top: -20px;
+  height: var(--h);
   overflow: clip;
-  perspective: 800px;
-  perspective-origin: 50% -40px;
   touch-action: pan-y;
   user-select: none;
   -webkit-user-select: none;
@@ -72,148 +24,81 @@
 .rev-stage:active {
   cursor: grabbing;
 }
+/* The place of the front card. All cards start from here. */
 .rev-ring {
   --drag: 0;
   position: absolute;
   left: calc(50% - var(--w) / 2);
-  top: var(--lift);
+  top: 0;
   width: var(--w);
   height: var(--h);
-  transform-style: preserve-3d;
-  transform: translateZ(calc(var(--r) * -1))
-    rotateY(calc((var(--drag) - var(--turn)) * var(--step)));
-  transition: transform 1100ms var(--ease-set);
-  will-change: transform;
 }
-.rev-ring[data-drag] {
-  transition: none;
-}
-
-/* One plate: a front, a back and three sides */
 .rev-card {
-  --d: 20px;
-  --tone: color-mix(in srgb, var(--face), var(--bg) calc(var(--far) * 26%));
+  --size: 1;
   position: absolute;
   inset: 0;
   margin: 0;
-  background: var(--tone);
-  color: var(--ink);
-  transform-style: preserve-3d;
-  transform: rotateY(calc(var(--k) * var(--step))) translateZ(var(--r));
-  transition: transform 1400ms var(--ease-set);
+  background: #f6f8f8;
+  color: #2e0610;
   text-align: left;
+  transform: translateX(calc((var(--place) + var(--drag)) * var(--w) * 0.97)) scale(var(--size));
+  transition:
+    transform 900ms var(--ease-set),
+    opacity 600ms linear,
+    visibility 0s;
+}
+.rev-ring[data-drag] .rev-card {
+  transition: none;
 }
 .rev-card[data-now="false"] {
   cursor: pointer;
 }
-.rev-ring[data-wait] .rev-card {
-  transform: rotateY(calc(var(--k) * var(--step) - 150deg)) translateZ(calc(var(--r) * 0.16));
+.rev-card[data-away="1"] {
+  --size: 0.88;
 }
-/* Maroon, white and sky for reviews, near black for projects */
-.rev-card[data-face="0"] {
-  --face: #7d1a2e;
-  --ink: #f6eef0;
+.rev-card[data-away="2"] {
+  --size: 0.78;
+  opacity: 0.6;
 }
-.rev-card[data-face="1"] {
-  --face: #f4f6f5;
-  --ink: #3b0a16;
-}
-.rev-card[data-face="2"] {
-  --face: #8cc0e4;
-  --ink: #2e0610;
-}
-.rev-card[data-face="project"] {
-  --face: #2a0710;
-  --ink: #f1f5f7;
-}
-.rev-card > i {
-  position: absolute;
-  left: 0;
-  top: 0;
-  transform-origin: 0 0;
-  background: color-mix(in srgb, var(--tone) 66%, #1c0308);
-}
-.rev-card > i:nth-child(1),
-.rev-card > i:nth-child(2) {
-  width: var(--d);
-  height: 100%;
-  transform: rotateY(90deg);
-}
-.rev-card > i:nth-child(2) {
-  left: 100%;
-}
-.rev-card > i:nth-child(3) {
-  width: 100%;
-  height: var(--d);
-  transform: rotateX(-90deg);
-  background: color-mix(in srgb, var(--tone) 82%, #cfe3f2);
-}
-.rev-card > i:nth-child(4) {
-  width: 100%;
-  height: 100%;
-  transform: translateZ(calc(var(--d) * -1));
-}
-
-/* Sides that face away are not drawn, which keeps the turning light */
-.rev-card[data-far="false"] > i:nth-child(4),
-.rev-card[data-far="true"] > i:nth-child(-n + 2) {
+.rev-card[data-away="3"] {
+  --size: 0.7;
+  opacity: 0;
   visibility: hidden;
+  transition-delay: 0s, 0s, 900ms;
+}
+.rev-ring[data-wait] .rev-card {
+  transform: scale(0.8);
+}
+.rev-card[data-now="true"] {
+  z-index: 1;
 }
 
-/* What is written on it: a dark band with the score, the words, then the client */
 .rev-in {
-  --pad: 20px;
   position: absolute;
   inset: 0;
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   grid-template-rows: auto minmax(0, 1fr) auto;
-  text-align: center;
-  backface-visibility: hidden;
-  transition: opacity 700ms linear;
+  gap: 20px;
+  padding: 26px 22px 22px;
+  transition: opacity 600ms linear;
 }
 .rev-card[data-now="false"] .rev-in {
-  opacity: calc(1 - var(--far) * 1.3);
-}
-/* Plates on the far half show their backs, so their words need not be drawn */
-.rev-card[data-far="true"] .rev-in {
-  visibility: hidden;
+  opacity: 0.55;
 }
 .rev-top {
-  display: grid;
-  grid-template-columns: auto auto;
-  grid-template-rows: auto auto;
-  justify-content: center;
-  align-items: center;
-  gap: 5px 14px;
-  min-height: 92px;
-  padding: 14px var(--pad);
-  background: #3b0a16;
-  color: #f3f6f7;
-  text-align: left;
-}
-.rev-card[data-face="project"] .rev-top {
   display: flex;
+  align-items: center;
   justify-content: space-between;
-  background: #130206;
-}
-.rev-top > b {
-  grid-row: 1 / 3;
-  color: #ffc23a;
-  font-stretch: 122%;
-  font-weight: 850;
-  font-size: 56px;
-  line-height: 0.86;
-  letter-spacing: -0.03em;
 }
 .rev-stars {
   display: flex;
   gap: 3px;
-  color: #ffc23a;
+  color: #eda200;
 }
 .rev-stars svg {
-  width: 23px;
-  height: 23px;
+  width: 21px;
+  height: 21px;
   fill: none;
   stroke: currentColor;
   stroke-width: 1.6;
@@ -221,100 +106,71 @@
 .rev-stars svg[data-on="true"] {
   fill: currentColor;
 }
-.rev-real {
-  display: inline-flex;
-  align-items: center;
-  gap: 7px;
-  font-weight: 650;
-  font-size: 14px;
-  white-space: nowrap;
-}
-.rev-real .seal {
-  width: 20px;
-}
-.rev-logo {
-  width: auto;
-  height: auto;
-  max-width: 150px;
-  max-height: 76px;
+.rev-mark {
+  width: 38px;
+  fill: #74182a;
 }
 .rev-text {
-  align-self: center;
   margin: 0;
-  padding: 14px var(--pad);
-  font-weight: 600;
-  line-height: 1.36;
+  font-weight: 450;
+  line-height: 1.5;
   text-wrap: pretty;
 }
 .rev-text[data-size="s"] {
-  font-weight: 700;
-  font-size: 25px;
-  line-height: 1.24;
+  font-size: 21px;
+  line-height: 1.42;
 }
 .rev-text[data-size="m"] {
-  font-size: 18.5px;
+  font-size: 18px;
 }
 .rev-text[data-size="l"] {
   font-size: 16px;
-}
-.rev-open {
-  display: inline-block;
-  margin-top: 18px;
-  padding: 12px 18px;
-  background: #f24424;
-  color: #2e0610;
-  font-weight: 750;
-  font-size: 16px;
-  line-height: 1.2;
-  clip-path: polygon(0 0, calc(100% - 12px) 0, 100% 12px, 100% 100%, 0 100%);
-  transition: background-color var(--quick) linear;
-}
-@media (hover: hover) {
-  .rev-open:hover {
-    background: #cfe3f2;
-  }
+  line-height: 1.46;
 }
 .rev-card figcaption {
   display: flex;
   align-items: center;
-  justify-content: center;
-  gap: 14px;
-  margin-inline: var(--pad);
-  padding-block: 16px 20px;
-  border-top: 1px solid color-mix(in srgb, currentColor 28%, transparent);
-  text-align: left;
+  gap: 13px;
+  padding-top: 18px;
+  border-top: 1px solid rgb(46 6 16 / 0.16);
   line-height: 1.25;
 }
-.rev-card figcaption b {
+.rev-name {
+  min-width: 0;
+  margin-right: auto;
+}
+.rev-name b {
   display: block;
-  font-stretch: 112%;
-  font-weight: 750;
-  font-size: 18px;
+  font-weight: 700;
+  font-size: 17px;
 }
 .rev-from {
   display: flex;
   align-items: center;
-  gap: 8px;
-  margin-top: 5px;
-  font-size: 15px;
+  gap: 7px;
+  margin-top: 4px;
+  font-size: 14.5px;
 }
-.rev-from img {
+.rev-from img,
+.made-from img {
   width: auto;
-  height: 15px;
+  height: 13px;
+}
+.rev-word {
+  display: none;
 }
 .rev-face {
   flex: none;
-  width: 56px;
+  width: 52px;
   aspect-ratio: 1;
   display: grid;
   place-items: center;
   overflow: hidden;
   border-radius: 50%;
-  background: var(--ink);
-  color: var(--face);
-  font-stretch: 118%;
-  font-weight: 800;
-  font-size: 23px;
+  background: #74182a;
+  color: #f6f8f8;
+  font-weight: 700;
+  font-size: 21px;
   line-height: 1;
   text-transform: uppercase;
 }
@@ -325,12 +181,23 @@
   object-fit: cover;
   transform: scale(1.05);
 }
+.rev-real {
+  display: grid;
+  justify-items: center;
+  gap: 4px;
+  font-weight: 600;
+  font-size: 12.5px;
+  white-space: nowrap;
+}
+.rev-real .seal {
+  width: 20px;
+}
 
-/* Arrows, faces and count */
+/* Arrows, one mark for each review, and the count */
 .rev-bar {
   display: grid;
   grid-template-columns: 50px 1fr 50px;
-  gap: 22px 12px;
+  gap: 14px 12px;
   align-items: center;
   justify-items: center;
   width: 100%;
@@ -339,31 +206,31 @@
 .rev-who {
   grid-column: 1 / -1;
   grid-row: 1;
-  display: grid;
-  grid-template-columns: repeat(8, minmax(0, 46px));
+  display: flex;
   justify-content: center;
   width: 100%;
-  gap: 6px 0;
 }
 .rev-who button {
-  display: block;
-  width: 100%;
-  padding: 2px;
-  border: 3px solid transparent;
-  border-radius: 50%;
-  transition:
-    border-color var(--quick) linear,
-    transform var(--move) var(--ease-set);
+  display: grid;
+  place-items: center;
+  width: 25px;
+  height: 30px;
 }
-.rev-who .rev-face {
-  width: 100%;
-  font-size: 16px;
+.rev-who button::before {
+  content: "";
+  width: 17px;
+  height: 4px;
   background: var(--fg);
-  color: var(--bg);
+  opacity: 0.3;
+  transition:
+    opacity var(--quick) linear,
+    transform var(--move) var(--ease-set),
+    background-color var(--quick) linear;
 }
-.rev-who [aria-current="true"] {
-  border-color: #f24424;
-  transform: scale(1.12);
+.rev-who [aria-current="true"]::before {
+  background: #f24424;
+  opacity: 1;
+  transform: scale(1.2, 1.8);
 }
 .rev-prev {
   grid-column: 1;
@@ -393,161 +260,142 @@
   height: 14px;
 }
 @media (hover: hover) {
-  .rev-who button:hover {
-    border-color: var(--fg);
+  .rev-who button:hover::before {
+    opacity: 1;
   }
-  .rev-who [aria-current="true"]:hover {
-    border-color: #f24424;
-  }
+}
+
+/* Logos of Ahsan's clients on one dark plate */
+.made {
+  width: 100%;
+  padding: 30px 20px 32px;
+  background: #2a0710;
+  color: #f1f5f7;
+}
+.made-title {
+  font-weight: 650;
+  font-size: 18px;
+  line-height: 1.3;
+}
+.made-list {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 32px 18px;
+  margin-top: 28px;
+}
+.made-list li {
+  display: grid;
+  justify-items: center;
+  gap: 14px;
+}
+.made-logo {
+  display: grid;
+  place-items: center;
+  height: 78px;
+}
+.made-logo img {
+  width: auto;
+  height: auto;
+  max-width: min(100%, 176px);
+  max-height: 78px;
+}
+.made-from {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 14.5px;
+  line-height: 1.25;
 }
 
 @media (min-width: 700px) {
   .rev {
-    --w: 540px;
-    --h: 460px;
-    --lift: 138px;
+    --w: 500px;
+    --h: 440px;
     gap: 34px;
   }
-  .rev-stage {
-    perspective: 1400px;
-    perspective-origin: 50% -56px;
-  }
-  .rev-card {
-    --d: 30px;
-  }
   .rev-in {
-    --pad: 38px;
-  }
-  .rev-top {
-    grid-template-columns: auto auto 1fr;
-    grid-template-rows: auto;
-    justify-content: stretch;
-    gap: 18px;
-    min-height: 112px;
-    padding-block: 16px;
-  }
-  .rev-top > b {
-    grid-row: auto;
-    font-size: 76px;
+    gap: 24px;
+    padding: 36px 38px 30px;
   }
   .rev-stars svg {
-    width: 28px;
-    height: 28px;
+    width: 24px;
+    height: 24px;
   }
-  .rev-real {
-    justify-self: end;
-    font-size: 15px;
-  }
-  .rev-logo {
-    max-width: 260px;
-    max-height: 92px;
+  .rev-mark {
+    width: 46px;
   }
   .rev-text[data-size="s"] {
-    font-size: 33px;
+    font-size: 25px;
   }
   .rev-text[data-size="m"] {
-    font-size: 23px;
-    line-height: 1.32;
+    font-size: 20px;
   }
   .rev-text[data-size="l"] {
+    font-size: 17px;
+  }
+  .rev-face {
+    width: 60px;
+    font-size: 24px;
+  }
+  .rev-name b {
     font-size: 19px;
   }
-  .rev-card .rev-face {
-    width: 66px;
-    font-size: 28px;
-  }
-  .rev-card figcaption {
-    padding-block: 18px 24px;
-  }
-  .rev-card figcaption b {
-    font-size: 21px;
-  }
   .rev-from {
-    font-size: 16px;
+    font-size: 15.5px;
   }
   .rev-from img {
-    height: 17px;
+    height: 15px;
+  }
+  .rev-word {
+    display: inline;
   }
   .rev-bar {
-    grid-template-columns: 64px 1fr 64px;
-    max-width: 700px;
-  }
-  .rev-who {
-    grid-template-columns: repeat(16, minmax(0, 46px));
-  }
-  .rev-score > b {
-    font-size: 72px;
-  }
-  .rev-score .rev-stars svg {
-    width: 30px;
-    height: 30px;
-  }
-}
-/* From here arrows and faces stand in one row */
-@media (min-width: 1080px) {
-  .rev-bar {
-    grid-template-columns: 64px 1fr 64px;
-    column-gap: 22px;
-    max-width: 1010px;
+    grid-template-columns: 56px auto 56px;
+    column-gap: 24px;
+    width: auto;
+    max-width: none;
   }
   .rev-who {
     grid-column: 2;
-    grid-template-columns: repeat(16, minmax(0, 52px));
+  }
+  .rev-who button {
+    width: 32px;
+  }
+  .rev-who button::before {
+    width: 24px;
   }
   .rev-prev,
   .rev-next {
     grid-row: 1;
   }
+  .made {
+    padding: 38px 40px 40px;
+  }
+  .made-list {
+    grid-template-columns: repeat(4, 1fr);
+    margin-top: 34px;
+  }
 }
-/* Narrow phones: the longest review needs a taller plate */
+/* Narrow phones: the longest review needs a taller card */
 @media (max-width: 379px) {
   .rev {
-    --w: 80vw;
-    --h: 580px;
+    --w: 86vw;
+    --h: 510px;
   }
   .rev-in {
-    --pad: 14px;
-  }
-  .rev-top {
-    column-gap: 10px;
-  }
-  .rev-top > b {
-    font-size: 46px;
-  }
-  .rev-top .rev-stars svg {
-    width: 20px;
-    height: 20px;
-  }
-  .rev-real {
-    font-size: 13px;
-  }
-  .rev-logo {
-    max-width: 124px;
-  }
-  .rev-text[data-size="m"] {
-    font-size: 17px;
-  }
-  .rev-text[data-size="l"] {
-    font-size: 15.5px;
-  }
-}
-/* From here the words start at the left, like the rest of the desktop pages */
-@media (min-width: 1080px) {
-  .rev {
-    --w: 600px;
-  }
-  .rev-in {
-    text-align: left;
+    padding: 24px 18px 18px;
   }
   .rev-card figcaption {
-    justify-content: flex-start;
+    gap: 10px;
+  }
+  .rev-face {
+    width: 46px;
   }
 }
 @media (prefers-reduced-motion: reduce) {
-  .rev-ring,
   .rev-card,
-  .rev-card > i,
-  .rev-in {
+  .rev-in,
+  .rev-who button::before {
     transition: none;
   }
 }
