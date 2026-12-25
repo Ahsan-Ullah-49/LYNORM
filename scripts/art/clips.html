@@ -1,0 +1,86 @@
+<!doctype html><meta charset="utf-8"><style>html,body{margin:0;background:#000}</style>
+<script type="importmap">{"imports":{"three":"/node_modules/three/build/three.module.js","three/":"/node_modules/three/"}}</script>
+<script type="module">
+import * as T from "three";
+import { RoomEnvironment } from "three/examples/jsm/environments/RoomEnvironment.js";
+
+// ---- Coffee cup, a real 3D scene ----
+window.makeCup = (W, H, ss = 1.5) => {
+  const r = new T.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true }); r.setPixelRatio(ss); r.setSize(W, H);
+  r.toneMapping = T.ACESFilmicToneMapping; r.toneMappingExposure = 1.05; r.shadowMap.enabled = true; r.shadowMap.type = T.PCFShadowMap;
+  const s = new T.Scene(); s.background = new T.Color("#2a0a0d"); s.fog = new T.Fog("#2a0a0d", 9, 20);
+  s.environment = new T.PMREMGenerator(r).fromScene(new RoomEnvironment(), .04).texture; s.environmentIntensity = .22;
+  const cam = new T.PerspectiveCamera(28, W / H, .1, 60);
+  const L = (pts, m) => { const g = new T.LatheGeometry(pts.map(p => new T.Vector2(...p)), 96); const o = new T.Mesh(g, m); o.castShadow = o.receiveShadow = true; return o; };
+  const glaze = new T.MeshPhysicalMaterial({ color: "#e2461f", roughness: .34, clearcoat: .5, clearcoatRoughness: .25, side: T.DoubleSide });
+  const cream = new T.MeshStandardMaterial({ color: "#d9cbb8", roughness: .55, side: T.DoubleSide });
+  const cup = new T.Group();
+  cup.add(L([[0,0],[.5,0],[.56,.04],[.58,.1],[.84,.55],[.97,1.05],[1,1.42],[.985,1.45],[.95,1.42],[.92,1.06],[.79,.6],[.5,.16],[0,.14]], glaze));
+  const curve = new T.CatmullRomCurve3([[.93,1.16,0],[1.28,1.22,0],[1.46,.98,0],[1.34,.68,0],[.86,.56,0]].map(p => new T.Vector3(...p)));
+  const h = new T.Mesh(new T.TubeGeometry(curve, 60, .085, 20), glaze); h.castShadow = true; h.rotation.y = -.5; cup.add(h);
+  const c = document.createElement("canvas"); c.width = c.height = 1024; const x = c.getContext("2d");
+  const g0 = x.createRadialGradient(512,512,40,512,512,512); g0.addColorStop(0,"#7a3d17"); g0.addColorStop(.7,"#5a2a10"); g0.addColorStop(.93,"#a9642c"); g0.addColorStop(1,"#c98445"); x.fillStyle = g0; x.fillRect(0,0,1024,1024);
+  for (let i = 0; i < 520; i++) { const a = i * .09, q = 30 + i * .8; x.strokeStyle = `rgba(214,150,86,${.05 + .1 * Math.abs(Math.sin(i * .7))})`; x.lineWidth = 3 + (i % 7); x.beginPath(); x.arc(512, 512, q, a, a + .8 + Math.sin(i) * .4); x.stroke(); }
+  const tx = new T.CanvasTexture(c); tx.colorSpace = T.SRGBColorSpace;
+  const coffee = new T.Mesh(new T.CircleGeometry(.925, 80), new T.MeshStandardMaterial({ map: tx, roughness: .18 })); coffee.rotation.x = -Math.PI / 2; coffee.position.y = 1.16; coffee.receiveShadow = true; cup.add(coffee);
+  cup.add(L([[0,-.02],[.6,-.02],[.75,.02],[1.35,.12],[1.62,.2],[1.64,.225],[1.6,.23],[1.3,.17],[.7,.07],[0,.05]], cream)); cup.position.y = .04; s.add(cup);
+  const table = new T.Mesh(new T.PlaneGeometry(60, 60), new T.MeshStandardMaterial({ color: "#5a1a1c", roughness: .62 })); table.rotation.x = -Math.PI / 2; table.receiveShadow = true; s.add(table);
+  const bean = new T.SphereGeometry(.13, 24, 16), bm = new T.MeshStandardMaterial({ color: "#3a1a0c", roughness: .38 });
+  [[2.3,.9],[2.62,.5],[-2.2,1.2],[2.05,1.5],[-1.9,1.7],[3.1,1.3],[-2.7,.4]].forEach(([a, b], i) => { const m = new T.Mesh(bean, bm); m.scale.set(1.35, .72, .95); m.position.set(a, .09, b); m.rotation.y = i * 1.9; m.castShadow = true; s.add(m); });
+  const key = new T.DirectionalLight("#ffd9ad", 5.4); key.position.set(-6, 4.4, -2.6); key.castShadow = true; key.shadow.mapSize.set(2048, 2048); Object.assign(key.shadow.camera, { left: -7, right: 7, top: 7, bottom: -7 }); key.shadow.radius = 6; key.shadow.bias = -.0004; key.shadow.normalBias = .02; s.add(key);
+  // window bars cut the light into panes
+  const bar = new T.MeshBasicMaterial({ color: 0 }); [[-.9],[.7],[2.2]].forEach(([k]) => { const m = new T.Mesh(new T.BoxGeometry(.24, 9, .24), bar); m.position.set(-4.3, 3, k - 1.7); m.castShadow = true; m.layers.set(0); m.material.colorWrite = false; m.material.depthWrite = false; s.add(m); });
+  const fill = new T.DirectionalLight("#9fc4e6", .7); fill.position.set(5, 3, 5); s.add(fill);
+  // steam
+  const sc = document.createElement("canvas"); sc.width = sc.height = 128; const sx = sc.getContext("2d"); const sg = sx.createRadialGradient(64,64,0,64,64,64); sg.addColorStop(0,"rgba(255,240,225,.5)"); sg.addColorStop(1,"rgba(255,240,225,0)"); sx.fillStyle = sg; sx.fillRect(0,0,128,128); const st = new T.CanvasTexture(sc);
+  const puffs = Array.from({ length: 34 }, (_, i) => { const m = new T.Sprite(new T.SpriteMaterial({ map: st, transparent: true, depthWrite: false, opacity: .1 })); s.add(m); return m; });
+  const D = 7.8;
+  return { canvas: r.domElement, D, draw(t) {
+    const k = (1 - Math.cos((t / D) * Math.PI * 2)) / 2, ang = -.42 + k * .62;
+    cam.position.set(Math.sin(ang) * (8.6 - k * 1.9), 3.5 + k * 1.1, Math.cos(ang) * (8.6 - k * 1.9)); cam.lookAt(.12, .74, 0);
+    tx.center.set(.5, .5); tx.rotation = (t / D) * Math.PI * 2;
+    puffs.forEach((m, i) => { const p = ((i / puffs.length) + (t / D) * 2) % 1; m.position.set(Math.sin(p * 5 + i * .3) * .22 * (0.4 + p), 1.3 + p * 2.6, Math.cos(p * 4 + i) * .1); const z = .5 + p * 1.5; m.scale.set(z * .8, z * 1.3, 1); m.material.opacity = Math.sin(p * Math.PI) * .13; });
+    r.render(s, cam);
+  } };
+};
+
+// ---- Low sun over the sea, drawn row by row ----
+window.makeTide = (W, H) => {
+  const c = document.createElement("canvas"); c.width = W; c.height = H; const x = c.getContext("2d", { willReadFrequently: false });
+  const R = n => { const s = Math.sin(n * 127.1) * 43758.5; return s - Math.floor(s); };
+  const grain = document.createElement("canvas"); grain.width = grain.height = 256; { const g = grain.getContext("2d"), im = g.createImageData(256, 256); for (let i = 0; i < im.data.length; i += 4) { const v = R(i) * 255; im.data[i] = im.data[i+1] = im.data[i+2] = v; im.data[i+3] = 16; } g.putImageData(im, 0, 0); }
+  const D = 8;
+  return { canvas: c, D, draw(t) {
+    const hz = H * .5, sunX = W * .63, sunY = hz - H * .085, w = (t / D) * Math.PI * 2;
+    let g = x.createLinearGradient(0, 0, 0, hz); [[0,"#22314a"],[.42,"#6d5a6d"],[.72,"#c9785a"],[.93,"#f0a765"],[1,"#f6c07c"]].forEach(a => g.addColorStop(...a)); x.fillStyle = g; x.fillRect(0, 0, W, hz + 1);
+    g = x.createRadialGradient(sunX, sunY, 0, sunX, sunY, H * .62); g.addColorStop(0,"rgba(255,226,170,.85)"); g.addColorStop(.12,"rgba(255,196,128,.45)"); g.addColorStop(1,"rgba(255,170,110,0)"); x.fillStyle = g; x.fillRect(0, 0, W, hz);
+    x.fillStyle = "#fff0cf"; x.beginPath(); x.arc(sunX, sunY, H * .043, 0, 7); x.fill();
+    // cloud bars
+    for (let i = 0; i < 26; i++) { const y = hz * (.12 + .72 * R(i + 3)), l = W * (.12 + .42 * R(i + 9)), cx = W * R(i + 17) + Math.sin(w + i) * W * .006; const q = x.createRadialGradient(0,0,0,0,0,1); q.addColorStop(0, `rgba(${i % 3 ? "92,62,84" : "255,190,140"},${.1 + .16 * R(i)})`); q.addColorStop(1,"rgba(90,60,80,0)"); x.save(); x.translate(cx, y); x.scale(l, H * (.006 + .016 * R(i + 30))); x.fillStyle = q; x.beginPath(); x.arc(0,0,1,0,7); x.fill(); x.restore(); }
+    // headland
+    x.fillStyle = "#3a2c3d"; x.beginPath(); x.moveTo(0, hz + 1); x.lineTo(0, hz - H * .125); for (let i = 0; i <= 60; i++) { const u = i / 60; x.lineTo(W * .36 * u, hz - H * .125 * (1 - u) ** 1.35 - H * .012 * (1 - u) * R(i + 50)); } x.lineTo(W * .36, hz + 1); x.fill();
+    g = x.createLinearGradient(0, hz, 0, H); [[0,"#b9785f"],[.1,"#7d5f68"],[.4,"#3d4659"],[1,"#141c2b"]].forEach(a => g.addColorStop(...a)); x.fillStyle = g; x.fillRect(0, hz, W, H - hz);
+    // water: rows of short strokes, longer near the camera, bright under the sun
+    for (let row = 0; row < 120; row++) { const u = (row / 120) ** 1.9, y = hz + 1 + u * (H - hz), n = Math.round(70 - 46 * u), th = 1 + u * 7;
+      for (let k = 0; k < n; k++) { const id = row * 97 + k, ph = R(id) * 6.28, px = ((R(id + 5) * 1.1 - .05) * W) + Math.sin(w + ph) * (4 + 30 * u), len = (10 + 120 * u) * (.5 + R(id + 2)), d = Math.abs(px - sunX) / (W * (.035 + .2 * u)), a = Math.max(0, 1 - d) * (.55 + .45 * Math.sin(w * 2 + ph)); const lit = a > .06;
+        x.fillStyle = lit ? `rgba(255,${200 - 40 * d},${130 - 40 * d},${a * .85})` : `rgba(${R(id) > .5 ? "150,140,160" : "14,20,34"},${.1 + .1 * Math.sin(w + ph)})`;
+        x.beginPath(); x.ellipse(px, y, len / 2, th / 2, 0, 0, 7); x.fill(); } }
+    // rocks
+    x.fillStyle = "#10131d"; [[.08,.93,.2,.12],[.2,1,.24,.13],[.93,1.01,.2,.15]].forEach(([a, b, l, h2], i) => { x.beginPath(); x.moveTo(W * (a - l / 2), H * b + 20); for (let k = 0; k <= 16; k++) { const u = k / 16; x.lineTo(W * (a - l / 2 + l * u), H * (b - h2 * Math.sin(u * Math.PI) * (.72 + .4 * R(i * 40 + k)))); } x.lineTo(W * (a + l / 2), H * b + 20); x.fill(); });
+    x.save(); x.globalCompositeOperation = "overlay"; const ox = Math.floor(R(t * 97) * 256), oy = Math.floor(R(t * 31) * 256); for (let i = -1; i <= W / 256; i++) for (let j = -1; j <= H / 256; j++) x.drawImage(grain, i * 256 + ox, j * 256 + oy); x.restore();
+    g = x.createRadialGradient(W/2, H/2, H*.4, W/2, H/2, W*.62); g.addColorStop(0,"rgba(0,0,0,0)"); g.addColorStop(1,"rgba(8,6,14,.5)"); x.fillStyle = g; x.fillRect(0,0,W,H);
+  } };
+};
+window.still = (kind, W, H, t, q = .9) => { const s = kind === "cup" ? makeCup(W, H, 2) : makeTide(W, H); s.draw(t); return s.canvas.toDataURL("image/webp", q); };
+window.encode = async (kind, W, H, fps, kbps) => {
+  const { Muxer, ArrayBufferTarget } = await import("/scripts/art/mp4-muxer.mjs");
+  const s = kind === "cup" ? makeCup(W, H, 1.25) : makeTide(W, H); const n = Math.round(s.D * fps);
+  const muxer = new Muxer({ target: new ArrayBufferTarget(), video: { codec: "avc", width: W, height: H }, fastStart: "in-memory" });
+  const enc = new VideoEncoder({ output: (c, m) => muxer.addVideoChunk(c, m), error: e => { window.fail = String(e); } });
+  enc.configure({ codec: "avc1.4d0028", width: W, height: H, bitrate: kbps * 1000, framerate: fps, latencyMode: "quality" });
+  const o = new OffscreenCanvas(W, H), ox = o.getContext("2d");
+  for (let i = 0; i < n; i++) { s.draw(i / fps); ox.drawImage(s.canvas, 0, 0, W, H); const f = new VideoFrame(o, { timestamp: Math.round(i * 1e6 / fps), duration: Math.round(1e6 / fps) }); enc.encode(f, { keyFrame: i % 48 === 0 }); f.close(); window.done = `${i + 1}/${n}`; await new Promise(r => setTimeout(r)); }
+  await enc.flush(); muxer.finalize(); const u = new Uint8Array(muxer.target.buffer); let b = ""; for (let i = 0; i < u.length; i += 32768) b += String.fromCharCode(...u.subarray(i, i + 32768)); return btoa(b);
+};
+window.ready = true;
+</script>

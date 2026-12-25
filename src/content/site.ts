@@ -1,0 +1,85 @@
+/**
+ * Everything the founders may need to change lives here.
+ * Empty strings are safe: the site hides or explains whatever is missing.
+ * Run `npm run check:launch` to list what is still empty.
+ */
+export type Site = {
+  name: string; url: string; tagline: string; description: string; email: string; phones: string[];
+  bookingUrl: string; bookingHours: string; location: string;
+  legal: { businessName: string; address: string; country: string; updated: string; refundDays: string; cancelBeforeStart: string; freeFixDays: string; keepMonths: string; law: string };
+  social: { name: string; url: string }[];
+};
+
+export const site: Site = {
+  name: "LYNORM",
+  url: process.env.NEXT_PUBLIC_SITE_URL || "https://lynorm.com",
+  tagline: "Make your business hard to ignore.",
+  description:
+    "LYNORM builds websites, sets up AI automation and edits video for growing businesses. Two experienced founders, one team, clients worldwide.",
+  email: "lynormstudio@gmail.com",
+  /** Both numbers are on WhatsApp and take calls. The first one is behind the green button. */
+  phones: ["+92 320 7308858", "+92 310 6211049"],
+  /** Link to a booking page, for example Google Calendar appointment schedule or Cal.com */
+  bookingUrl: "",
+  bookingHours: "",
+  location: "Remote team, clients worldwide",
+  legal: {
+    businessName: "",
+    address: "",
+    country: "",
+    updated: "December 24, 2026",
+    refundDays: "",
+    cancelBeforeStart: "",
+    freeFixDays: "",
+    /** Months to keep messages that did not become a project */
+    keepMonths: "",
+    /** Country or state whose law applies to the terms */
+    law: "",
+  },
+  /** Add the full address and the icon becomes a link. */
+  social: [
+    { name: "Instagram", url: "" },
+    { name: "LinkedIn", url: "" },
+    { name: "Facebook", url: "" },
+    { name: "TikTok", url: "" },
+    { name: "YouTube", url: "" },
+  ],
+};
+
+/** Opening words of the home page, one entry per line. */
+export const hero = {
+  lines: ["Make your business", "hard to ignore."],
+  text: "We build websites, set up AI automation and edit video for growing businesses.",
+};
+/**
+ * Websites we built, shown in the web section. The pictures are in public/live, named by key.
+ * To change an address, change url. New pictures: node scripts/art/live-sites.mjs
+ */
+export type LiveSite = { key: string; name: string; line: string; url: string };
+export const liveSites: LiveSite[] = [
+  { key: "diskoshaman-tv", name: "Diskoshaman TV", line: "Video and photography studio, Perth", url: "https://diskoshamantv.vercel.app" },
+  { key: "focus-tv", name: "Focus TV", line: "Film production company, Australia", url: "https://focustv.tv" },
+];
+
+export const nav = [
+  { label: "Home", href: "/" },
+  { label: "Services", href: "/services" },
+  { label: "Work", href: "/work" },
+  { label: "About", href: "/about" },
+  { label: "Contact", href: "/contact" },
+];
+
+export const legalNav = [
+  { label: "Privacy", href: "/privacy" },
+  { label: "Terms", href: "/terms" },
+  { label: "Refunds", href: "/refund" },
+];
+
+/** WhatsApp link with a message already typed. Returns null while no number is set. */
+export function whatsappLink(topic?: string, number = site.phones[0]) {
+  if (!number) return null;
+  const text = topic
+    ? `Hi LYNORM, I would like to ask about ${topic}.`
+    : "Hi LYNORM, I have a question.";
+  return `https://wa.me/${number.replace(/\D/g, "")}?text=${encodeURIComponent(text)}`;
+}

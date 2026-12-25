@@ -1,0 +1,184 @@
+# Setup guide
+
+For Ahsan Ullah and Ikram Raza. Follow it from top to bottom. Each part says which file to open.
+
+## 1. Run the site on your computer
+
+You need Node.js 22.15 or newer.
+
+1. `npm install` (first time only)
+2. `npm run dev`, then open http://localhost:3000
+3. For the fast version, the way visitors get it: `npm run build`, then `npm run start`
+
+To see it on your phone, use the same Wi-Fi and open `http://<your computer's address>:3000` after `npm run build` and `npm run start`.
+
+`npm run check:launch` lists everything that is still missing.
+
+## 2. Business details
+
+Open `src/content/site.ts`.
+
+| Field | Example | What changes on the site |
+| --- | --- | --- |
+| `phones` | `["+92 300 1234567"]` | WhatsApp and call links everywhere. The first number is behind the green button |
+| `bookingUrl` | a Google Calendar or Cal.com link | "Ask for a call" becomes "Pick a time" |
+| `legal` | legal name, address, country, days, law | Fills the brackets on the legal pages |
+| `social` | full addresses | Icons in the footer become links |
+
+## 3. Messages from the form
+
+Every message is written to `.data/leads.jsonl` on the server first. Then it goes to email and the Google Sheet. If one of them fails, the message is still kept.
+
+**Keep the server copy safe.** On hosting, set `LEADS_DIR` to a full path outside the app, for example `/home/<user>/lynorm-leads`. A folder inside the app can be deleted by the next deployment. Never use a folder inside `public_html` or any other web folder, because anyone could then download it.
+
+**Look at it once a week**, and send yourself a test message each month. If the email password stops working, new messages are only in this file. In a flood, email notices stop at 5 a day from one address, 40 an hour and 100 a day in total. You get one email saying notices are paused, and every message is still kept in the file.
+
+**Deleting messages.** When someone asks, or when a message is older than the time on the privacy page, delete it in all three places: the inbox, the Sheet and every `leads*.jsonl` file (a file over 50 MB is put aside with its date in the name).
+
+### Email with Gmail
+
+1. In the Google account, turn on 2-Step Verification.
+2. Search the account settings for "App passwords" and create one named "LYNORM website".
+3. Copy `.env.example` to `.env.local` and fill in:
+   - `SMTP_USER` = the Gmail address
+   - `SMTP_PASS` = the 16 letter app password
+   - `LEADS_TO` = where messages should arrive. Several addresses can be separated by commas
+4. Run `npm run check:mail`. It sends one test message through the same code as the contact form and says for email and the Sheet if it arrived. It also adds a line named "LYNORM test" to the leads file and the Sheet, which you can delete.
+5. Restart the site.
+
+Never paste the app password into a chat, a document or the code.
+
+### Google Sheet copy
+
+1. Create a Google Sheet. In the first row write: `at`, `name`, `email`, `phone`, `topic`, `call`, `message`, `page`, `id`.
+2. Open Extensions, then Apps Script. Replace everything with this:
+
+```js
+function doPost(e) {
+  var out = function (ok) {
+    return ContentService.createTextOutput(JSON.stringify({ ok: ok })).setMimeType(ContentService.MimeType.JSON);
+  };
+  try {
+    var d = JSON.parse(e.postData.contents);
+    var secret = PropertiesService.getScriptProperties().getProperty("SECRET");
+    if (!secret || d.secret !== secret) return out(false);
+    var sheet = SpreadsheetApp.getActiveSpreadsheet().getSheets()[0];
+    var keys = ["at", "name", "email", "phone", "topic", "call", "message", "page", "id"];
+    sheet.appendRow(keys.map(function (k) { return String(d[k] || "").slice(0, 5000); }));
+    return out(true);
+  } catch (err) {
+    return out(false);
+  }
+}
+```
+
+3. In Project Settings, under Script Properties, add `SECRET` with a long random value of your own.
+4. Deploy, New deployment, Web app. Execute as: Me. Who has access: Anyone.
+5. In `.env.local` set `SHEET_WEBHOOK_URL` to the web app address and `SHEET_WEBHOOK_SECRET` to the same random value.
+
+## 4. Replace the sample projects
+
+Open `src/content/projects.ts`. Each project is one block.
+
+1. Put pictures in `public/work/`. WebP or JPG, about 1,600 pixels wide. Write their real width and height in `w` and `h`.
+2. Change the words, tools, people and `live` link.
+3. Change `sample: true` to `sample: false`. The "Sample project" tag and the search engine block disappear.
+4. For a video, put an MP4 (H.264, under about 8 MB) in `public/video/` with a first-frame picture, and fill in `video`.
+
+Show a client's work only with their permission.
+
+**Headline of the home page:** `hero.lines` in `src/content/site.ts`, one item per line.
+
+**Client websites in the web section:** `liveSites` in the same file holds the name, one line and the address of each site. When Diskoshaman TV gets its own domain, change its `url` there.
+
+The pictures of those sites are in `public/live/`. `scripts/art/live-sites.mjs` takes them again after a client site changes. Look at the new pictures before you publish them.
+
+The home page uses its own coffee clip and an example AI workflow as demonstrations. They are in `src/components/demos/`. To use a real edited clip, replace `public/video/cup.mp4`, its first frame `public/video/cup.webp` and its sound `public/video/cup.wav` with files of the same names. Browsers keep any sound off until the visitor's first click, tap or key press.
+
+**Pictures in "Our services":** they are in `public/service-art/`, two for each service. The home page and the Services page both use them.
+
+**Demos on the service pages:** the examples are in `src/components/demos/` (`MarketDemo`, `WeekDemo`, `SheetDemo`, `LookDemo`). They use sample businesses and say so. The text of each service page is in `src/content/services.ts`.
+
+**"Start with the problem" on the Services page:** the seven lines are at the end of `src/content/services.ts`.
+
+| File | Size | Seen on |
+| --- | --- | --- |
+| `<service>.webp` | 1280 by 1600 pixels | Computers and tablets |
+| `<service>-wide.webp` | 1500 by 1050 pixels | Phones |
+
+Replace both files, then change the file names (and the two paths in `src/components/home/ServiceList.tsx`) or clear `.next/cache/images`. Otherwise the old picture can stay for a few hours. Keep the important part near the middle.
+
+Five come from Unsplash, free for commercial use under the [Unsplash License](https://unsplash.com/license). No credit is required.
+
+| Service | Maker | Page |
+| --- | --- | --- |
+| Video Editing | @jakobowens1 | unsplash.com/photos/8-iudQ2otb8 |
+| Digital Marketing | @growtika | unsplash.com/photos/70L6WwrvSC0 |
+| Social Media Management | @manas_rb | unsplash.com/photos/D5FEtPXHpPs |
+| Software Development | @growtika | unsplash.com/photos/FQ3lFA4Zi58 |
+| Graphic Design | @balazsketyi | unsplash.com/photos/FeuEg-8XlA8 |
+
+`scripts/art/service-photos.mjs` cuts these five. Web Development and AI Automation were drawn for this site by `scripts/art/service-art.mjs`.
+
+## 5. Reviews and photos
+
+Open `src/content/about.ts`.
+
+- `reviews`: copy the client's exact words from Fiverr, with the name, country, stars (`rating`) and the service they bought.
+- `founders`: put photos in `public/people/` and write the path in `photo`, for example `"/people/ahsan.jpg"`. Portrait shape, about 900 by 1,125 pixels.
+- `record` and `level`: check the numbers and the seller level against the Fiverr profile.
+
+## 6. The assistant
+
+Norm answers from `src/content/answers.ts`. Service answers come from `src/content/services.ts`, so they always match the pages.
+
+To add an answer, copy a block in the list and change:
+
+- `q`: the question as a visitor would say it
+- `k`: other words people use, including Roman Urdu
+- `a`: the answer
+- `next`: ids of two or three good follow-up questions
+
+Then run `npm test`. It checks that every question finds its own answer.
+
+**Please confirm these answers.** They describe how agencies usually work, and you have not told us your rule: NDAs, invoices, signed agreements, monthly plans, work for other agencies and free samples. For now Norm says "ask us and we will agree on it in writing".
+
+**Please confirm these texts too.** They are drafts written for you:
+
+- Founder roles and the story of the name: `src/content/about.ts`, `src/app/about/page.tsx`
+- Terms: stopping work, late content moving the date, who owns the work, responsibility for AI use, the limit on what we owe: `src/app/terms/page.tsx`
+- Refunds: what the advance covers, costs paid to others, same payment method, and the rule after approval, which is typed directly in `src/app/refund/page.tsx`
+- A written price and date for every project, and showing the client how to use the finished work
+- That a specialist may help on some projects and sees only what that work needs
+- The Fiverr level, checked on the day you launch
+
+**Still to decide:** what happens to the advance if a client stops because the work is going badly, or if you end a project; and whether the whole advance goes back when part of it was already spent on a domain or license.
+
+A live AI can be added later. The place for it is a server route that calls the model, with today's answers as its approved content and as the fallback. Update the privacy page before switching it on.
+
+## 7. Analytics
+
+Set `NEXT_PUBLIC_GA_ID`, `NEXT_PUBLIC_META_PIXEL_ID` and `NEXT_PUBLIC_GOOGLE_VERIFICATION`. The cookie question appears by itself once an ID is set, and nothing loads until the visitor accepts. These values are read while building, so build again after changing them. In Meta's Events Manager keep "Automatic Advanced Matching" off, because the privacy page promises that Meta never receives what people type in the form.
+
+## 8. Going live on Hostinger
+
+1. Use a plan that runs Node.js apps, with Node 22.15 or newer.
+2. Build command `npm run build`, start command `npm run start`.
+3. Add the values from `.env.example` in the hosting panel. Also set `TRUST_PROXY=1` (use `2` only if Cloudflare or another CDN stands in front and the server accepts web traffic from that CDN alone, otherwise a visitor can fake their address), `NEXT_PUBLIC_HIDE_PLACEHOLDERS=1` and `LEADS_DIR`.
+4. On a VPS, start with `npx next start -H 127.0.0.1` behind the web server, so nobody can reach the app directly. Run one copy of the app. The message limits are kept in its memory.
+5. Connect the domain and check that `https` works.
+6. Send a test message from the live site. If it is refused, check that `NEXT_PUBLIC_SITE_URL` is the exact live address. Then send six in a row from one device: the sixth should be refused, and a phone on mobile data should still be able to send. After this test, that device gets no more email notices for a day, which is normal. Then add the site to Google Search Console and submit `/sitemap.xml`.
+7. Ask someone qualified to read the privacy, terms and refund pages.
+
+## 9. Where things are
+
+| What | Where |
+| --- | --- |
+| Words, services, questions | `src/content/` |
+| Colors, type, spacing | `src/styles/tokens.css` |
+| 3D world | `src/three/world.ts` |
+| Norm | `src/three/norm.ts`, `src/components/assistant/` |
+| Block signs at the top of pages | `src/three/signs.ts` |
+| Lines on About about remote work, values, record | `src/content/about.ts` |
+| Form checks and limits | `src/lib/lead.ts`, `src/lib/limit.ts`, `src/app/api/contact/route.ts` |
+| Design decisions | `DESIGN.md` |

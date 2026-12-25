@@ -1,0 +1,44 @@
+import { founders, homeQuestions } from "@/content/about";
+import { services } from "@/content/services";
+import { liveSites, site } from "@/content/site";
+
+export const dynamic = "force-static";
+
+/** A short plain-text guide for AI assistants that read the site. Built from the same words as the pages. */
+export function GET() {
+  const text = `# LYNORM
+
+> ${site.tagline} ${site.description}
+
+- Email: ${site.email}
+- WhatsApp and calls: ${site.phones.join(", ")}
+- Where: ${site.location}
+- Prices: agreed per project before work starts. No price list.
+
+## Services
+
+${services.map((s) => `- [${s.name}](${site.url}/services/${s.slug}): ${s.metaDescription}`).join("\n")}
+
+## Websites we built
+
+${liveSites.map((s) => `- [${s.name}](${s.url}): ${s.line}`).join("\n")}
+
+## Founders
+
+${founders.map((f) => `- ${f.name}, ${f.role}. ${f.text}`).join("\n")}
+
+## Common questions
+
+${homeQuestions.map((x) => `- ${x.q} ${x.a}`).join("\n")}
+
+## Pages
+
+- [Work](${site.url}/work)
+- [About](${site.url}/about)
+- [Contact](${site.url}/contact)
+- [Terms](${site.url}/terms)
+- [Refund policy](${site.url}/refund)
+- [Privacy policy](${site.url}/privacy)
+`;
+  return new Response(text, { headers: { "Content-Type": "text/plain; charset=utf-8" } });
+}
