@@ -30,6 +30,7 @@ const icons: Record<string, React.ReactNode> = {
   ),
 };
 
+/** Social icons. One without an address in src/content/site.ts is shown but cannot be clicked. */
 export function Social() {
   return (
     <ul className="social">

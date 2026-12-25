@@ -2,6 +2,7 @@
 import { scrollToY } from "@/lib/ui";
 import { Roll } from "./Roll";
 
+/** Scrolls up and moves the keyboard focus to the logo. */
 export function BackToTop() {
   return (
     <button

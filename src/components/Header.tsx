@@ -12,6 +12,7 @@ import { Social } from "./ui/Social";
 import { TalkLink } from "./ui/TalkLink";
 import { ThemeToggle } from "./ui/ThemeToggle";
 
+/** The bar at the top and the full-screen menu for phones. */
 export function Header() {
   const path = usePathname();
   const bar = useRef<HTMLElement>(null);
@@ -36,6 +37,7 @@ export function Header() {
     return () => window.removeEventListener("scroll", onScroll);
   }, []);
 
+  // The dialog closes after its leaving animation.
   const close = () => {
     const d = menu.current;
     if (!d?.open) return;

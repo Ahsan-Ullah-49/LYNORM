@@ -7,6 +7,10 @@ import { services } from "@/content/services";
 import { lockScroll, track, type TalkDetail } from "@/lib/ui";
 import { ContactForm } from "./ContactForm";
 
+/**
+ * The contact panel. Any part of the site opens it with openTalk() from src/lib/ui.ts.
+ * It first offers the ways to talk, then shows the form for a message or a call.
+ */
 export function TalkPanel() {
   const ref = useRef<HTMLDialogElement>(null);
   const path = usePathname();

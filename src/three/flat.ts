@@ -6,14 +6,18 @@ import type { Color, Quaternion } from "three";
  * Same space as the WebGL scene: CSS pixels, camera on the z axis looking at the page.
  */
 const L = [-0.413, 0.597, 0.688];
+/** Every value from 0 to 255 as two hex digits, so no text is built while drawing. */
 const HEX = Array.from({ length: 256 }, (_, i) => i.toString(16).padStart(2, "0"));
 /** linear light to a screen value */
 const SRGB = new Uint8Array(2049).map((_, i) => {
   const v = i / 2048;
   return Math.round(255 * (v <= 0.0031308 ? v * 12.92 : 1.055 * v ** (1 / 2.4) - 0.055));
 });
+/** One channel of a color as hex. */
 const ch = (v: number) => HEX[SRGB[Math.min(2048, Math.max(0, Math.round(v * 2048)))]];
+/** A color made brighter or darker by f, for the canvas. */
 export const ink = (c: Color, f: number) => `#${ch(c.r * f)}${ch(c.g * f)}${ch(c.b * f)}`;
+/** How much light a side gets, from the direction it faces. */
 export const light = (nx: number, ny: number, nz: number) =>
   0.4 + 0.84 * Math.max(0, nx * L[0] + ny * L[1] + nz * L[2]) + ny * 0.07;
 
@@ -21,6 +25,7 @@ export const light = (nx: number, ny: number, nz: number) =>
 const STRIDE = 16;
 type P = [number, number];
 
+/** The renderer. Use begin(), add() for each block, then end(). */
 export class Flat {
   private ctx: CanvasRenderingContext2D;
   private data: Float32Array;

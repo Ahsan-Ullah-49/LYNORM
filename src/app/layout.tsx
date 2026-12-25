@@ -56,8 +56,16 @@ export const viewport: Viewport = {
   viewportFit: "cover",
 };
 
+/**
+ * Runs before the first paint, so a visitor who chose the light theme never sees the dark one
+ * flash.
+ */
 const themeScript = `try{if(localStorage.getItem("lynorm-theme")==="light"){document.documentElement.dataset.theme="light";document.querySelector('meta[name="theme-color"]')?.setAttribute("content","#e6ebec")}}catch(e){}`;
 
+/**
+ * The frame around every page: 3D scene, header, page, footer, contact panel, Norm and the cookie
+ * question.
+ */
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="en" className={archivo.variable} suppressHydrationWarning>

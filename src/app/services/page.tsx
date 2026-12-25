@@ -21,8 +21,10 @@ const seo = {
 };
 export const metadata = meta(seo);
 
+/** Background tones of the three lead services, in the order they appear. */
 const tones = ["chalk", "wine", "deep"];
 
+/** Services page: all seven services, and a finder that starts from the visitor's problem. */
 export default function Services() {
   return (
     <>

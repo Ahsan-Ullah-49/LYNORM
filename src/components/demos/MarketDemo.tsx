@@ -2,6 +2,7 @@
 import Image from "next/image";
 import { useState } from "react";
 
+/** Ways a customer can arrive, from the first contact to the page they land on. */
 const paths = [
   {
     name: "A search",

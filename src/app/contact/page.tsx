@@ -16,6 +16,7 @@ const seo = {
 };
 export const metadata = meta(seo);
 
+/** Contact page: pick a call time, or write with the same form as the contact panel. */
 export default function Contact() {
   return (
     <>

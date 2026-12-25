@@ -6,6 +6,7 @@ let timer: ReturnType<typeof setTimeout> | undefined;
 export function sweep(now = Date.now()) {
   for (const [k, v] of hits) if (!v.at.some((t) => now - t < v.keep)) hits.delete(k);
 }
+/** Clears old entries every five minutes. It never keeps the server running by itself. */
 const later = () => {
   timer = setTimeout(() => {
     sweep();

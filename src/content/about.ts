@@ -1,3 +1,4 @@
+/** The two founders, as shown on the home and about pages. */
 export const founders = [
   {
     name: "Ahsan Ullah",
@@ -24,6 +25,7 @@ export const record = [
   { to: 1000, label: "projects delivered" },
   { to: 100, label: "clients worked with on Fiverr" },
 ];
+/** Seller level on Fiverr. Check it on the day of launch. */
 export const level = {
   title: "Level 2 seller",
   text: "Seller status on Fiverr, held by Ikram Raza",
@@ -53,6 +55,7 @@ export const remote = [
   "What we decide together, we write down.",
 ];
 
+/** How a project runs, step by step. */
 export const processSteps = [
   { name: "Talk", text: "Tell us what you need by message or call. Asking is free." },
   {
@@ -77,7 +80,12 @@ export type Review = {
   service?: string;
   rating: number;
 };
+/**
+ * Real reviews only, in the client's exact words. While this is empty the placeholders below are
+ * shown.
+ */
 export const reviews: Review[] = [];
+/** Clearly marked placeholders. NEXT_PUBLIC_HIDE_PLACEHOLDERS=1 hides them. */
 export const reviewPlaceholders: Review[] = [
   {
     quote: "[First real review goes here, in the client's exact words.]",
@@ -116,6 +124,7 @@ export const reviewPlaceholders: Review[] = [
   },
 ];
 
+/** Questions at the end of the home page. */
 export const homeQuestions = [
   {
     q: "How do we start?",

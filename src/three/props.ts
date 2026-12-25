@@ -7,6 +7,7 @@ import { Flat } from "./flat";
  * so nothing else can move it, cut it or make it wait.
  */
 export type PropKind = "team" | "ask";
+/** Small helpers, the same as in world.ts. */
 const clamp = (v: number, a = 0, b = 1) => Math.min(b, Math.max(a, v));
 const mix = (a: number, b: number, t: number) => a + (b - a) * t;
 const smooth = (t: number) => t * t * (3 - 2 * t);
@@ -20,6 +21,7 @@ const rnd = (n: number) => {
  * The person on the left hands a finished piece over to the person on the right.
  */
 type Part = [number, number, number, number, number, number, string, string?];
+/** One person at the desk. `id` marks the parts that move together: "h" head, "l" and "r" arms. */
 const person = (x: number, shirt: string, hair: string, id: string): Part[] => [
   [x, 2.5, -1.75, 1.8, 2.5, 0.26, "#2b0710"],
   [x, 3.55, -0.85, 1.55, 2.1, 0.95, shirt, id],
@@ -40,6 +42,9 @@ const person = (x: number, shirt: string, hair: string, id: string): Part[] => [
   [x, 3.72, 1.6, 1.75, 1.2, 0.09, "#e6ebec"],
   [x, 3.74, 1.67, 0.34, 0.34, 0.05, "#f24424"],
 ];
+/**
+ * The whole picture: floor, desk, two people, the plan on the wall and small things on the desk.
+ */
 const TEAM: Part[] = [
   [0, -0.2, 0, 10.6, 0.4, 6.4, "#4b1020"],
   [0, 2.92, 0.7, 9, 0.26, 2.9, "#e6ebec"],
@@ -132,6 +137,10 @@ const hull = (pts: [number, number][]) => {
   return [...half(p), ...half([...p].reverse())];
 };
 
+/**
+ * Draws one prop and keeps it moving while it is near the screen. Returns a function that removes
+ * it.
+ */
 export function createProp(
   canvas: HTMLCanvasElement,
   box: HTMLElement,
@@ -175,6 +184,7 @@ export function createProp(
     return [v.x, v.y, v.z];
   };
 
+  /** The two people at the desk. */
   function team() {
     eu.set(0.34 + my * 0.12, -0.42 + Math.sin(clock * 0.35) * 0.05 + mx * 0.2, 0);
     seat.setFromEuler(eu);
@@ -248,6 +258,7 @@ export function createProp(
       else if (i === 1) shadow(3.05, o.p);
     }
   }
+  /** The question mark. */
   function ask() {
     eu.set(0.16 + my * 0.3, -0.5 + Math.sin(clock * 0.5) * 0.16 + mx * 0.5, 0);
     seat.setFromEuler(eu);

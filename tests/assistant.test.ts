@@ -1,3 +1,4 @@
+// Norm: every kind of question has to find the right prepared answer. Run with npm test.
 import assert from "node:assert/strict";
 import test from "node:test";
 import { answers, byId } from "../src/content/answers";

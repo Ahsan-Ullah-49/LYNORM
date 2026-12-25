@@ -49,9 +49,11 @@ function List({ type }: { type?: string }) {
   );
 }
 
+/** The list with the filter from the address, for example /work?type=video. */
 export function WorkList() {
   return <List type={useSearchParams().get("type") || undefined} />;
 }
+/** Every project. Shown until the browser has read the address. */
 export function AllWork() {
   return <List />;
 }

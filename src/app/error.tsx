@@ -1,6 +1,7 @@
 "use client";
 import { site } from "@/content/site";
 
+/** Shown when a page breaks while it is open. Offers to try again. */
 export default function ErrorPage({ reset }: { reset: () => void }) {
   return (
     <section className="sec page-head lost" data-ground="deep" data-tone="deep">

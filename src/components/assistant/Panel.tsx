@@ -7,7 +7,12 @@ import { build, find } from "@/lib/search";
 import { lockScroll, openTalk, prefersStill, track } from "@/lib/ui";
 import type { Mood } from "@/three/norm";
 
+/** One line of the conversation. */
 type Line = { n: number; who: "you" | "norm"; text: string; answer?: Answer | null };
+/**
+ * `ask` is a question from outside the panel. `seat` moves Norm's figure into the panel and `mood`
+ * sets what he does.
+ */
 type Props = {
   open: boolean;
   ask: { text: string; n: number } | null;
@@ -17,6 +22,9 @@ type Props = {
   mood: (m: Mood) => void;
 };
 
+/**
+ * Norm's answers. He finds prepared answers in the browser and sends nothing to a server or an AI.
+ */
 export function Panel({ open, ask, live, onClose, seat, mood }: Props) {
   const index = useMemo(() => build(answers), []);
   const [lines, setLines] = useState<Line[]>([]);
@@ -32,6 +40,7 @@ export function Panel({ open, ask, live, onClose, seat, mood }: Props) {
   const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
   const asked = useRef(0);
 
+  // While open: Norm sits in the panel, Escape closes it, and on a phone the page behind stands still.
   useEffect(() => {
     if (!open) return;
     seat(chair.current);
@@ -50,6 +59,7 @@ export function Panel({ open, ask, live, onClose, seat, mood }: Props) {
   }, [open, live, seat, onClose]);
   useEffect(() => () => clearTimeout(timer.current), []);
 
+  /** Finds the answer to a question and shows it after a short pause. */
   const send = useCallback(
     (raw: string, known?: Answer) => {
       const q = raw.trim().slice(0, 300);
@@ -93,6 +103,7 @@ export function Panel({ open, ask, live, onClose, seat, mood }: Props) {
     asked.current = ask.n;
     send(ask.text);
   }, [ask, send]);
+  // Keep the newest answer in view.
   useEffect(() => {
     const el = log.current;
     if (!el || !lines.length) return;

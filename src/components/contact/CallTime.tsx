@@ -2,6 +2,7 @@
 import { useEffect, useState } from "react";
 import { openTalk } from "@/lib/ui";
 
+/** Hours a visitor can pick, in their own time zone. */
 const HOURS = Array.from({ length: 15 }, (_, i) => i + 8);
 const clock = (h: number) => `${h % 12 || 12} ${h < 12 ? "am" : "pm"}`;
 const day = (d: Date) => new Intl.DateTimeFormat("en-US", { weekday: "long" }).format(d);

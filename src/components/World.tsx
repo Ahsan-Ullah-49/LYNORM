@@ -3,8 +3,13 @@ import { usePathname } from "next/navigation";
 import { useEffect, useRef } from "react";
 import type { Tier } from "@/three/world";
 
+/** What this file needs from the 3D scene. */
 type Handle = { find: () => void; destroy: () => void };
 
+/**
+ * Chooses how the scene is drawn: full, phone, soft (no graphics card) or null for a still
+ * picture.
+ */
 function pickTier(): Tier | null {
   if (matchMedia("(prefers-reduced-motion: reduce)").matches) return null;
   // For testing: localStorage "lynorm-tier" = full, phone, soft or off
@@ -40,6 +45,7 @@ export function World() {
   const loading = useRef(false);
   const path = usePathname();
 
+  // Starts once. After a page change the same scene only reads the new page.
   useEffect(() => {
     if (world.current) {
       world.current.find();

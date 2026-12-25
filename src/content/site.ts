@@ -27,6 +27,10 @@ export type Site = {
   social: { name: string; url: string }[];
 };
 
+/**
+ * Contact details, legal facts and addresses. An empty value shows as a [placeholder] or stays
+ * hidden.
+ */
 export const site: Site = {
   name: "LYNORM",
   url: process.env.NEXT_PUBLIC_SITE_URL || "https://lynorm.com",
@@ -73,6 +77,7 @@ export const hero = {
  * To change an address, change url. New pictures: node scripts/art/live-sites.mjs
  */
 export type LiveSite = { key: string; name: string; line: string; url: string };
+/** Real websites that can be opened from the work page. */
 export const liveSites: LiveSite[] = [
   {
     key: "diskoshaman-tv",
@@ -88,6 +93,7 @@ export const liveSites: LiveSite[] = [
   },
 ];
 
+/** Links in the header, the phone menu and the footer. */
 export const nav = [
   { label: "Home", href: "/" },
   { label: "Services", href: "/services" },

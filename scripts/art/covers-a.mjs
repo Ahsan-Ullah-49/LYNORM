@@ -1,3 +1,4 @@
+// Drawings for the project covers, first half. Used by covers.mjs, which turns them into pictures.
 const tri = (x, y, s, a, c) =>
   `<g transform="translate(${x + s / 2} ${y + s / 2}) rotate(${a})">${c}</g>`;
 const floor = (n, m, s, c, turn = 0) => {

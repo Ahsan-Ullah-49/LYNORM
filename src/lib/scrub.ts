@@ -12,6 +12,7 @@ let raf = 0,
   bound = false;
 
 const clamp = (v: number) => Math.min(1, Math.max(0, v));
+/** Works out the position of every element once per frame. Far away ones skip the exact sum. */
 function measure() {
   raf = 0;
   const vh = window.innerHeight;
@@ -34,10 +35,12 @@ function measure() {
     }
   });
 }
+/** One measurement per frame, however many scroll events arrive. */
 const ask = () => {
   if (!raf) raf = requestAnimationFrame(measure);
 };
 
+/** Calls `run` with 0 to 1 while the page scrolls. Returns a function that stops it. */
 export function scrub(el: HTMLElement, mode: ScrubMode, run: (p: number) => void) {
   const item: Item = { el, mode, run, last: -1 };
   items.add(item);

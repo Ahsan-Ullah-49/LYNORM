@@ -35,6 +35,7 @@ import { SIGNS } from "./signs";
  * Tier "soft" has no graphics card: the same scene is drawn by flat.ts with sharp edges and no WebGL.
  */
 export type Tier = "full" | "phone" | "soft";
+/** Where one block is, how it is turned, its size and its color. */
 type Pose = {
   x: number;
   y: number;
@@ -45,20 +46,32 @@ type Pose = {
   sz: number;
   c: Color;
 };
+/** The formations. The value of data-world on an element. */
 type Kind = "field" | "seven" | "sign" | "film" | "wall" | "close";
+/**
+ * Place of an element. x and y count from the middle of the screen, top and bottom from its upper
+ * edge.
+ */
 type Rect = { x: number; y: number; w: number; h: number; top: number; bottom: number };
 
+/** Angle of view of the camera in degrees. */
 const FOV = 30;
+/** Small helpers: keep a value in a range, blend two values, ease in and out. */
 const clamp = (v: number, a = 0, b = 1) => Math.min(b, Math.max(a, v));
 const mix = (a: number, b: number, t: number) => a + (b - a) * t;
 const smooth = (t: number) => t * t * (3 - 2 * t);
 /** the "set" curve: slow start, long travel, exact stop */
 const set = (t: number) => (t < 0.5 ? 8 * t ** 4 : 1 - (-2 * t + 2) ** 4 / 2);
+/**
+ * A steady random number from 0 to 1. The same n always gives the same result, so nothing jumps
+ * between frames.
+ */
 const rnd = (n: number) => {
   const s = Math.sin(n * 127.1 + 311.7) * 43758.5453;
   return s - Math.floor(s);
 };
 
+/** The colors a formation can use. */
 type Shade = Record<
   | "block"
   | "block2"
@@ -74,6 +87,7 @@ type Shade = Record<
   | "wall2",
   Color
 >;
+/** Colors on a dark section. */
 const DARK = {
   block: "#74182a",
   block2: "#5f1323",
@@ -85,6 +99,7 @@ const DARK = {
   ink: "#3b0a16",
   paper: "#e6ebec",
 };
+/** Colors on a light section. */
 const LIGHT = {
   block: "#d3dde2",
   block2: "#c4d3dc",
@@ -123,6 +138,11 @@ function shadeOf(el: HTMLElement, gain = 1): { c: Shade; light: boolean } {
     : bg.clone().lerp(new Color("#74182a"), 0.3);
   return { c, light };
 }
+/**
+ * Starts the scene on a canvas and returns its two controls: find() reads the page again after a
+ * page
+ * change, destroy() stops everything. `onTooSlow` asks World.tsx for a simpler renderer.
+ */
 export function createWorld(
   canvas: HTMLCanvasElement,
   tier: Tier,
@@ -225,7 +245,13 @@ export function createWorld(
   mark.visible = false;
   scene.add(mark);
 
-  /* ---------- state ---------- */
+  /* ---------- state ----------
+   * vw, vh: screen size. dist: distance of the camera. clock: seconds since the start.
+   * slow, late: how often frames came too late. mx, my: pointer from the middle, -9999 when it is away.
+   * sx, sy: the same pointer, smoothed. energy: how fast the page scrolls.
+   * shock: the ring a press sends out. truth: how square each block stands, 1 is exact.
+   * heat: how close the pointer is to each block. relief: how far a wall block stands out.
+   */
   let vw = 1,
     vh = 1,
     dist = 1,
@@ -279,6 +305,7 @@ export function createWorld(
   let cols = 1,
     rows = 1,
     pitch = 1;
+  /** Columns, rows and spacing of the field for this screen. */
   const layoutField = () => {
     pitch = phone ? Math.max(74, vw * 0.21) : clamp(vw * 0.092, 96, 176);
     const aspect = phone ? 0.62 : 1.24;
@@ -288,6 +315,7 @@ export function createWorld(
   const fieldQ = new Quaternion();
   const FLOOR = [new Color("#c3dbec"), new Color("#b3cfe3")],
     WINE = new Color("#74182a");
+  /** 0 plain, 1 signal color, 2 chalk. Few blocks are colored and none behind the words. */
   const accent = (i: number) => {
     const r = rnd(i * 3.7 + 1.3);
     const c = i % cols,
@@ -297,6 +325,7 @@ export function createWorld(
     if (!open) return 0;
     return r > 0.93 ? 1 : r > 0.875 ? 2 : 0;
   };
+  /** Field: the loose blocks of the first screen. `loose` goes from 1 to 0 and brings them into line. */
   function field(i: number, r: Rect, loose: number, out: Pose, floor = false) {
     const c = i % cols,
       row = Math.floor(i / cols);
@@ -530,6 +559,7 @@ export function createWorld(
     out.c.copy((INK[c] ?? INK.o)[a.light ? 1 : 0]).lerp(colors.signal, hot);
   }
 
+  /** Puts a block away when a formation does not need it. */
   const gone = (out: Pose, x: number, y: number) => {
     out.q.copy(flat);
     out.x = x;
@@ -638,6 +668,7 @@ export function createWorld(
   }
 
   /* ---------- frame ---------- */
+  /** Place of an element in the units of the scene. */
   const rectOf = (el: HTMLElement): Rect => {
     const b = el.getBoundingClientRect();
     return {
@@ -650,7 +681,9 @@ export function createWorld(
     };
   };
   type Live = (typeof anchors)[number] & { r: Rect };
+  /** Seconds since the last frame, for the formations. */
   let step = 0.016;
+  /** Turns the ground that most formations stand on. */
   const setField = (turn: number, tilt: number) => {
     eu.set(tilt, 0, 0);
     fieldQ.setFromEuler(eu);
@@ -658,6 +691,10 @@ export function createWorld(
     fieldQ.multiply(qb.setFromEuler(eu));
   };
 
+  /**
+   * One frame. It finds the formation on screen and the next one, places every block between the two,
+   * adds the reaction to the pointer, and draws the mark in the closing section.
+   */
   function draw(dt: number) {
     clock += dt;
     step = dt;
@@ -674,6 +711,7 @@ export function createWorld(
       .map((a) => ({ ...a, r: rectOf(a.el) }));
     if (!list.length) return;
     let from = 0;
+    // How far each section has come in, 0 to 1. Blocks move from the last one that is complete to the next.
     const prog = list.map((a, i) => {
       if (i === 0) return 1;
       const span = Math.min(vh * 0.62, 620);
@@ -686,7 +724,9 @@ export function createWorld(
     bright += ((list[from].light ? 1 : 0) - bright) * Math.min(1, dt * 4);
     scene.environmentIntensity = mix(0.09, 0.42, bright);
 
+    // One wave runs over the blocks when the scene starts.
     const sweep = ready ? (clock - 0.25) / 1.5 : -1;
+    /** Place of block i in formation k. The first block also turns the ground. */
     const poseFor = (k: number, i: number, out: Pose) => {
       const a = list[k];
       colors = a.c;
@@ -743,6 +783,7 @@ export function createWorld(
         if (raw > 0) {
           poseFor(to, i, next);
           const cut = 0.45;
+          // First the block shrinks where it stands, then it grows in its new place.
           if (raw < cut) {
             const u = 1 - smooth(raw / cut);
             p.sx *= u;
@@ -869,12 +910,14 @@ export function createWorld(
     renderer?.render(scene, camera);
   }
 
+  /** True while an element of the scene is on or near the screen. Otherwise nothing is drawn. */
   const visible = () =>
     anchors.some((a) => {
       const b = a.el.getBoundingClientRect();
       return b.bottom > -vh * 0.5 && b.top < vh * 1.05;
     });
 
+  /** Runs every frame, measures how long it takes and lowers the quality step by step when it is too slow. */
   function loop(now: number) {
     if (dead || !running) return;
     raf = requestAnimationFrame(loop);
@@ -936,6 +979,7 @@ export function createWorld(
     }
   }
 
+  /** Fits the camera, the canvas, the shadows and the wall to the screen. */
   function resize() {
     vw = document.documentElement.clientWidth;
     // On phones the address bar changes the height while scrolling. The canvas keeps the larger size.
@@ -973,6 +1017,7 @@ export function createWorld(
     }
   }
 
+  // Pointer, touch, theme and tab changes
   const press = (e: PointerEvent) => {
     pointer(e);
     shock.x = mx;
@@ -994,6 +1039,7 @@ export function createWorld(
   const lost = () => {
     mx = my = -9999;
   };
+  /** Stops while the tab is hidden and goes on when it returns. */
   const wake = () => {
     if (document.hidden) {
       running = false;

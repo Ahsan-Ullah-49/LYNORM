@@ -6,6 +6,7 @@ import { TalkLink } from "@/components/ui/TalkLink";
 
 export const metadata: Metadata = { title: "Page not found" };
 
+/** The 404 page. */
 export default function NotFound() {
   return (
     <SignHead sign="lost">

@@ -10,6 +10,7 @@ import { categories, getProject, projects } from "@/content/projects";
 import { getService } from "@/content/services";
 import { at, crumbsLd, ids, Ld, meta } from "@/lib/seo";
 
+/** Only the projects in src/content/projects.ts have a page. Anything else is a 404. */
 export const dynamicParams = false;
 export const generateStaticParams = () => projects.map((p) => ({ project: p.slug }));
 type Props = { params: Promise<{ project: string }> };
@@ -27,6 +28,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   });
 }
 
+/** One template for every project page. Sample projects are labeled as samples. */
 export default async function ProjectPage({ params }: Props) {
   const p = getProject((await params).project);
   if (!p) notFound();

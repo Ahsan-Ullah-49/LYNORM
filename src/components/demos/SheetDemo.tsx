@@ -3,6 +3,7 @@ import Image from "next/image";
 import { useState } from "react";
 
 const head = ["Item", "Left", "Reorder?", "Who", "Note"];
+/** The tired spreadsheet, with its mistakes on purpose. Invented data. */
 const rows = [
   ["Oak board 27", "4", "YES", "Sam", "ordered??"],
   ["oak board 27mm", "11", "", "", "same as above?"],

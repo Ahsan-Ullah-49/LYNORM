@@ -2,6 +2,9 @@ import Image from "next/image";
 import { Seal } from "@/components/ui/Seal";
 import { founders } from "@/content/about";
 
+/**
+ * The two founder cards. A founder without a photo gets a drawn figure and a visible placeholder.
+ */
 export function Founders() {
   return (
     <div className="founders">

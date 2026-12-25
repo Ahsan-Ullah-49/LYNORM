@@ -1,5 +1,6 @@
 import { getImageProps } from "next/image";
 
+/** The three cuts of each picture: file name ending, width and height. */
 const CUT = {
   tall: ["", 1280, 1600],
   wide: ["-wide", 1500, 1050],

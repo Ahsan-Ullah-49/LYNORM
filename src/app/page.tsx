@@ -24,10 +24,12 @@ import { faqLd, Ld, meta, pageLd } from "@/lib/seo";
 
 export const metadata = meta({ description: site.description, path: "/" });
 
+/** Projects shown on the home page. */
 const picks = ["korrin-tiles", "long-table", "harbenfield-stays", "low-tide", "norrelby"].map((s) =>
   getProject(s)!,
 );
 
+/** One lead service on the home page: its words, a working demonstration and links. */
 function Chapter({
   slug,
   children,
@@ -77,6 +79,7 @@ function Chapter({
   );
 }
 
+/** Home page. Most of its words come from src/content. */
 export default function Home() {
   const real = reviews.length > 0;
   return (

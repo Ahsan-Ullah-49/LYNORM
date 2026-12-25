@@ -2,6 +2,7 @@
 import Image from "next/image";
 import { useState } from "react";
 
+/** One invented week of posts. */
 const posts = [
   {
     day: "Mon",

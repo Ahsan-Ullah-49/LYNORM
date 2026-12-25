@@ -1,15 +1,19 @@
+/** What the contact panel should open with. */
 export type TalkDetail = {
   topic?: string;
   view?: "choose" | "form" | "call";
   /** First words of the message */ note?: string;
 };
 
+/** Opens the contact panel from anywhere on the site. */
 export function openTalk(detail: TalkDetail = {}) {
   window.dispatchEvent(new CustomEvent<TalkDetail>("lynorm:talk", { detail }));
 }
+/** Opens Norm's answers, with a question if one is given. */
 export function openAssistant(question?: string) {
   window.dispatchEvent(new CustomEvent<string | undefined>("lynorm:ask", { detail: question }));
 }
+/** True only while the visitor's answer to the cookie question is Yes. */
 let allowed = false;
 /** Only the cookie bar calls this. Nothing is recorded while the answer is not Yes, also when the question is opened again. */
 export function allowTracking(yes: boolean) {
@@ -38,4 +42,5 @@ export function scrollToY(y: number) {
     window.dispatchEvent(new CustomEvent("lynorm:to", { detail: { y } }));
   else window.scrollTo({ top: y });
 }
+/** True when the visitor's device asks for less motion. */
 export const prefersStill = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches;

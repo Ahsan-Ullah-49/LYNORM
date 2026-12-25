@@ -4,6 +4,7 @@ import { projects } from "@/content/projects";
 import { liveSites } from "@/content/site";
 
 type Pic = { key: string; href: string; src: string; w: number; h: number };
+/** The cover of one project, or nothing if the project was removed. */
 const pick = (slug: string): Pic[] => {
   const p = projects.find((x) => x.slug === slug);
   return p

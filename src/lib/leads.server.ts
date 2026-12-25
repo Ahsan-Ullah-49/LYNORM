@@ -4,12 +4,15 @@ import path from "node:path";
 import nodemailer from "nodemailer";
 import type { LeadInput } from "./lead";
 
+/** A checked message, ready to be saved. */
 export type Lead = LeadInput & { id: string; at: string; call: boolean; page: string };
 
 /** A leading =, +, -, @, tab or return would run as a formula in Google Sheets or Excel. */
 export const sheetSafe = (s: string) => (/^[\s]*[=+\-@\t\r]/.test(s) ? `'${s}` : s);
 
+/** Size in bytes at which a new file is started. */
 const FULL = 50_000_000;
+/** Size in bytes of all files together at which nothing more is saved. */
 const TOTAL = 500_000_000;
 
 /** One line per message. A full file is put aside with its date, and a flood cannot fill the disk. */
@@ -46,6 +49,7 @@ async function toFile(lead: Lead) {
   await appendFile(file, JSON.stringify(lead) + "\n", { encoding: "utf8", mode: 0o600 });
 }
 
+/** Adds a row to the Google Sheet. Returns false when no sheet is set up. */
 async function toSheet(lead: Lead) {
   const url = process.env.SHEET_WEBHOOK_URL;
   const secret = process.env.SHEET_WEBHOOK_SECRET;
@@ -65,6 +69,7 @@ async function toSheet(lead: Lead) {
   return true;
 }
 
+/** The email account from the settings, or null when none is set up. */
 function mailer() {
   const { SMTP_HOST, SMTP_PORT, SMTP_USER, SMTP_PASS, LEADS_TO } = process.env;
   if (!SMTP_HOST || !SMTP_USER || !SMTP_PASS) return null;
@@ -104,6 +109,10 @@ export async function tellPaused() {
     );
 }
 
+/**
+ * Tells the founders by email. Replying writes to the visitor. Returns false when email is not set
+ * up.
+ */
 async function toEmail(lead: Lead) {
   const m = mailer();
   if (!m) return false;

@@ -13,6 +13,7 @@ const PETALS = (() => {
     };
   return `M${at(0)}${Array.from({ length: n }, (_, i) => `A23 23 0 0 1 ${at(i + 1)}`).join("")}Z`;
 })();
+/** Keeps v between a and b, whichever of the two is larger. */
 const clamp = (v: number, a: number, b: number) =>
   Math.min(Math.max(a, b), Math.max(Math.min(a, b), v));
 

@@ -11,6 +11,10 @@ const seo = {
 };
 export const metadata = meta(seo);
 
+/**
+ * Privacy policy. Keep it true: it describes the contact form, the assistant and analytics as the
+ * code runs them.
+ */
 export default function Privacy() {
   return (
     <LegalPage

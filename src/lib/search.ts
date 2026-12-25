@@ -145,7 +145,9 @@ const SAME: Record<string, string> = {
   rating: "reviews",
   ratings: "reviews",
 };
+/** Cuts common endings, so "designing" and "designs" meet. */
 const stem = (w: string) => (w.length > 4 ? w.replace(/(ing|ers|ed|es|s)$/, "") : w);
+/** The words of a text that carry meaning, in one spelling. */
 export function words(text: string) {
   return text
     .toLowerCase()
@@ -188,6 +190,7 @@ function near(a: string, b: string) {
 
 type Doc = { a: Answer; q: Set<string>; k: Set<string>; raw: string };
 export type Index = { docs: Doc[]; idf: Map<string, number> };
+/** Prepares the answers once. A rare word counts more than one that is in every answer. */
 export function build(list: Answer[]): Index {
   const docs = list.map((a) => ({
     a,
@@ -201,6 +204,10 @@ export function build(list: Answer[]): Index {
 }
 
 export type Found = { answer: Answer | null; also: Answer[] };
+/**
+ * The best answer, or null when nothing fits well enough, with up to three others that come close.
+ * `topic` is what the last answer was about and gives a small advantage.
+ */
 export function find(index: Index, text: string, topic?: string): Found {
   const raw = text
     .toLowerCase()

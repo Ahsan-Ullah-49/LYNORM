@@ -14,9 +14,16 @@ import { track } from "@/lib/ui";
 import { Roll } from "./ui/Roll";
 
 const empty: LeadInput = { name: "", email: "", phone: "", topic: "", message: "" };
+/** Name of the unsent draft in sessionStorage. */
 const DRAFT = "lynorm-draft";
+/** Fields from top to bottom, so the focus goes to the first one with a problem. */
 const order: (keyof LeadInput)[] = ["name", "email", "phone", "topic", "message"];
 
+/**
+ * The contact form, used on the contact page and in the contact panel.
+ * The same rules run here and on the server (src/lib/lead.ts). What was typed survives a refresh
+ * and a failed send.
+ */
 export function ContactForm({
   topic = "",
   call = false,
@@ -92,6 +99,7 @@ export function ContactForm({
     if (first) form.current?.querySelector<HTMLElement>(`[name="${first}"]`)?.focus();
   };
 
+  /** Checks the fields, sends the message and says exactly what happened. */
   async function send(ev: React.FormEvent<HTMLFormElement>) {
     ev.preventDefault();
     if (state === "sending") return;

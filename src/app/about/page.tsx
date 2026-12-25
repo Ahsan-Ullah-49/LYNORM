@@ -18,6 +18,7 @@ const seo = {
 };
 export const metadata = meta(seo);
 
+/** About page: who the founders are, how they work and what clients say. */
 export default function About() {
   return (
     <>

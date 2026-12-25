@@ -9,6 +9,7 @@ import { Roll } from "./ui/Roll";
 import { Social } from "./ui/Social";
 import { TalkLink } from "./ui/TalkLink";
 
+/** Footer on every page: contact, services, pages and legal links. */
 export function Footer() {
   return (
     <footer className="foot" data-tone="lacquer">

@@ -4,6 +4,7 @@ import { createFilmSound, type FilmSound } from "@/lib/film-sound";
 import { useStage } from "@/lib/stage";
 import { prefersStill, track } from "@/lib/ui";
 
+/** Captions of the coffee clip, in seconds. */
 const captions = [
   { from: 0, to: 2.2, text: "Six in the morning." },
   { from: 2.2, to: 4.6, text: "Nobody else is awake." },

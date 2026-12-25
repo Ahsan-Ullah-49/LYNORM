@@ -13,6 +13,7 @@ export const LETTERS = [
   { d: SHAPES[7], mid: 390 },
 ];
 
+/** The mark alone. */
 export function Mark({ className, title }: { className?: string; title?: string }) {
   return (
     <svg
@@ -29,6 +30,7 @@ export function Mark({ className, title }: { className?: string; title?: string 
   );
 }
 
+/** The mark with the word. The dark parts take the color of the text around them. */
 export function Logo({ className }: { className?: string }) {
   return (
     <svg viewBox="0 0 565.76 104" className={className} role="img" aria-label="LYNORM">

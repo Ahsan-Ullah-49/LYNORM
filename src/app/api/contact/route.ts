@@ -5,14 +5,23 @@ import { deliverLead, tellPaused } from "@/lib/leads.server";
 import { site } from "@/content/site";
 import { allow } from "@/lib/limit";
 
+/** Node.js is needed for the file system and for sending email. */
 export const runtime = "nodejs";
 
+/** Largest request that is read. A full form is far smaller. */
 const MAX_BYTES = 16_000;
+/**
+ * Twice the real limit passes here, so checkLead can explain the problem instead of a plain 400.
+ */
 const text = (max: number) =>
   z
     .string()
     .max(max * 2)
     .default("");
+/**
+ * Shape of the request. `extra_note` is the hidden field and `took` the milliseconds spent on the
+ * form.
+ */
 const Body = z.object({
   name: text(limits.name),
   email: text(limits.email),
@@ -70,6 +79,7 @@ function sameSite(origin: string, host: string | null) {
   return from === host || from === home || from === `www.${home}`;
 }
 
+/** Reads the body piece by piece and stops at the limit. Returns null when it is too large. */
 async function readLimited(req: Request) {
   if (!req.body) return "";
   const reader = req.body.getReader();
@@ -88,6 +98,12 @@ async function readLimited(req: Request) {
   return Buffer.concat(parts).toString("utf8");
 }
 
+/**
+ * Receives the contact form.
+ * Order matters: cheap checks first (origin, type, size), then bots, then the fields, then the
+ * limits,
+ * and only then the message is saved and the founders are told.
+ */
 export async function POST(req: Request) {
   const origin = req.headers.get("origin");
   if (origin && !sameSite(origin, req.headers.get("host"))) return reply({ error: "origin" }, 403);

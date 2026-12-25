@@ -22,6 +22,7 @@ import { getService, services } from "@/content/services";
 import { liveSites } from "@/content/site";
 import { at, crumbsLd, faqLd, ids, Ld, meta, pageLd } from "@/lib/seo";
 
+/** Only the services in src/content/services.ts have a page. Anything else is a 404. */
 export const dynamicParams = false;
 export const generateStaticParams = () => services.map((s) => ({ service: s.slug }));
 type Props = { params: Promise<{ service: string }> };
@@ -37,6 +38,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   });
 }
 
+/** The working demonstration each service page shows. */
 const demos: Record<
   string,
   { node: React.ReactNode; title: string; tone: "chalk" | "wine" | "deep" }
@@ -77,6 +79,7 @@ const aiKinds = [
   },
 ];
 
+/** One template for all seven service pages. The words come from src/content/services.ts. */
 export default async function ServicePage({ params }: Props) {
   const s = getService((await params).service);
   if (!s) notFound();

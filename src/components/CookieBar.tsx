@@ -4,11 +4,14 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { allowTracking, track } from "@/lib/ui";
 
+/** Both IDs are optional. Without them there is no cookie question and no analytics. */
 const GA = process.env.NEXT_PUBLIC_GA_ID;
 const PIXEL = process.env.NEXT_PUBLIC_META_PIXEL_ID;
+/** Name of the saved answer in localStorage. */
 const KEY = "lynorm-cookies";
 export const analyticsConfigured = Boolean(GA || PIXEL);
 
+/** Footer link that opens the cookie question again. */
 export function CookieButton() {
   if (!analyticsConfigured) return null;
   return (
@@ -50,6 +53,7 @@ export function CookieBar() {
   }, [choice]);
   if (!analyticsConfigured) return null;
 
+  /** Saves the answer. Changing from Yes to No removes the cookies and loads the page again without the tools. */
   const pick = (v: "yes" | "no") => {
     let before: string | null = null;
     try {

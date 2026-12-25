@@ -6,6 +6,7 @@ import { scrub } from "@/lib/scrub";
 import { useStage } from "@/lib/stage";
 import { prefersStill } from "@/lib/ui";
 
+/** Each tall website capture is saved in three pieces, placed one under the other. */
 const PARTS = [0, 1, 2];
 
 /** Heights of the pictures of each site's own top bar. */

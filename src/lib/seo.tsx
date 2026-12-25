@@ -5,7 +5,9 @@ import { site } from "@/content/site";
 
 /** Change this when the words on the pages change. The sitemap shows it to search engines. */
 export const updated = "2026-12-25";
+/** Full address of a path. */
 export const at = (path: string) => `${site.url}${path === "/" ? "/" : path}`;
+/** Names that let the structured data of all pages point to the same company and website. */
 export const ids = { org: `${site.url}/#organization`, web: `${site.url}/#website` };
 
 type Page = {
@@ -45,6 +47,7 @@ export function meta({ title, description, path, og, image, robots }: Page): Met
     robots,
   };
 }
+/** Title of the home page. */
 const home = "LYNORM | Web Development, AI Automation & Video Editing";
 
 /** Structured data. Only facts that are also on the page. */
@@ -74,6 +77,7 @@ const people = founders.map((f) => ({
 export const peopleLd = people;
 const tel = site.phones.map((n) => n.replace(/[^+\d]/g, ""));
 
+/** The company, for search engines. */
 export const orgLd = {
   "@type": ["Organization", "ProfessionalService"],
   "@id": ids.org,
@@ -110,6 +114,7 @@ export const orgLd = {
     })),
   },
 };
+/** The website itself. */
 export const siteLd = {
   "@type": "WebSite",
   "@id": ids.web,
@@ -120,6 +125,7 @@ export const siteLd = {
   publisher: { "@id": ids.org },
 };
 
+/** One page. */
 export const pageLd = (
   type: string,
   path: string,
@@ -138,6 +144,7 @@ export const pageLd = (
   dateModified: updated,
   ...more,
 });
+/** The way from the home page to this page. */
 export const crumbsLd = (...trail: [name: string, path: string][]) => ({
   "@type": "BreadcrumbList",
   itemListElement: [["Home", "/"] as [string, string], ...trail].map(([name, path], i) => ({
@@ -147,6 +154,7 @@ export const crumbsLd = (...trail: [name: string, path: string][]) => ({
     item: at(path),
   })),
 });
+/** Questions and answers that are visible on the page. */
 export const faqLd = (items: { q: string; a: string }[], path: string) => ({
   "@type": "FAQPage",
   "@id": `${at(path)}#faq`,

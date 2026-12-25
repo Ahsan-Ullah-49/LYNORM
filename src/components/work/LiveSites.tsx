@@ -1,5 +1,6 @@
 import { liveSites } from "@/content/site";
 
+/** Each tall website capture is saved in three pieces, placed one under the other. */
 const PARTS = [0, 1, 2];
 /** Websites we built for clients. Scrolling the page scrolls the site inside its frame. */
 export function LiveSites() {

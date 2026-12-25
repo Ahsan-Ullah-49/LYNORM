@@ -1,5 +1,6 @@
 import { SIGNS } from "@/three/signs";
 
+/** Color name of each letter used in src/three/signs.ts. It becomes a class name. */
 const NAME: Record<string, string> = {
   "#": "oxide",
   "-": "blue",

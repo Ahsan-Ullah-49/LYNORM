@@ -10,6 +10,10 @@ export type FilmSound = {
   close: () => void;
 };
 
+/**
+ * Path of the sound: source, filter (dull or clear), loudness, fade in and out, speakers.
+ * A second branch measures the loudness, so the blocks under the clip can move with it.
+ */
 export async function createFilmSound(
   v: HTMLVideoElement,
   file: string | undefined,

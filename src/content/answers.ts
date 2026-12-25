@@ -3,11 +3,16 @@ import { projects } from "./projects";
 import { services } from "./services";
 import { site } from "./site";
 
+/** A button under an answer. */
 export type Act = {
   label: string;
   href?: string;
   talk?: { topic?: string; view?: "choose" | "form" | "call" };
 };
+/**
+ * One prepared answer. `q` is the question, `k` holds more words that should find it,
+ * `a` is the answer and `next` the questions offered after it.
+ */
 export type Answer = {
   id: string;
   /** The question as a visitor would ask it. Shown as a suggestion. */
@@ -1129,6 +1134,7 @@ const extraWords: Record<string, string> = {
   "graphic-design":
     "graphic design logo branding brand identity poster flyer banner ui ux print card",
 };
+/** Answers written from the service pages, so both always say the same. */
 const fromServices: Answer[] = services.flatMap((s) => {
   const extra = special.filter((x) => x.topic === s.slug).map((x) => x.id);
   return [
@@ -1163,7 +1169,9 @@ const fromServices: Answer[] = services.flatMap((s) => {
 });
 
 export const answers: Answer[] = [...general, ...special, ...fromServices];
+/** Quick way to an answer by its id. */
 export const byId = new Map(answers.map((a) => [a.id, a]));
+/** Questions offered when the panel opens. */
 export const firstQuestions = ["services", "price", "process", "work"];
 /** Topics a visitor can pick in the panel, each with its best questions. */
 export const topics: { label: string; ids: string[] }[] = [

@@ -2,6 +2,10 @@
 import { useEffect, useRef, useState } from "react";
 import { prefersStill, track } from "@/lib/ui";
 
+/**
+ * A silent project clip. It plays while it is on screen, until the visitor takes over with the
+ * button.
+ */
 export function Clip({ src, poster, label }: { src: string; poster: string; label: string }) {
   const v = useRef<HTMLVideoElement>(null);
   const [on, setOn] = useState(false);

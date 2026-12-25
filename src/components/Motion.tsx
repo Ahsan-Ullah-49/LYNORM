@@ -106,6 +106,7 @@ export function Motion() {
     };
   }, []);
 
+  // Page color, scroll positions and entrances. Set up again for every page.
   useEffect(() => {
     let dead = false;
     let stop = () => {};
@@ -144,6 +145,7 @@ export function Motion() {
         gsap.registerPlugin(ScrollTrigger, SplitText, CustomEase);
         const drop = CustomEase.create("drop", "0.16,0.84,0.24,1");
         const set = CustomEase.create("set", "0.76,0,0.12,1");
+        // What is already on screen when the page opens stays as it is, so nothing flashes.
         const below = (el: Element) => el.getBoundingClientRect().top > window.innerHeight * 0.92;
         const ctx = gsap.context(() => {
           gsap.utils

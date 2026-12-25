@@ -1,7 +1,9 @@
 import moves from "./norm-moves.json";
 import type { Norm, Place } from "./norm";
 
+/** Names of the moves in the sheet. */
 type Clip = keyof typeof moves.clips;
+/** Pictures per second. */
 const FPS = 20;
 /** Plays Norm's moves from one sheet of pictures. It answers to the same calls as the 3D figure, for computers without a graphics card. */
 export async function createStrip(canvas: HTMLCanvasElement, onReady: () => void): Promise<Norm> {

@@ -1,3 +1,4 @@
+/** The four filters on the work page. */
 export const categories = [
   { id: "web", name: "Web & Software" },
   { id: "ai", name: "AI & Automation" },
@@ -7,6 +8,7 @@ export const categories = [
 export type CategoryId = (typeof categories)[number]["id"];
 
 export type Shot = { src: string; w: number; h: number; alt: string };
+/** One project. Keep `sample: true` until it is real work for a client. */
 export type Project = {
   slug: string;
   name: string;
@@ -26,6 +28,7 @@ export type Project = {
   shots: Shot[];
 };
 
+/** Picture sizes, so the page keeps the right space before a picture loads. */
 const wide = (slug: string, n: string, alt: string): Shot => ({
   src: `/work/${slug}-${n}.webp`,
   w: 1600,
@@ -291,5 +294,6 @@ export const projects: Project[] = [
 ];
 
 export const getProject = (slug: string) => projects.find((p) => p.slug === slug);
+/** All projects, or only those of one type. */
 export const byCategory = (id?: string) =>
   id ? projects.filter((p) => p.category === id) : projects;

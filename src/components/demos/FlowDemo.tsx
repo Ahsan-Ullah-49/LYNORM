@@ -3,6 +3,11 @@ import { useEffect, useRef, useState } from "react";
 import { scrub } from "@/lib/scrub";
 import { prefersStill, scrollToY } from "@/lib/ui";
 
+/**
+ * The two stories the demo tells. In one the AI answers alone, in the other it waits for the
+ * owner.
+ * Each has five steps, and `at` says at which step a line appears.
+ */
 const cases = [
   {
     name: "A booking",
@@ -131,6 +136,7 @@ const WIDE = {
     "M234 378H112L92 358V261",
   ],
 };
+/** Icons of the stops, drawn for this site. */
 const ICON = [
   <path key="0" d="M3 4h18v13H11l-6 4v-4H3z" />,
   null,

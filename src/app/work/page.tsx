@@ -8,6 +8,7 @@ import { projects } from "@/content/projects";
 import { liveSites } from "@/content/site";
 import { at, crumbsLd, Ld, meta, pageLd } from "@/lib/seo";
 
+/** Projects that are not samples. Search engines only hear about these. */
 const real = projects.filter((p) => !p.sample);
 const seo = {
   title: "Our Work in Web, AI, Video and Design",
@@ -17,6 +18,7 @@ const seo = {
 };
 export const metadata = meta(seo);
 
+/** Work page: live websites first, then every project with a filter by type. */
 export default function Work() {
   const samples = projects.some((p) => p.sample);
   return (

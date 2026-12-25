@@ -1,6 +1,10 @@
 "use client";
 import { useEffect, useState } from "react";
 
+/**
+ * Switches between the dark and the light theme and remembers the choice.
+ * The "lynorm:theme" event tells the 3D scene and the other switch.
+ */
 export function ThemeToggle({ withText }: { withText?: boolean }) {
   const [light, setLight] = useState<boolean | null>(null);
   useEffect(() => {

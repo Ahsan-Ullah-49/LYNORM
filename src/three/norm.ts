@@ -27,9 +27,11 @@ import {
 import { RoundedBoxGeometry } from "three/examples/jsm/geometries/RoundedBoxGeometry.js";
 import { RoomEnvironment } from "three/examples/jsm/environments/RoomEnvironment.js";
 
+/** What he is doing right now. */
 export type Mood = "idle" | "listen" | "think" | "talk" | "wave";
 /** hide: behind the wall. peek: his face and one hand around it. out: he stands in front of it. seat: in the answer panel, no wall. */
 export type Place = "hide" | "peek" | "out" | "seat";
+/** Controls for the figure. The picture version in norm-strip.ts answers to the same ones. */
 export type Norm = {
   mood: (m: Mood) => void;
   look: (x: number, y: number) => void;
@@ -39,6 +41,7 @@ export type Norm = {
   destroy: () => void;
 };
 
+/** Color of each part of the model file. */
 const COLOR: Record<string, string> = {
   body: "#74182a",
   head: "#cfe3f2",
@@ -56,6 +59,7 @@ const FAR = 390,
   HIDE = -92,
   LEAN = 0.36;
 type Three = [number, number, number];
+/** Where the hand holds the wall and how far its fingers close. */
 const GRIP: { x: number; y: number; z: number; along: Three; palm: Three; curl: number } = {
   x: 33,
   y: 24,
@@ -123,6 +127,7 @@ export async function createNorm(
   const camera = new PerspectiveCamera(24, 1, 10, 900);
 
   const mats: MeshStandardMaterial[] = [];
+  /** One part of the model file with its own material. The eyes and the smile glow a little. */
   const part = (name: string) => {
     const m = new MeshStandardMaterial({
       color: new Color(COLOR[name]),
@@ -265,6 +270,7 @@ export async function createNorm(
     to.add(o);
     return o;
   };
+  /** A finger bone. Bones of the same size share one shape. */
   const bone = (len: number, rad: number) => {
     const k = `bone${len}-${rad}`;
     return (geos[k] ||= new CapsuleGeometry(rad, len, 6, 14));
@@ -282,6 +288,7 @@ export async function createNorm(
     curl: number;
     spread: number;
   };
+  /** A chain of joints, each one fixed to the end of the one before. */
   const finger = (to: Group, x: number, y: number, z: number, lens: number[], rad: number) => {
     const joints: Group[] = [];
     let at = to,
@@ -371,6 +378,7 @@ export async function createNorm(
   let cam = 0,
     cameraWide = 160;
 
+  /** Fits the picture to the canvas. */
   function size() {
     const r = canvas.getBoundingClientRect();
     const W = Math.round(canvas.clientWidth || r.width),
@@ -384,6 +392,7 @@ export async function createNorm(
     camera.updateProjectionMatrix();
     cameraWide = 2 * FAR * Math.tan((12 * Math.PI) / 180) * camera.aspect;
   }
+  /** Moves a towards b at a speed that does not depend on the frame rate. */
   const damp = (a: number, b: number, k: number, dt: number) =>
     a + (b - a) * (1 - Math.exp(-k * dt));
 
@@ -413,6 +422,7 @@ export async function createNorm(
     return q.setFromRotationMatrix(M.makeBasis(X, Y, Z));
   };
   const curve = new CubicBezierCurve3(S, A, B, T);
+  /** Brings a hand to its goal, bends its fingers and lays the hose between shoulder and wrist. */
   function reach(h: Hand, k: number, dt: number) {
     const e = 1 - Math.exp(-k * dt);
     h.g.position.lerp(h.to, e);
@@ -440,6 +450,7 @@ export async function createNorm(
     }
   }
 
+  /** One frame: place, look, mood, blink and hands. */
   function draw(t: number, dt: number, show = true) {
     const s = t - since,
       seat = spot === "seat",

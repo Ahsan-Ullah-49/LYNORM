@@ -1,3 +1,6 @@
+/**
+ * Questions as plain <details>, so they open without JavaScript. Opening one closes the others.
+ */
 export function Faq({ items }: { items: { q: string; a: string }[] }) {
   return (
     <div className="faq" data-rows>

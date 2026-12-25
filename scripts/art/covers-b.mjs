@@ -1,3 +1,4 @@
+// Drawings for the project covers, second half. Used by covers.mjs, which turns them into pictures.
 const covers = ({ W, S, T, phone, cup, cupW }) => {
   const row = (a, b, c, d) =>
     `<tr><td>${a}</td><td>${b}</td><td><i style="display:block;height:14px;background:#d9dccf"><b style="display:block;height:14px;width:${c}%;background:${c < 25 ? "#c8452b" : "#33502f"}"></b></i></td><td style="text-align:right">${d}</td></tr>`;

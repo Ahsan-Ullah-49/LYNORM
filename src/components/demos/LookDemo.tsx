@@ -7,6 +7,7 @@ const marks = [
   { name: "Joint", a: "M0 0h60v18H18v42H0z", b: "M24 24h36v36H24z" },
   { name: "Corner", a: "M0 60V0l60 60z", b: "M60 0v44L16 0z" },
 ];
+/** The looks a visitor can switch between. */
 const looks = [
   { name: "Oak", ground: "#c9a26f", dark: "#221d18", hot: "#cc6b33", pale: "#f3ead9" },
   { name: "Forest", ground: "#9db59b", dark: "#17342c", hot: "#d9a441", pale: "#eef1e4" },

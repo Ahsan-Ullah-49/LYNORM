@@ -1,3 +1,4 @@
+// mp4-muxer by Vanilagy, MIT License (see mp4-muxer.LICENSE). Copied in unchanged. Used by clips.mjs.
 var __accessCheck = (obj, member, msg) => {
   if (!member.has(obj))
     throw TypeError("Cannot " + msg);

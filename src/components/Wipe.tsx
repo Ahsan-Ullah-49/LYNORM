@@ -11,6 +11,7 @@ export function Wipe() {
   const busy = useRef(false);
   const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
 
+  /** Moves the sheet away. */
   const uncover = () => {
     clearTimeout(timer.current);
     if (!busy.current || !el.current) return;
@@ -21,6 +22,7 @@ export function Wipe() {
     }, 640);
   };
 
+  // The new page is there: go to its top and uncover it.
   useEffect(() => {
     if (!busy.current) return;
     window.dispatchEvent(new Event("lynorm:top"));
@@ -28,6 +30,7 @@ export function Wipe() {
     return () => cancelAnimationFrame(id);
   }, [path]);
 
+  // Ordinary links inside the site cover the screen first. New tabs, downloads and marked links are left alone.
   useEffect(() => {
     const click = (e: MouseEvent) => {
       if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey)
@@ -53,6 +56,7 @@ export function Wipe() {
       clearTimeout(timer.current);
       timer.current = setTimeout(() => {
         router.push(to);
+        // If the page takes too long, the screen is never left covered.
         timer.current = setTimeout(uncover, 5000);
       }, 430);
     };

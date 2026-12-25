@@ -11,6 +11,7 @@ const seo = {
 };
 export const metadata = meta(seo);
 
+/** Refund policy. Values the founders still have to decide show as [placeholders]. */
 export default function Refund() {
   return (
     <LegalPage

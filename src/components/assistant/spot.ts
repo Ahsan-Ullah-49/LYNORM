@@ -1,10 +1,14 @@
 /** Finds a place on the left edge of the screen where Norm covers the least. */
 export type Spot = { top: number; scale: number; wave: boolean; say: boolean; shift: number };
 
+/** Something on the page that Norm should not cover. Hard ones can be clicked and count more. */
 type Box = { l: number; t: number; r: number; b: number; hard: boolean };
+/** Elements whose words must stay readable. */
 const TEXT = "h1,h2,h3,p,li,dt,dd,a,button,label,summary,figcaption,blockquote,span,b,.split-line";
+/** Elements people click or use. */
 const HARD = "a,button,input,textarea,select,summary,[role=slider],video";
 
+/** Everything on screen that starts within `limit` pixels of the left edge. */
 function boxes(limit: number): Box[] {
   const out: Box[] = [],
     H = innerHeight,

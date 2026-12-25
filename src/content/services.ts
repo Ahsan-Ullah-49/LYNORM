@@ -1,4 +1,5 @@
 export type SubService = { name: string; text: string };
+/** Everything a service page shows. */
 export type Service = {
   slug: string;
   name: string;
@@ -19,6 +20,7 @@ export type Service = {
   work: "web" | "ai" | "video" | "design" | null;
 };
 
+/** The seven services, in the order the site shows them. */
 export const services: Service[] = [
   {
     slug: "web-development",
@@ -464,6 +466,7 @@ export const services: Service[] = [
   },
 ];
 
+/** The three services the home page shows at work. */
 export const leadServices = services.filter((s) => s.level === "lead");
 export const otherServices = services.filter((s) => s.level !== "lead");
 export const getService = (slug: string) => services.find((s) => s.slug === slug);

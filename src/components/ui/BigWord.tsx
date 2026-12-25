@@ -3,6 +3,7 @@ import { useEffect, useRef } from "react";
 import { prefersStill } from "@/lib/ui";
 import { LETTERS } from "./Logo";
 
+/** Size of the word in the logo file. */
 const W = 431.76,
   H = 62;
 /** A letter goes down to almost nothing, then springs back. */
@@ -12,12 +13,18 @@ const SINK = 0.6,
 const RISE = 1.5,
   STEP = 0.11;
 const clamp = (v: number) => Math.min(1, Math.max(0, v));
+/** Curves for the letters: even in and out, springing back, and settling. */
 const inOut = (t: number) => (t < 0.5 ? 2 * t * t : 1 - (2 - 2 * t) ** 2 / 2);
 const spring = (t: number) =>
   t >= 1 ? 1 : 1 + 2 ** (-10 * t) * Math.sin(((t - 0.2) * Math.PI * 2) / 0.8);
 const settle = (t: number) => 1 - (1 - t) ** 4;
+/** Red, green and blue of a CSS color as numbers. */
 const rgb = (c: string) => (c.match(/[\d.]+/g) || ["207", "227", "242"]).slice(0, 3).map(Number);
 
+/**
+ * One letter: its outline, the squares inside it row by row, its left and right end, and when it
+ * was last touched.
+ */
 type Letter = { path: Path2D; rows: number[][]; from: number; to: number; at: number };
 /**
  * The name across the whole footer, set from small squares. It comes up from the bottom line like

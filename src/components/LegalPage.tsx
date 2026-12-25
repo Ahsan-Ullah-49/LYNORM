@@ -3,6 +3,7 @@ import { Toc } from "./Toc";
 import { Edge } from "./ui/Edge";
 import { SignHead } from "./ui/SignHead";
 
+/** Shared layout of the Privacy, Terms and Refund pages. */
 export function LegalPage({
   title,
   lead,
@@ -39,4 +40,5 @@ export function LegalPage({
 }
 /** Shows a clear placeholder until the founders give the real value. */
 export const fill = (value: string, label: string) => value || `[${label}]`;
+/** The contact address as a link. */
 export const Mail = () => <a href={`mailto:${site.email}`}>{site.email}</a>;
