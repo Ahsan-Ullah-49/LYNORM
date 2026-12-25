@@ -141,19 +141,6 @@ To add an answer, copy a block in the list and change:
 
 Then run `npm test`. It checks that every question finds its own answer.
 
-**Please confirm these answers.** They describe how agencies usually work, and you have not told us your rule: NDAs, invoices, signed agreements, monthly plans, work for other agencies and free samples. For now Norm says "ask us and we will agree on it in writing".
-
-**Please confirm these texts too.** They are drafts written for you:
-
-- Founder roles and the story of the name: `src/content/about.ts`, `src/app/about/page.tsx`
-- Terms: stopping work, late content moving the date, who owns the work, responsibility for AI use, the limit on what we owe: `src/app/terms/page.tsx`
-- Refunds: what the advance covers, costs paid to others, same payment method, and the rule after approval, which is typed directly in `src/app/refund/page.tsx`
-- A written price and date for every project, and showing the client how to use the finished work
-- That a specialist may help on some projects and sees only what that work needs
-- The Fiverr level, checked on the day you launch
-
-**Still to decide:** what happens to the advance if a client stops because the work is going badly, or if you end a project; and whether the whole advance goes back when part of it was already spent on a domain or license.
-
 A live AI can be added later. The place for it is a server route that calls the model, with today's answers as its approved content and as the fallback. Update the privacy page before switching it on.
 
 ## 7. Analytics

@@ -1,6 +1,6 @@
 # LYNORM website design
 
-Date: 24 December 2026. Ahsan Ullah asked for the full site to be designed and built overnight, so the usual approval stops were skipped. Every choice below can be changed.
+How the site looks and moves, and why. The values live in `src/styles/tokens.css`.
 
 ## 1. Three concepts
 
@@ -56,7 +56,7 @@ Outside the services section, Signal is for the main button, the wedge and small
 
 ## 4. Type and layout
 
-Archivo, one variable file. Headings use width 125 and weight 800. Text uses width 100, weight 400 to 600. Sizes and spacing follow section 4 of the [design brief](docs/design-brief.md).
+Archivo, one variable file. Headings use width 125 and weight 800. Text uses width 100, weight 400 to 600. Sizes and spacing are in `src/styles/tokens.css` and `src/styles/base.css`.
 
 Shape rules: square corners, 4 px on controls, and a 45 degree cut only on things you can open. Lists are lists, not boxes.
 

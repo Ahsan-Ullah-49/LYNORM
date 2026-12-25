@@ -55,6 +55,16 @@ leads*.jsonl
 *.p12
 *.pfx
 
+# internal documents and original photos, kept on our own computers
+/docs/PRD.md
+/docs/BUILD-LOG.md
+/docs/competitor-analysis.md
+/docs/design-brief.md
+/docs/founder-decisions.md
+/docs/headline-choices.jpg
+/docs/research/
+/scripts/art/raw/team/
+
 # Claude Code session files
 /.claude/settings.local.json
 /.claude/*.lock
