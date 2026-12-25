@@ -7,7 +7,11 @@ export function sweep(now = Date.now()) {
   for (const [k, v] of hits) if (!v.at.some((t) => now - t < v.keep)) hits.delete(k);
 }
 const later = () => {
-  timer = setTimeout(() => { sweep(); timer = undefined; if (hits.size) later(); }, 300_000);
+  timer = setTimeout(() => {
+    sweep();
+    timer = undefined;
+    if (hits.size) later();
+  }, 300_000);
   timer.unref?.();
 };
 

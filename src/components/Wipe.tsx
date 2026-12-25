@@ -16,7 +16,9 @@ export function Wipe() {
     if (!busy.current || !el.current) return;
     busy.current = false;
     el.current.dataset.state = "out";
-    timer.current = setTimeout(() => { if (el.current && !busy.current) el.current.dataset.state = "idle"; }, 640);
+    timer.current = setTimeout(() => {
+      if (el.current && !busy.current) el.current.dataset.state = "idle";
+    }, 640);
   };
 
   useEffect(() => {
@@ -28,9 +30,17 @@ export function Wipe() {
 
   useEffect(() => {
     const click = (e: MouseEvent) => {
-      if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+      if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey)
+        return;
       const a = (e.target as Element).closest?.("a");
-      if (!a || a.target === "_blank" || a.hasAttribute("download") || a.hasAttribute("data-talk") || a.hasAttribute("data-plain")) return;
+      if (
+        !a ||
+        a.target === "_blank" ||
+        a.hasAttribute("download") ||
+        a.hasAttribute("data-talk") ||
+        a.hasAttribute("data-plain")
+      )
+        return;
       const url = new URL(a.href, location.href);
       if (url.origin !== location.origin || url.pathname === location.pathname) return;
       if (prefersStill()) return;
@@ -50,5 +60,10 @@ export function Wipe() {
     return () => document.removeEventListener("click", click, true);
   }, [router]);
 
-  return <div ref={el} className="wipe" data-state="idle" aria-hidden><i /><i /></div>;
+  return (
+    <div ref={el} className="wipe" data-state="idle" aria-hidden>
+      <i />
+      <i />
+    </div>
+  );
 }

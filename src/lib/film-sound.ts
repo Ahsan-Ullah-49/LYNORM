@@ -2,17 +2,37 @@
  * Sound of a clip. It is taken from the video file itself, or from a separate file when one is given.
  * Browsers keep a page silent until the visitor clicks, taps or presses a key once. Until then the sound waits.
  */
-export type FilmSound = { play: () => void; stop: () => void; open: (raw: number) => void; level: () => number; close: () => void };
+export type FilmSound = {
+  play: () => void;
+  stop: () => void;
+  open: (raw: number) => void;
+  level: () => number;
+  close: () => void;
+};
 
-export async function createFilmSound(v: HTMLVideoElement, file: string | undefined, ctx: AudioContext): Promise<FilmSound> {
-  const filter = new BiquadFilterNode(ctx, { type: "lowpass", frequency: 9000 }), side = new GainNode(ctx, { gain: 0.5 }), fade = new GainNode(ctx, { gain: 0 });
-  const ear = new AnalyserNode(ctx, { fftSize: 256 }), bins = new Uint8Array(ear.fftSize);
+export async function createFilmSound(
+  v: HTMLVideoElement,
+  file: string | undefined,
+  ctx: AudioContext,
+): Promise<FilmSound> {
+  const filter = new BiquadFilterNode(ctx, { type: "lowpass", frequency: 9000 }),
+    side = new GainNode(ctx, { gain: 0.5 }),
+    fade = new GainNode(ctx, { gain: 0 });
+  const ear = new AnalyserNode(ctx, { fftSize: 256 }),
+    bins = new Uint8Array(ear.fftSize);
   filter.connect(side).connect(fade).connect(ctx.destination);
   side.connect(ear);
-  let node: AudioBufferSourceNode | undefined, buf: AudioBuffer | undefined, on = false, timer = 0;
+  let node: AudioBufferSourceNode | undefined,
+    buf: AudioBuffer | undefined,
+    on = false,
+    timer = 0;
   if (file) buf = await ctx.decodeAudioData(await (await fetch(file)).arrayBuffer());
   else ctx.createMediaElementSource(v).connect(filter);
-  const cut = () => { node?.stop(); node = undefined; if (!file) v.muted = true; };
+  const cut = () => {
+    node?.stop();
+    node = undefined;
+    if (!file) v.muted = true;
+  };
   return {
     play() {
       clearTimeout(timer);
@@ -43,6 +63,10 @@ export async function createFilmSound(v: HTMLVideoElement, file: string | undefi
       for (const b of bins) sum += (b - 128) ** 2;
       return on ? Math.min(1, Math.sqrt(sum / bins.length) / 26) : 0;
     },
-    close() { clearTimeout(timer); node?.stop(); ctx.close(); },
+    close() {
+      clearTimeout(timer);
+      node?.stop();
+      ctx.close();
+    },
   };
 }

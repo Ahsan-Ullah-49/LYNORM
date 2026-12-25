@@ -1,4 +1,8 @@
-export type TalkDetail = { topic?: string; view?: "choose" | "form" | "call"; /** First words of the message */ note?: string };
+export type TalkDetail = {
+  topic?: string;
+  view?: "choose" | "form" | "call";
+  /** First words of the message */ note?: string;
+};
 
 export function openTalk(detail: TalkDetail = {}) {
   window.dispatchEvent(new CustomEvent<TalkDetail>("lynorm:talk", { detail }));
@@ -8,11 +12,16 @@ export function openAssistant(question?: string) {
 }
 let allowed = false;
 /** Only the cookie bar calls this. Nothing is recorded while the answer is not Yes, also when the question is opened again. */
-export function allowTracking(yes: boolean) { allowed = yes; }
+export function allowTracking(yes: boolean) {
+  allowed = yes;
+}
 /** Returns true when analytics is on and took the event, so a one-time event can try again after consent. */
 export function track(name: string, data: Record<string, string> = {}): boolean {
   if (!allowed) return false;
-  const w = window as unknown as { gtag?: (...a: unknown[]) => void; fbq?: (...a: unknown[]) => void };
+  const w = window as unknown as {
+    gtag?: (...a: unknown[]) => void;
+    fbq?: (...a: unknown[]) => void;
+  };
   w.gtag?.("event", name, data);
   if (name === "lead_sent") w.fbq?.("track", "Lead");
   if (name === "whatsapp_open" || name === "call_open") w.fbq?.("track", "Contact");
@@ -25,7 +34,8 @@ export function lockScroll(lock: boolean) {
 }
 /** Scroll to a height on the page, smoothly where that is on. */
 export function scrollToY(y: number) {
-  if (document.documentElement.dataset.smooth) window.dispatchEvent(new CustomEvent("lynorm:to", { detail: { y } }));
+  if (document.documentElement.dataset.smooth)
+    window.dispatchEvent(new CustomEvent("lynorm:to", { detail: { y } }));
   else window.scrollTo({ top: y });
 }
 export const prefersStill = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches;

@@ -16,23 +16,72 @@ const looks = [
 
 /** Example only. One mark and one set of colors on everything a furniture maker owns. Change it once and all of it follows. */
 export function LookDemo() {
-  const [m, setM] = useState(0), [l, setL] = useState(0);
-  const k = looks[l], Mark = ({ flip }: { flip?: boolean }) => <svg viewBox="0 0 60 60" aria-hidden><path d={marks[m].a} fill={flip ? "var(--k-dark)" : "var(--k-pale)"} /><path d={marks[m].b} fill="var(--k-hot)" /></svg>;
+  const [m, setM] = useState(0),
+    [l, setL] = useState(0);
+  const k = looks[l],
+    Mark = ({ flip }: { flip?: boolean }) => (
+      <svg viewBox="0 0 60 60" aria-hidden>
+        <path d={marks[m].a} fill={flip ? "var(--k-dark)" : "var(--k-pale)"} />
+        <path d={marks[m].b} fill="var(--k-hot)" />
+      </svg>
+    );
   return (
-    <div className="lk" style={{ "--k-ground": k.ground, "--k-dark": k.dark, "--k-hot": k.hot, "--k-pale": k.pale } as React.CSSProperties}>
+    <div
+      className="lk"
+      style={
+        {
+          "--k-ground": k.ground,
+          "--k-dark": k.dark,
+          "--k-hot": k.hot,
+          "--k-pale": k.pale,
+        } as React.CSSProperties
+      }
+    >
       <div className="dm-bar">
         <p className="small soft">Sample project</p>
         <div className="lk-set">
-          <div className="switch" role="group" aria-label="Mark">{marks.map((x, i) => <button key={x.name} type="button" aria-pressed={i === m} onClick={() => setM(i)}>{x.name}</button>)}</div>
-          <div className="lk-colors" role="group" aria-label="Colors">{looks.map((x, i) => <button key={x.name} type="button" aria-pressed={i === l} aria-label={x.name} onClick={() => setL(i)} style={{ background: `linear-gradient(135deg, ${x.dark} 50%, ${x.hot} 50%)` }} />)}</div>
+          <div className="switch" role="group" aria-label="Mark">
+            {marks.map((x, i) => (
+              <button key={x.name} type="button" aria-pressed={i === m} onClick={() => setM(i)}>
+                {x.name}
+              </button>
+            ))}
+          </div>
+          <div className="lk-colors" role="group" aria-label="Colors">
+            {looks.map((x, i) => (
+              <button
+                key={x.name}
+                type="button"
+                aria-pressed={i === l}
+                aria-label={x.name}
+                onClick={() => setL(i)}
+                style={{ background: `linear-gradient(135deg, ${x.dark} 50%, ${x.hot} 50%)` }}
+              />
+            ))}
+          </div>
         </div>
       </div>
       <div className="lk-board">
-        <div className="lk-sign slab">{Mark({})}<b>Norrelby</b></div>
-        <div className="lk-card slab">{Mark({ flip: true })}<p><b>Norrelby</b><span>Furniture, made to stay</span></p></div>
+        <div className="lk-sign slab">
+          {Mark({})}
+          <b>Norrelby</b>
+        </div>
+        <div className="lk-card slab">
+          {Mark({ flip: true })}
+          <p>
+            <b>Norrelby</b>
+            <span>Furniture, made to stay</span>
+          </p>
+        </div>
         <div className="lk-app slab">{Mark({})}</div>
-        <div className="lk-tag slab">{Mark({ flip: true })}<span>Cut by hand</span></div>
-        <div className="lk-post slab"><b>New chair. Same hands.</b>{Mark({})}</div>
+        <div className="lk-tag slab">
+          {Mark({ flip: true })}
+          <span>Cut by hand</span>
+        </div>
+        <div className="lk-post slab">
+          <b>New chair. Same hands.</b>
+          {Mark({})}
+        </div>
       </div>
     </div>
   );

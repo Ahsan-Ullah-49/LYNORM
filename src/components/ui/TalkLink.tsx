@@ -3,7 +3,12 @@ import { openTalk, type TalkDetail } from "@/lib/ui";
 import { Roll } from "./Roll";
 
 /** Opens the contact panel. Without JavaScript it is a normal link to the contact page. */
-export function TalkLink({ children = "Let's talk", className = "btn btn-main", plain, ...detail }: { children?: string; className?: string; plain?: boolean } & TalkDetail) {
+export function TalkLink({
+  children = "Let's talk",
+  className = "btn btn-main",
+  plain,
+  ...detail
+}: { children?: string; className?: string; plain?: boolean } & TalkDetail) {
   return (
     <a
       href="/contact"

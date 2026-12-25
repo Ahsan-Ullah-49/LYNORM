@@ -10,6 +10,8 @@
     "build": "next build",
     "start": "next start",
     "lint": "eslint",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
     "test": "node --import ./tests/register.mjs --test tests/*.test.ts",
     "check:launch": "node --import ./tests/register.mjs scripts/check-launch.ts",
     "check:mail": "node --import ./tests/register.mjs scripts/check-mail.ts"
@@ -39,6 +41,7 @@
     "eslint-config-next": "16.5.3",
     "meshoptimizer": "^1.3.0",
     "playwright": "^1.66.1",
+    "prettier": "3.10.3",
     "sharp": "^0.35.6",
     "tailwindcss": "4.3.3",
     "typescript": "^5"

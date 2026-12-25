@@ -4,24 +4,41 @@ import { chromium } from "playwright";
 import sharp from "sharp";
 import { mkdir, readFile } from "node:fs/promises";
 const data = async (f, t) => `data:${t};base64,${(await readFile(f)).toString("base64")}`;
-const font = await data("src/fonts/archivo-latin.woff2", "font/woff2"), site = await data("public/work/korrin-tiles-1.webp", "image/webp"), norm = await data("public/norm/bust.webp", "image/webp");
+const font = await data("src/fonts/archivo-latin.woff2", "font/woff2"),
+  site = await data("public/work/korrin-tiles-1.webp", "image/webp"),
+  norm = await data("public/norm/bust.webp", "image/webp");
 const base = `@font-face{font-family:A;src:url(${font});font-weight:400 800;font-stretch:100% 125%}*{margin:0;box-sizing:border-box}body{overflow:hidden;font-family:A;-webkit-font-smoothing:antialiased}.b{position:absolute}`;
 /** A slab with real thickness: copies of its edge, one under the other, lit from the top left. */
-const slab = (d, c) => Array.from({ length: d }, (_, i) => `${i + 1}px ${i + 1}px 0 ${c}`).join(",");
+const slab = (d, c) =>
+  Array.from({ length: d }, (_, i) => `${i + 1}px ${i + 1}px 0 ${c}`).join(",");
 
 const web = (W, H) => {
   const tall = H >= W;
-  const line = (w, c, x = 0) => `<i style="width:${w}px;margin-left:${x}px;background:${c}"></i>`;
-  const code = [["&lt;", "section", ' class="hero"', "&gt;"], ["  &lt;", "h1", "", "&gt;Lay the floor"], ["  before you buy it.&lt;/", "h1", "", "&gt;"], ["  &lt;", "a", ' href="/start"', "&gt;"], ["    Start with a tile", "", "", ""], ["  &lt;/", "a", "", "&gt;"], ["&lt;/", "section", "", "&gt;"]].map(([a, t, p, z]) => `<p>${a.replace(/^ +/, (m) => "&nbsp;".repeat(m.length * 2))}<b>${t}</b><em>${p}</em>${z}</p>`).join("");
+  const code = [
+    ["&lt;", "section", ' class="hero"', "&gt;"],
+    ["  &lt;", "h1", "", "&gt;Lay the floor"],
+    ["  before you buy it.&lt;/", "h1", "", "&gt;"],
+    ["  &lt;", "a", ' href="/start"', "&gt;"],
+    ["    Start with a tile", "", "", ""],
+    ["  &lt;/", "a", "", "&gt;"],
+    ["&lt;/", "section", "", "&gt;"],
+  ]
+    .map(
+      ([a, t, p, z]) =>
+        `<p>${a.replace(/^ +/, (m) => "&nbsp;".repeat(m.length * 2))}<b>${t}</b><em>${p}</em>${z}</p>`,
+    )
+    .join("");
   const wire = `<div class="b" style="inset:0;background:#dfe9f0"><svg class="b" width="1100" height="1120" style="left:0;top:0" fill="none" stroke="#5f93bb" stroke-width="4">
     <rect x="58" y="42" width="130" height="34"/><path d="M560 59h90M690 59h90M820 59h90M950 59h90"/>
     <path d="M58 200h380M58 262h330M58 324h260" stroke-width="30" stroke="#9fc1da"/><rect x="58" y="560" width="230" height="70"/><path d="M100 595h146" stroke-width="10" stroke="#9fc1da"/>
     <path d="M620 120h480v568H380z"/><path d="M620 120l480 568M1100 120L380 688"/>
     <rect x="58" y="750" width="300" height="300"/><path d="M58 750l300 300M358 750L58 1050"/><rect x="400" y="750" width="300" height="300"/><path d="M400 750l300 300M700 750l-300 300"/><rect x="742" y="750" width="300" height="300"/><path d="M742 750l300 300M1042 750l-300 300"/></svg></div>`;
-  const card = (c, x, p) => `<div class="b" style="left:${x}px;top:750px;width:300px;height:300px;background:${c}"><svg width="300" height="300">${p}</svg></div>`;
+  const card = (c, x, p) =>
+    `<div class="b" style="left:${x}px;top:750px;width:300px;height:300px;background:${c}"><svg width="300" height="300">${p}</svg></div>`;
   const done = `<div class="b" style="inset:0;background:#f1e6d6"><img src="${site}" style="width:1100px;height:688px;display:block">
     ${card("#c25434", 58, `<path d="M0 0h150v150zM150 0h150v150zM0 150h150v150zM150 150h150v150z" fill="#8a2f1c"/>`)}${card("#0f3d3a", 400, `<path d="M0 0l150 150L0 300zM300 0L150 150l150 150z" fill="#e0b04a"/>`)}${card("#e8cfae", 742, `<path d="M0 0h300L0 300z" fill="#c25434"/><path d="M0 0h150L0 150z" fill="#8a2f1c"/>`)}</div>`;
-  const chip = (t, c, ink, x, y, z, r) => `<div class="b chip" style="left:${x}px;top:${y}px;background:${c};color:${ink};transform:translateZ(${z}px) rotate(${r}deg);box-shadow:${slab(16, "rgb(20 3 8 / .55)")},0 60px 60px -10px rgb(10 0 4 / .6)">${t}</div>`;
+  const chip = (t, c, ink, x, y, z, r) =>
+    `<div class="b chip" style="left:${x}px;top:${y}px;background:${c};color:${ink};transform:translateZ(${z}px) rotate(${r}deg);box-shadow:${slab(16, "rgb(20 3 8 / .55)")},0 60px 60px -10px rgb(10 0 4 / .6)">${t}</div>`;
   return `<style>${base}body{width:${W}px;height:${H}px;background:radial-gradient(120% 90% at 70% 12%,#8d2238 0%,#5a1222 42%,#2c0710 100%);perspective:2600px}
   .rig{position:absolute;left:50%;top:50%;width:1100px;height:1200px;transform-style:preserve-3d;transform:translate(-50%,-50%) ${H === W ? "translate(10px,50px) scale(.86)" : tall ? "translate(26px,-60px) scale(.98)" : "translate(150px,120px) scale(.86)"} rotateX(24deg) rotateY(-24deg) rotateZ(7deg)}
   .win{left:0;top:0;width:1100px;height:1200px;background:#1d050b;box-shadow:${slab(22, "#17040a")},-30px 130px 120px 10px rgb(10 0 4 / .7)}.bar{height:80px;display:flex;align-items:center;gap:14px;padding:0 30px}.bar i{width:20px;height:20px;background:#f24424}.bar i+i{background:#7db0d4}.bar i+i+i{background:#e6ebec}.bar span{margin-left:26px;flex:1;height:42px;background:#3b0a16;color:#cfe3f2;font:600 21px/42px A;padding-left:20px}
@@ -37,25 +54,82 @@ const web = (W, H) => {
 };
 
 const ICON = {
-  chat: `<path d="M4 4h16v12H11l-5 4v-4H4z" fill="#fff"/>`, switch: `<path d="M3 11h7l5-6h6v3h-4.600l-4.200 5 4.200 5H21v3h-6l-5-6H3z" fill="#24060d"/>`, sheet: `<path d="M4 3h16v18H4zm3 4v3h4V7zm6 0v3h4V7zm-6 5v3h4v-3zm6 0v3h4v-3z" fill="#fff" fill-rule="evenodd"/>`, send: `<path d="M2 4l20 8-20 8 4-8z" fill="#24060d"/>`, you: `<path d="M8 3h8v8H8zM4 21c0-5 3-8 8-8s8 3 8 8z" fill="#fff"/>`,
-  model: `<path d="M12 2l3 7 7 3-7 3-3 7-3-7-7-3 7-3z" fill="#24060d"/>`, cal: `<path d="M4 5h3V2h3v3h4V2h3v3h3v16H4zm3 6v7h10v-7z" fill="#fff" fill-rule="evenodd"/>`, book: `<path d="M4 3h7v18H4zM13 3h7v18h-7z" fill="#24060d"/>`,
+  chat: `<path d="M4 4h16v12H11l-5 4v-4H4z" fill="#fff"/>`,
+  switch: `<path d="M3 11h7l5-6h6v3h-4.600l-4.200 5 4.200 5H21v3h-6l-5-6H3z" fill="#24060d"/>`,
+  sheet: `<path d="M4 3h16v18H4zm3 4v3h4V7zm6 0v3h4V7zm-6 5v3h4v-3zm6 0v3h4v-3z" fill="#fff" fill-rule="evenodd"/>`,
+  send: `<path d="M2 4l20 8-20 8 4-8z" fill="#24060d"/>`,
+  you: `<path d="M8 3h8v8H8zM4 21c0-5 3-8 8-8s8 3 8 8z" fill="#fff"/>`,
+  model: `<path d="M12 2l3 7 7 3-7 3-3 7-3-7-7-3 7-3z" fill="#24060d"/>`,
+  cal: `<path d="M4 5h3V2h3v3h4V2h3v3h3v16H4zm3 6v7h10v-7z" fill="#fff" fill-rule="evenodd"/>`,
+  book: `<path d="M4 3h7v18H4zM13 3h7v18h-7z" fill="#24060d"/>`,
 };
 const ai = (W, H) => {
-  const tall = H >= W, sq0 = H === W;
+  const tall = H >= W,
+    sq0 = H === W;
   // x and y are the middle of each box
-  const N = tall ? { wa: [170, 440], ag: [600, 440], sw: [1080, 440], re: [1080, 800], you: [760, 1180], sh: [1080, 1180], m1: [170, 790], m2: [420, 850], m3: [660, 790] }
-    : { wa: [190, 300], ag: [600, 300], sw: [1010, 300], re: [1360, 140], you: [1360, 470], sh: [1360, 800], m1: [390, 690], m2: [620, 760], m3: [850, 690] };
-  const s = tall ? 180 : 160, name0 = (k) => (tall && k === "sw" ? N[k][1] - s / 2 - 104 : N[k][1] + s / 2 + 20), sq = (k, icon, c, name, sub, on = "") => `<div class="b n ${on}" style="left:${N[k][0] - s / 2}px;top:${N[k][1] - s / 2}px;width:${s}px;height:${s}px"><span style="background:${c}"><svg viewBox="0 0 24 24">${ICON[icon]}</svg></span></div><div class="b t" style="left:${N[k][0] - 170}px;top:${name0(k)}px"><b>${name}</b><br>${sub}</div>`;
-  const dot = (k, icon, c, name) => `<div class="b o" style="left:${N[k][0] - 62}px;top:${N[k][1] - 62}px"><span style="background:${c}"><svg viewBox="0 0 24 24">${ICON[icon]}</svg></span></div><div class="b t" style="left:${N[k][0] - 170}px;top:${N[k][1] + 76}px"><b>${name}</b></div>`;
-  const wire = (a, b, cls, turn) => { const [x1, y1] = a, [x2, y2] = b, m = turn === "v" ? `C${x1} ${(y1 + y2) / 2} ${x2} ${(y1 + y2) / 2} ${x2} ${y2}` : `C${(x1 + x2) / 2} ${y1} ${(x1 + x2) / 2} ${y2} ${x2} ${y2}`; return `<path class="${cls}" d="M${x1} ${y1}${m}"/>`; };
-  const h = s / 2, P = (k, dx, dy) => [N[k][0] + dx, N[k][1] + dy], ports = [];
-  const go = (a, b, cls, turn) => { ports.push([...a, cls], [...b, cls]); return wire(a, b, cls, turn); };
+  const N = tall
+    ? {
+        wa: [170, 440],
+        ag: [600, 440],
+        sw: [1080, 440],
+        re: [1080, 800],
+        you: [760, 1180],
+        sh: [1080, 1180],
+        m1: [170, 790],
+        m2: [420, 850],
+        m3: [660, 790],
+      }
+    : {
+        wa: [190, 300],
+        ag: [600, 300],
+        sw: [1010, 300],
+        re: [1360, 140],
+        you: [1360, 470],
+        sh: [1360, 800],
+        m1: [390, 690],
+        m2: [620, 760],
+        m3: [850, 690],
+      };
+  const s = tall ? 180 : 160,
+    name0 = (k) => (tall && k === "sw" ? N[k][1] - s / 2 - 104 : N[k][1] + s / 2 + 20),
+    sq = (k, icon, c, name, sub, on = "") =>
+      `<div class="b n ${on}" style="left:${N[k][0] - s / 2}px;top:${N[k][1] - s / 2}px;width:${s}px;height:${s}px"><span style="background:${c}"><svg viewBox="0 0 24 24">${ICON[icon]}</svg></span></div><div class="b t" style="left:${N[k][0] - 170}px;top:${name0(k)}px"><b>${name}</b><br>${sub}</div>`;
+  const dot = (k, icon, c, name) =>
+    `<div class="b o" style="left:${N[k][0] - 62}px;top:${N[k][1] - 62}px"><span style="background:${c}"><svg viewBox="0 0 24 24">${ICON[icon]}</svg></span></div><div class="b t" style="left:${N[k][0] - 170}px;top:${N[k][1] + 76}px"><b>${name}</b></div>`;
+  const wire = (a, b, cls, turn) => {
+    const [x1, y1] = a,
+      [x2, y2] = b,
+      m =
+        turn === "v"
+          ? `C${x1} ${(y1 + y2) / 2} ${x2} ${(y1 + y2) / 2} ${x2} ${y2}`
+          : `C${(x1 + x2) / 2} ${y1} ${(x1 + x2) / 2} ${y2} ${x2} ${y2}`;
+    return `<path class="${cls}" d="M${x1} ${y1}${m}"/>`;
+  };
+  const h = s / 2,
+    P = (k, dx, dy) => [N[k][0] + dx, N[k][1] + dy],
+    ports = [];
+  const go = (a, b, cls, turn) => {
+    ports.push([...a, cls], [...b, cls]);
+    return wire(a, b, cls, turn);
+  };
   const wires = [
-    go(P("wa", h, 0), P("ag", tall ? -215 : -190, 0), "on"), tall ? go(P("ag", 215, 0), P("sw", -h, 0), "on") : go(P("ag", 190, 0), P("sw", -h, 0), "on"),
-    ...(tall ? [go(P("sw", 20, h), P("re", 20, -h), "on", "v"), go(P("sw", -50, h), P("you", 0, -h), "off", "v"), go(P("re", 0, h + 112), P("sh", 0, -h), "off", "v")] : [go(P("sw", h, -30), P("re", -h, 0), "on"), go(P("sw", h, 30), P("you", -h, 0), "off"), go(P("sw", h, 52), P("sh", -h, 0), "off")]),
+    go(P("wa", h, 0), P("ag", tall ? -215 : -190, 0), "on"),
+    tall ? go(P("ag", 215, 0), P("sw", -h, 0), "on") : go(P("ag", 190, 0), P("sw", -h, 0), "on"),
+    ...(tall
+      ? [
+          go(P("sw", 20, h), P("re", 20, -h), "on", "v"),
+          go(P("sw", -50, h), P("you", 0, -h), "off", "v"),
+          go(P("re", 0, h + 112), P("sh", 0, -h), "off", "v"),
+        ]
+      : [
+          go(P("sw", h, -30), P("re", -h, 0), "on"),
+          go(P("sw", h, 30), P("you", -h, 0), "off"),
+          go(P("sw", h, 52), P("sh", -h, 0), "off"),
+        ]),
     ...["m1", "m2", "m3"].map((k, i) => go(P("ag", (i - 1) * 110, 88), P(k, 0, -62), "sub", "v")),
   ].join("");
-  const say = (x, y, t, c) => `<div class="b say" style="left:${x}px;top:${y}px;background:${c}">${t}</div>`;
+  const say = (x, y, t, c) =>
+    `<div class="b say" style="left:${x}px;top:${y}px;background:${c}">${t}</div>`;
   return `<style>${base}body{width:${W}px;height:${H}px;background:radial-gradient(120% 90% at 30% 12%,#8d2238 0%,#5a1222 46%,#2c0710 100%);perspective:2400px;color:#e2eef7}
   .rig{position:absolute;${sq0 ? `left:${(W - 1280) / 2}px;top:${(H - 1600) / 2}px;width:1280px;height:1600px` : "inset:0"};transform:${tall ? "translate(6px,0) scale(.96)" : "translate(-26px,24px) scale(.93)"} rotateX(13deg) rotateY(-9deg) rotateZ(2deg)}
   .n,.ag,.o{background:#2c0711;border:3px solid #b8697c;box-shadow:${slab(12, "#14030a")},0 46px 50px -6px rgb(0 0 0 / .55)}.n{display:grid;place-items:center;border-radius:14px}.n span{width:96px;height:96px;display:grid;place-items:center}.n svg{width:62px}.n.hot{border-color:#ff6a4c}
@@ -71,10 +145,22 @@ const ai = (W, H) => {
   ${tall ? say(1130, 590, "Yes", "#ff8b70") + say(790, 930, "Not sure", "#cbb3ba") : say(1130, 176, "Yes", "#ff8b70") + say(1130, 428, "Not sure", "#cbb3ba")}</div>`;
 };
 await mkdir("public/service-art", { recursive: true });
-const b = await chromium.launch({ channel: "chrome" }), jobs = { web: [web, "web-development"], ai: [ai, "ai-automation"] };
-for (const k of process.argv[2] ? [process.argv[2]] : ["web", "ai"]) for (const [w, h, tail] of [[1280, 1600, ""], [1500, 1050, "-wide"], [1440, 1440, "-square"]]) {
-  const p = await b.newPage({ viewport: { width: w, height: h }, deviceScaleFactor: 2 });
-  await p.setContent(jobs[k][0](w, h)); await p.evaluate(() => document.fonts.ready); await p.waitForTimeout(250);
-  await sharp(await p.screenshot()).resize(w, h).webp({ quality: 90, effort: 6 }).toFile(`public/service-art/${jobs[k][1]}${tail}.webp`); await p.close();
-}
+const b = await chromium.launch({ channel: "chrome" }),
+  jobs = { web: [web, "web-development"], ai: [ai, "ai-automation"] };
+for (const k of process.argv[2] ? [process.argv[2]] : ["web", "ai"])
+  for (const [w, h, tail] of [
+    [1280, 1600, ""],
+    [1500, 1050, "-wide"],
+    [1440, 1440, "-square"],
+  ]) {
+    const p = await b.newPage({ viewport: { width: w, height: h }, deviceScaleFactor: 2 });
+    await p.setContent(jobs[k][0](w, h));
+    await p.evaluate(() => document.fonts.ready);
+    await p.waitForTimeout(250);
+    await sharp(await p.screenshot())
+      .resize(w, h)
+      .webp({ quality: 90, effort: 6 })
+      .toFile(`public/service-art/${jobs[k][1]}${tail}.webp`);
+    await p.close();
+  }
 await b.close();

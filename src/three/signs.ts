@@ -7,8 +7,16 @@ export type Cell = { x: number; y: number; z: number; c: string };
 export type Sign = { w: number; h: number; cells: Cell[] };
 
 const draw = (art: string, deep = (c: string) => (c ? 1 : 1)): Sign => {
-  const rows = art.trim().split("\n").map((r) => r.trim()), cells: Cell[] = [];
-  rows.forEach((r, y) => [...r].forEach((c, x) => { if (c !== ".") for (let z = 0; z < deep(c); z++) cells.push({ x, y, z: -z, c }); }));
+  const rows = art
+      .trim()
+      .split("\n")
+      .map((r) => r.trim()),
+    cells: Cell[] = [];
+  rows.forEach((r, y) =>
+    [...r].forEach((c, x) => {
+      if (c !== ".") for (let z = 0; z < deep(c); z++) cells.push({ x, y, z: -z, c });
+    }),
+  );
   return { w: rows[0].length, h: rows.length, cells };
 };
 
@@ -60,7 +68,8 @@ oooooooooooooooooo
 ---.-----.---.----
 oo.---.ooooo.--.oo`);
 
-const bars = draw(`
+const bars = draw(
+  `
 .................*...
 ................***..
 ...............*****.
@@ -75,7 +84,9 @@ const bars = draw(`
 ....###.---.ooo.***..
 ooo.###.---.ooo.***..
 ooo.###.---.ooo.***..
-ooo.###.---.ooo.***..`, () => 2);
+ooo.###.---.ooo.***..`,
+  () => 2,
+);
 
 const heart = draw(`
 ..ooooooooooooo..
@@ -94,7 +105,8 @@ ooooooo***ooooooo
 ...oooo..........
 ...oo............`);
 
-const code = draw(`
+const code = draw(
+  `
 .....ooo.....**..ooo.....
 ....ooo......**...ooo....
 ...ooo......**.....ooo...
@@ -105,9 +117,12 @@ ooo........**.........ooo
 ..ooo.....**........ooo..
 ...ooo...**........ooo...
 ....ooo..**.......ooo....
-.....ooo**.......ooo.....`, () => 2);
+.....ooo**.......ooo.....`,
+  () => 2,
+);
 
-const letter = draw(`
+const letter = draw(
+  `
 **-------*-------**
 **...............**
 -.......ooo.......-
@@ -122,7 +137,9 @@ const letter = draw(`
 -....oo.....oo....-
 -...ooo.....ooo...-
 **...............**
-**-------*-------**`, (c) => (c === "o" ? 2 : 1));
+**-------*-------**`,
+  (c) => (c === "o" ? 2 : 1),
+);
 
 /* Signs of the other pages */
 const founders = draw(`
@@ -222,7 +239,17 @@ const lost = draw(`
 .....--..*****.......--`);
 
 export const SIGNS: Record<string, Sign> = {
-  "web-development": web, "ai-automation": robot, "video-editing": play, "digital-marketing": bars,
-  "social-media-management": heart, "software-development": code, "graphic-design": letter,
-  founders, message, lock, paper, back, lost,
+  "web-development": web,
+  "ai-automation": robot,
+  "video-editing": play,
+  "digital-marketing": bars,
+  "social-media-management": heart,
+  "software-development": code,
+  "graphic-design": letter,
+  founders,
+  message,
+  lock,
+  paper,
+  back,
+  lost,
 };

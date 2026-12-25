@@ -4,9 +4,26 @@
  * Run `npm run check:launch` to list what is still empty.
  */
 export type Site = {
-  name: string; url: string; tagline: string; description: string; email: string; phones: string[];
-  bookingUrl: string; bookingHours: string; location: string;
-  legal: { businessName: string; address: string; country: string; updated: string; refundDays: string; cancelBeforeStart: string; freeFixDays: string; keepMonths: string; law: string };
+  name: string;
+  url: string;
+  tagline: string;
+  description: string;
+  email: string;
+  phones: string[];
+  bookingUrl: string;
+  bookingHours: string;
+  location: string;
+  legal: {
+    businessName: string;
+    address: string;
+    country: string;
+    updated: string;
+    refundDays: string;
+    cancelBeforeStart: string;
+    freeFixDays: string;
+    keepMonths: string;
+    law: string;
+  };
   social: { name: string; url: string }[];
 };
 
@@ -57,8 +74,18 @@ export const hero = {
  */
 export type LiveSite = { key: string; name: string; line: string; url: string };
 export const liveSites: LiveSite[] = [
-  { key: "diskoshaman-tv", name: "Diskoshaman TV", line: "Video and photography studio, Perth", url: "https://diskoshamantv.vercel.app" },
-  { key: "focus-tv", name: "Focus TV", line: "Film production company, Australia", url: "https://focustv.tv" },
+  {
+    key: "diskoshaman-tv",
+    name: "Diskoshaman TV",
+    line: "Video and photography studio, Perth",
+    url: "https://diskoshamantv.vercel.app",
+  },
+  {
+    key: "focus-tv",
+    name: "Focus TV",
+    line: "Film production company, Australia",
+    url: "https://focustv.tv",
+  },
 ];
 
 export const nav = [

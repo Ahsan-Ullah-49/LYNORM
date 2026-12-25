@@ -1,0 +1,13 @@
+# Made by tools
+.next
+node_modules
+package-lock.json
+next-env.d.ts
+AGENTS.md
+src/three/norm-moves.json
+
+# Library copied in as it was published
+scripts/art/mp4-muxer.mjs
+
+# Documents are laid out by hand
+*.md

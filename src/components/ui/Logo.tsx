@@ -5,13 +5,23 @@ const WORD =
 /** The same outlines, one entry per letter, for the footer. */
 const SHAPES = WORD.split(/(?=M)/);
 export const LETTERS = [
-  { d: SHAPES[0], mid: 27 }, { d: SHAPES[1], mid: 82 }, { d: SHAPES[2], mid: 155 },
-  { d: SHAPES[3] + SHAPES[4], mid: 233 }, { d: SHAPES[5] + SHAPES[6], mid: 310 }, { d: SHAPES[7], mid: 390 },
+  { d: SHAPES[0], mid: 27 },
+  { d: SHAPES[1], mid: 82 },
+  { d: SHAPES[2], mid: 155 },
+  { d: SHAPES[3] + SHAPES[4], mid: 233 },
+  { d: SHAPES[5] + SHAPES[6], mid: 310 },
+  { d: SHAPES[7], mid: 390 },
 ];
 
 export function Mark({ className, title }: { className?: string; title?: string }) {
   return (
-    <svg viewBox="0 0 100 100" className={className} role={title ? "img" : undefined} aria-hidden={title ? undefined : true} aria-label={title}>
+    <svg
+      viewBox="0 0 100 100"
+      className={className}
+      role={title ? "img" : undefined}
+      aria-hidden={title ? undefined : true}
+      aria-label={title}
+    >
       <polygon fill="currentColor" points="0,0 26,0 26,70.46 0,96.46" />
       <polygon fill="currentColor" points="29.54,74 100,74 100,100 3.54,100" />
       <polygon fill="#F24424" points="33,67 100,67 100,0" />

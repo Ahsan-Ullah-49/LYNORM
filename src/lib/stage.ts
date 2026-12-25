@@ -8,8 +8,20 @@ export function useStage(ref: RefObject<HTMLElement | null>) {
     const b = el.getBoundingClientRect();
     if (prefersStill() || b.top < window.innerHeight * 0.7) return;
     el.dataset.set = "false";
-    const io = new IntersectionObserver((seen) => { const e = seen[seen.length - 1]; if (e.isIntersecting) { el.dataset.set = "true"; io.disconnect(); } }, { rootMargin: "0px 0px -26% 0px" });
+    const io = new IntersectionObserver(
+      (seen) => {
+        const e = seen[seen.length - 1];
+        if (e.isIntersecting) {
+          el.dataset.set = "true";
+          io.disconnect();
+        }
+      },
+      { rootMargin: "0px 0px -26% 0px" },
+    );
     io.observe(el);
-    return () => { io.disconnect(); el.dataset.set = "true"; };
+    return () => {
+      io.disconnect();
+      el.dataset.set = "true";
+    };
   }, [ref]);
 }

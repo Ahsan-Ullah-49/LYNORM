@@ -5,33 +5,118 @@ import { chromium } from "playwright";
 const [w = "1280", theme = "story", axe] = process.argv.slice(2);
 const base = `http://localhost:${process.env.PORT || 3211}`;
 const axeSrc = axe ? readFileSync("node_modules/axe-core/axe.min.js", "utf8") : "";
-const pages = ["/", "/services", "/services/web-development", "/services/ai-automation", "/services/video-editing", "/services/digital-marketing", "/services/social-media-management", "/services/software-development", "/services/graphic-design", "/work", "/work?type=video", "/work/korrin-tiles", "/work/low-tide", "/work/long-table", "/work/norrelby", "/about", "/contact", "/privacy", "/terms", "/refund", "/nope"];
-const b = await chromium.launch({ channel: "chrome", args: ["--use-angle=swiftshader", "--enable-unsafe-swiftshader"] });
+const pages = [
+  "/",
+  "/services",
+  "/services/web-development",
+  "/services/ai-automation",
+  "/services/video-editing",
+  "/services/digital-marketing",
+  "/services/social-media-management",
+  "/services/software-development",
+  "/services/graphic-design",
+  "/work",
+  "/work?type=video",
+  "/work/korrin-tiles",
+  "/work/low-tide",
+  "/work/long-table",
+  "/work/norrelby",
+  "/about",
+  "/contact",
+  "/privacy",
+  "/terms",
+  "/refund",
+  "/nope",
+];
+const b = await chromium.launch({
+  channel: "chrome",
+  args: ["--use-angle=swiftshader", "--enable-unsafe-swiftshader"],
+});
 const phone = +w < 760;
-const c = await b.newContext({ viewport: { width: +w, height: phone ? 780 : 800 }, isMobile: phone, hasTouch: phone, bypassCSP: Boolean(axe) });
-await c.addInitScript((t) => { localStorage.setItem("lynorm-theme", t); localStorage.setItem("lynorm-tier", "off"); }, theme);
+const c = await b.newContext({
+  viewport: { width: +w, height: phone ? 780 : 800 },
+  isMobile: phone,
+  hasTouch: phone,
+  bypassCSP: Boolean(axe),
+});
+await c.addInitScript((t) => {
+  localStorage.setItem("lynorm-theme", t);
+  localStorage.setItem("lynorm-tier", "off");
+}, theme);
 let bad = 0;
 async function visit(path) {
   const p = await c.newPage();
   const log = [];
-  p.on("console", (m) => ["error", "warning"].includes(m.type()) && !(path === "/nope" && /404/.test(m.text())) && log.push(m.text().slice(0, 200)));
+  p.on(
+    "console",
+    (m) =>
+      ["error", "warning"].includes(m.type()) &&
+      !(path === "/nope" && /404/.test(m.text())) &&
+      log.push(m.text().slice(0, 200)),
+  );
   p.on("pageerror", (e) => log.push("ERR " + e.message.slice(0, 200)));
-  p.on("response", (r) => r.status() >= 400 && path !== "/nope" && log.push(`${r.status()} ${r.url().replace(base, "")}`));
+  p.on(
+    "response",
+    (r) =>
+      r.status() >= 400 &&
+      path !== "/nope" &&
+      log.push(`${r.status()} ${r.url().replace(base, "")}`),
+  );
   await p.goto(base + path, { waitUntil: "load" });
   const H = await p.evaluate(() => document.documentElement.scrollHeight);
-  for (let y = 0; y < H; y += 700) { await p.evaluate((v) => window.scrollTo({ top: v, behavior: "instant" }), y); await p.waitForTimeout(60); }
+  for (let y = 0; y < H; y += 700) {
+    await p.evaluate((v) => window.scrollTo({ top: v, behavior: "instant" }), y);
+    await p.waitForTimeout(60);
+  }
   await p.waitForTimeout(500);
   const r = await p.evaluate(() => {
     const vw = document.documentElement.clientWidth;
-    const out = { over: document.documentElement.scrollWidth - vw, h1: document.querySelectorAll("h1").length, title: document.title, wide: [], pics: [], small: [], cut: [] };
+    const out = {
+      over: document.documentElement.scrollWidth - vw,
+      h1: document.querySelectorAll("h1").length,
+      title: document.title,
+      wide: [],
+      pics: [],
+      small: [],
+      cut: [],
+    };
     document.querySelectorAll("main *, footer *").forEach((e) => {
       const s = getComputedStyle(e);
       const b = e.getBoundingClientRect();
-      if (b.width && b.right > vw + 2 && s.position !== "absolute" && !e.closest("svg, .hero h1, [data-cursor-drag], .stage, .rec, .edge, .peek, .rev-deck, .slab, .stage-top, .film, .door")) out.wide.push(e.className || e.tagName);
-      if (/^(H1|H2|H3|P|A|BUTTON|DT|DD)$/.test(e.tagName) && e.scrollWidth > e.clientWidth + 3 && s.display !== "inline" && e.clientWidth && !e.closest(".vh, .ways, .svc-list, .hero h1") && !e.classList.contains("vh")) out.cut.push(`${e.tagName}.${e.className}: ${e.textContent.slice(0, 30)}`);
+      if (
+        b.width &&
+        b.right > vw + 2 &&
+        s.position !== "absolute" &&
+        !e.closest(
+          "svg, .hero h1, [data-cursor-drag], .stage, .rec, .edge, .peek, .rev-deck, .slab, .stage-top, .film, .door",
+        )
+      )
+        out.wide.push(e.className || e.tagName);
+      if (
+        /^(H1|H2|H3|P|A|BUTTON|DT|DD)$/.test(e.tagName) &&
+        e.scrollWidth > e.clientWidth + 3 &&
+        s.display !== "inline" &&
+        e.clientWidth &&
+        !e.closest(".vh, .ways, .svc-list, .hero h1") &&
+        !e.classList.contains("vh")
+      )
+        out.cut.push(`${e.tagName}.${e.className}: ${e.textContent.slice(0, 30)}`);
     });
-    document.querySelectorAll("img").forEach((i) => { if (i.getBoundingClientRect().width && (!i.complete || !i.naturalWidth) && i.loading !== "lazy") out.pics.push(i.src); });
-    document.querySelectorAll("button, .btn, .field input, .field select").forEach((e) => { const b = e.getBoundingClientRect(); if (b.width && b.height && (b.height < 24 || b.width < 24) && !e.closest(".vh, p")) out.small.push(`${e.className || e.tagName} ${Math.round(b.width)}x${Math.round(b.height)}`); });
+    document.querySelectorAll("img").forEach((i) => {
+      if (
+        i.getBoundingClientRect().width &&
+        (!i.complete || !i.naturalWidth) &&
+        i.loading !== "lazy"
+      )
+        out.pics.push(i.src);
+    });
+    document.querySelectorAll("button, .btn, .field input, .field select").forEach((e) => {
+      const b = e.getBoundingClientRect();
+      if (b.width && b.height && (b.height < 24 || b.width < 24) && !e.closest(".vh, p"))
+        out.small.push(
+          `${e.className || e.tagName} ${Math.round(b.width)}x${Math.round(b.height)}`,
+        );
+    });
     for (const k of ["wide", "cut", "small", "pics"]) out[k] = [...new Set(out[k])].slice(0, 5);
     return out;
   });
@@ -39,10 +124,30 @@ async function visit(path) {
   if (axe) {
     await p.evaluate(() => window.scrollTo({ top: 0, behavior: "instant" }));
     await p.addScriptTag({ content: axeSrc });
-    ax = await p.evaluate(async () => (await window.axe.run(document, { runOnly: ["wcag2a", "wcag2aa", "wcag21aa", "wcag22aa", "best-practice"] })).violations.map((v) => `${v.impact} ${v.id} x${v.nodes.length}: ${v.nodes[0].target} ${(v.nodes[0].any[0]?.message || "").slice(0, 140)}`));
+    ax = await p.evaluate(async () =>
+      (
+        await window.axe.run(document, {
+          runOnly: ["wcag2a", "wcag2aa", "wcag21aa", "wcag22aa", "best-practice"],
+        })
+      ).violations.map(
+        (v) =>
+          `${v.impact} ${v.id} x${v.nodes.length}: ${v.nodes[0].target} ${(v.nodes[0].any[0]?.message || "").slice(0, 140)}`,
+      ),
+    );
   }
-  const issues = { ...(r.over > 0 && { over: r.over }), ...(r.h1 !== 1 && { h1: r.h1 }), ...Object.fromEntries(["wide", "cut", "small", "pics"].filter((k) => r[k].length).map((k) => [k, r[k]])), ...(log.length && { log: [...new Set(log)].slice(0, 5) }), ...(ax.length && { ax }) };
-  if (Object.keys(issues).length) { bad++; console.log(path, JSON.stringify(issues, null, 1)); }
+  const issues = {
+    ...(r.over > 0 && { over: r.over }),
+    ...(r.h1 !== 1 && { h1: r.h1 }),
+    ...Object.fromEntries(
+      ["wide", "cut", "small", "pics"].filter((k) => r[k].length).map((k) => [k, r[k]]),
+    ),
+    ...(log.length && { log: [...new Set(log)].slice(0, 5) }),
+    ...(ax.length && { ax }),
+  };
+  if (Object.keys(issues).length) {
+    bad++;
+    console.log(path, JSON.stringify(issues, null, 1));
+  }
   await p.close();
 }
 // PART=1/2 runs the first half, PART=2/2 the second.

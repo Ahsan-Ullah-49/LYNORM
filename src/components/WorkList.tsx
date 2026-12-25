@@ -10,16 +10,40 @@ function List({ type }: { type?: string }) {
   const list = byCategory(on);
   const cols: (typeof list)[] = [[], []];
   const h = [0, 0.35];
-  list.forEach((p) => { const k = h[0] <= h[1] ? 0 : 1; cols[k].push(p); h[k] += p.cover.h / p.cover.w + 0.28; });
+  list.forEach((p) => {
+    const k = h[0] <= h[1] ? 0 : 1;
+    cols[k].push(p);
+    h[k] += p.cover.h / p.cover.w + 0.28;
+  });
   return (
     <>
       <nav className="filter" aria-label="Type of work">
-        <Link href="/work" scroll={false} data-plain aria-current={!on}>All</Link>
-        {categories.map((c) => <Link key={c.id} href={`/work?type=${c.id}`} scroll={false} data-plain aria-current={on === c.id}>{c.name}</Link>)}
+        <Link href="/work" scroll={false} data-plain aria-current={!on}>
+          All
+        </Link>
+        {categories.map((c) => (
+          <Link
+            key={c.id}
+            href={`/work?type=${c.id}`}
+            scroll={false}
+            data-plain
+            aria-current={on === c.id}
+          >
+            {c.name}
+          </Link>
+        ))}
       </nav>
-      <p className="vh" role="status">{list.length} projects</p>
+      <p className="vh" role="status">
+        {list.length} projects
+      </p>
       <div className="cols" key={on || "all"}>
-        {cols.map((c, i) => <div key={i}>{c.map((p, k) => <ProjectCard key={p.slug} p={p} eager={k === 0} />)}</div>)}
+        {cols.map((c, i) => (
+          <div key={i}>
+            {c.map((p, k) => (
+              <ProjectCard key={p.slug} p={p} eager={k === 0} />
+            ))}
+          </div>
+        ))}
       </div>
     </>
   );
@@ -28,4 +52,6 @@ function List({ type }: { type?: string }) {
 export function WorkList() {
   return <List type={useSearchParams().get("type") || undefined} />;
 }
-export function AllWork() { return <List />; }
+export function AllWork() {
+  return <List />;
+}

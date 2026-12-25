@@ -8,7 +8,14 @@ import { allow, sweep } from "../src/lib/limit";
 
 // Only invented data, and only a temporary folder. No email and no sheet.
 const dir = mkdtempSync(path.join(tmpdir(), "lynorm-test-"));
-for (const k of ["SMTP_HOST", "SMTP_USER", "SMTP_PASS", "SHEET_WEBHOOK_URL", "SHEET_WEBHOOK_SECRET"]) delete process.env[k];
+for (const k of [
+  "SMTP_HOST",
+  "SMTP_USER",
+  "SMTP_PASS",
+  "SHEET_WEBHOOK_URL",
+  "SHEET_WEBHOOK_SECRET",
+])
+  delete process.env[k];
 process.env.LEADS_DIR = dir;
 process.env.TRUST_PROXY = "1";
 const { POST } = await import("../src/app/api/contact/route");
@@ -16,11 +23,37 @@ const { sheetSafe } = await import("../src/lib/leads.server");
 after(() => rmSync(dir, { recursive: true, force: true }));
 
 const file = path.join(dir, "leads.jsonl");
-const rows = () => (existsSync(file) ? readFileSync(file, "utf8").trim().split("\n").filter(Boolean).map((l) => JSON.parse(l)) : []);
-const good = { name: "Test Person", email: "test@example.com", phone: "", topic: "Web Development", message: "I need a small website for a test.", took: 5000, page: "/contact" };
+const rows = () =>
+  existsSync(file)
+    ? readFileSync(file, "utf8")
+        .trim()
+        .split("\n")
+        .filter(Boolean)
+        .map((l) => JSON.parse(l))
+    : [];
+const good = {
+  name: "Test Person",
+  email: "test@example.com",
+  phone: "",
+  topic: "Web Development",
+  message: "I need a small website for a test.",
+  took: 5000,
+  page: "/contact",
+};
 let ip = 0;
 const send = (body: unknown, headers: Record<string, string> = {}, raw = false) =>
-  POST(new Request("http://localhost:3000/api/contact", { method: "POST", headers: { "content-type": "application/json", host: "localhost:3000", "x-forwarded-for": `10.0.0.${++ip}`, ...headers }, body: raw ? String(body) : JSON.stringify(body) }));
+  POST(
+    new Request("http://localhost:3000/api/contact", {
+      method: "POST",
+      headers: {
+        "content-type": "application/json",
+        host: "localhost:3000",
+        "x-forwarded-for": `10.0.0.${++ip}`,
+        ...headers,
+      },
+      body: raw ? String(body) : JSON.stringify(body),
+    }),
+  );
 
 test("a good message is stored", async () => {
   const r = await send(good);
@@ -33,9 +66,22 @@ test("a good message is stored", async () => {
 });
 test("wrong input is refused with a reason for each field", async () => {
   const before = rows().length;
-  const r = await send({ ...good, name: "", email: "nope", phone: "abc", topic: "Hacking", message: "short" });
+  const r = await send({
+    ...good,
+    name: "",
+    email: "nope",
+    phone: "abc",
+    topic: "Hacking",
+    message: "short",
+  });
   assert.equal(r.status, 422);
-  assert.deepEqual(Object.keys((await r.json()).errors).sort(), ["email", "message", "name", "phone", "topic"]);
+  assert.deepEqual(Object.keys((await r.json()).errors).sort(), [
+    "email",
+    "message",
+    "name",
+    "phone",
+    "topic",
+  ]);
   assert.equal(rows().length, before);
 });
 test("bots get a normal answer and nothing is stored", async () => {
@@ -76,22 +122,41 @@ test("the limit opens again after its window", () => {
   assert.ok(allow("t", 1, 1000, 1500));
 });
 test("formulas cannot run in the sheet", () => {
-  for (const s of ["=1+1", "+1", "-1", "@x", " =1", "\t=1"]) assert.ok(sheetSafe(s).startsWith("'"), JSON.stringify(s));
+  for (const s of ["=1+1", "+1", "-1", "@x", " =1", "\t=1"])
+    assert.ok(sheetSafe(s).startsWith("'"), JSON.stringify(s));
   assert.equal(sheetSafe("Hello"), "Hello");
 });
 test("the live address is accepted when the proxy changes the host", async () => {
-  assert.equal((await send(good, { origin: "https://lynorm.com", host: "127.0.0.1:3000" })).status, 200);
-  assert.equal((await send(good, { origin: "https://www.lynorm.com", host: "127.0.0.1:3000" })).status, 200);
-  assert.equal((await send(good, { origin: "https://lynorm.com.evil.example", host: "127.0.0.1:3000" })).status, 403);
+  assert.equal(
+    (await send(good, { origin: "https://lynorm.com", host: "127.0.0.1:3000" })).status,
+    200,
+  );
+  assert.equal(
+    (await send(good, { origin: "https://www.lynorm.com", host: "127.0.0.1:3000" })).status,
+    200,
+  );
+  assert.equal(
+    (await send(good, { origin: "https://lynorm.com.evil.example", host: "127.0.0.1:3000" }))
+      .status,
+    403,
+  );
 });
 test("addresses in one IPv6 network count as one visitor", async () => {
-  for (let i = 0; i < 5; i++) assert.equal((await send(good, { "x-forwarded-for": `2001:db8:1:2::${i + 1}` })).status, 200);
-  assert.equal((await send(good, { "x-forwarded-for": "2001:db8:1:2:aaaa:bbbb:cccc:dddd" })).status, 429);
+  for (let i = 0; i < 5; i++)
+    assert.equal((await send(good, { "x-forwarded-for": `2001:db8:1:2::${i + 1}` })).status, 200);
+  assert.equal(
+    (await send(good, { "x-forwarded-for": "2001:db8:1:2:aaaa:bbbb:cccc:dddd" })).status,
+    429,
+  );
   assert.equal((await send(good, { "x-forwarded-for": "2001:db8:1:3::1" })).status, 200);
 });
 test("with two proxies the visitor is counted, not the CDN", async () => {
   process.env.TRUST_PROXY = "2";
-  for (let i = 0; i < 7; i++) assert.equal((await send(good, { "x-forwarded-for": `198.51.100.${i}, 192.0.2.1` })).status, 200);
+  for (let i = 0; i < 7; i++)
+    assert.equal(
+      (await send(good, { "x-forwarded-for": `198.51.100.${i}, 192.0.2.1` })).status,
+      200,
+    );
   process.env.TRUST_PROXY = "1";
 });
 test("in a flood messages are kept but the inbox is left alone", async () => {
@@ -112,16 +177,35 @@ test("a broken email is reported even when the sheet works", async () => {
   const { deliverLead } = await import("../src/lib/leads.server");
   const real = globalThis.fetch;
   globalThis.fetch = async () => Response.json({ ok: true });
-  Object.assign(process.env, { SHEET_WEBHOOK_URL: "https://script.google.com/x", SHEET_WEBHOOK_SECRET: "test-value", SMTP_HOST: "127.0.0.1", SMTP_PORT: "9", SMTP_USER: "me@example.com", SMTP_PASS: "test-value" });
+  Object.assign(process.env, {
+    SHEET_WEBHOOK_URL: "https://script.google.com/x",
+    SHEET_WEBHOOK_SECRET: "test-value",
+    SMTP_HOST: "127.0.0.1",
+    SMTP_PORT: "9",
+    SMTP_USER: "me@example.com",
+    SMTP_PASS: "test-value",
+  });
   const r = await deliverLead({ ...good, id: "t", at: "", call: false });
   assert.deepEqual(r, { stored: true, delayed: false, file: true, sheet: "sent", email: "failed" });
   globalThis.fetch = real;
-  for (const k of ["SHEET_WEBHOOK_URL", "SHEET_WEBHOOK_SECRET", "SMTP_HOST", "SMTP_PORT", "SMTP_USER", "SMTP_PASS"]) delete process.env[k];
+  for (const k of [
+    "SHEET_WEBHOOK_URL",
+    "SHEET_WEBHOOK_SECRET",
+    "SMTP_HOST",
+    "SMTP_PORT",
+    "SMTP_USER",
+    "SMTP_PASS",
+  ])
+    delete process.env[k];
 });
 test("a new call time replaces the old one and keeps what was typed", () => {
-  const fri = "Call request: Friday, December 25 at 4 pm (Europe/London time).", mon = "Call request: Monday, December 28 at 11 am.";
+  const fri = "Call request: Friday, December 25 at 4 pm (Europe/London time).",
+    mon = "Call request: Monday, December 28 at 11 am.";
   assert.equal(withNote(mon, `${fri} I need a store.`), `${mon}\nI need a store.`);
-  assert.equal(withNote(fri, `${mon}\nI need a store.\nCall request: ask for Sam.`), `${fri}\nI need a store.\nCall request: ask for Sam.`);
+  assert.equal(
+    withNote(fri, `${mon}\nI need a store.\nCall request: ask for Sam.`),
+    `${fri}\nI need a store.\nCall request: ask for Sam.`,
+  );
   assert.equal(withNote(fri, fri), fri);
   assert.equal(withNote(fri, ""), fri);
   assert.equal(withNote("", `${fri} Hello`), `${fri} Hello`);

@@ -10,7 +10,9 @@ export function Record() {
         {record.map((r, i) => (
           <li key={r.label} className={`slab rec-${i}`} data-tilt>
             {i === 0 && <p className="rec-title">Our founders&apos; record, before LYNORM</p>}
-            <strong><Count to={r.to} /></strong>
+            <strong>
+              <Count to={r.to} />
+            </strong>
             <span>{r.label}</span>
           </li>
         ))}

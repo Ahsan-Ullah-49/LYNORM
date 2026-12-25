@@ -9,7 +9,10 @@ import { prefersStill } from "@/lib/ui";
 const PARTS = [0, 1, 2];
 
 /** Heights of the pictures of each site's own top bar. */
-const BARS: Record<string, { [v: string]: number }> = { "diskoshaman-tv": { wide: 140, phone: 280 }, "focus-tv": { wide: 86, phone: 162 } };
+const BARS: Record<string, { [v: string]: number }> = {
+  "diskoshaman-tv": { wide: 140, phone: 280 },
+  "focus-tv": { wide: 86, phone: 162 },
+};
 
 /** Real client websites in one frame. The site inside scrolls while the visitor scrolls past it. */
 export function WebDemo({ sites }: { sites: LiveSite[] }) {
@@ -23,10 +26,26 @@ export function WebDemo({ sites }: { sites: LiveSite[] }) {
     // eslint-disable-next-line react-hooks/set-state-in-effect -- a phone shows the phone version first
     if (window.innerWidth < 600) setSize("phone");
     const el = frame.current!;
-    const io = new IntersectionObserver((seen) => { const e = seen[seen.length - 1]; if (e.isIntersecting) { setNear(true); io.disconnect(); } }, { rootMargin: "80% 0px" });
+    const io = new IntersectionObserver(
+      (seen) => {
+        const e = seen[seen.length - 1];
+        if (e.isIntersecting) {
+          setNear(true);
+          io.disconnect();
+        }
+      },
+      { rootMargin: "80% 0px" },
+    );
     io.observe(el);
-    const still = prefersStill() ? () => {} : scrub(el, "through", (p) => el.style.setProperty("--s", Math.min(1, Math.max(0, (p - 0.4) / 0.42)).toFixed(4)));
-    return () => { io.disconnect(); still(); };
+    const still = prefersStill()
+      ? () => {}
+      : scrub(el, "through", (p) =>
+          el.style.setProperty("--s", Math.min(1, Math.max(0, (p - 0.4) / 0.42)).toFixed(4)),
+        );
+    return () => {
+      io.disconnect();
+      still();
+    };
   }, []);
 
   const s = sites[at];
@@ -37,29 +56,73 @@ export function WebDemo({ sites }: { sites: LiveSite[] }) {
       <div className="web-seat">
         <div className="web-frame stage" ref={frame} data-size={size}>
           <div className="stage-top">
-            {sites.map((x, i) => (["wide", "phone"] as const).map((v) => (
-              <div key={x.key + v} className="site" data-on={i === at && v === size} aria-hidden={i !== at || v !== size}>
-                <div className="site-page">
-                  {/* eslint-disable-next-line @next/next/no-img-element -- ready-sized captures, loaded only when shown */}
-                  {PARTS.map((n) => <img key={n} src={`/live/${x.key}-${v}-${n}.webp`} alt={n ? "" : `${x.name}, ${v === "wide" ? "desktop" : "phone"} version of the website`} width={v === "wide" ? 1440 : 780} height={v === "wide" ? 900 : 1688} loading={load(v)} decoding="async" />)}
+            {sites.map((x, i) =>
+              (["wide", "phone"] as const).map((v) => (
+                <div
+                  key={x.key + v}
+                  className="site"
+                  data-on={i === at && v === size}
+                  aria-hidden={i !== at || v !== size}
+                >
+                  <div className="site-page">
+                    {PARTS.map((n) => (
+                      <img
+                        key={n}
+                        src={`/live/${x.key}-${v}-${n}.webp`}
+                        alt={
+                          n
+                            ? ""
+                            : `${x.name}, ${v === "wide" ? "desktop" : "phone"} version of the website`
+                        }
+                        width={v === "wide" ? 1440 : 780}
+                        height={v === "wide" ? 900 : 1688}
+                        loading={load(v)}
+                        decoding="async"
+                      />
+                    ))}
+                  </div>
+                  <img
+                    className="site-bar"
+                    src={`/live/${x.key}-${v}-bar.webp`}
+                    alt=""
+                    width={v === "wide" ? 1440 : 780}
+                    height={BARS[x.key]?.[v]}
+                    loading={load(v)}
+                    decoding="async"
+                  />
                 </div>
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img className="site-bar" src={`/live/${x.key}-${v}-bar.webp`} alt="" width={v === "wide" ? 1440 : 780} height={BARS[x.key]?.[v]} loading={load(v)} decoding="async" />
-              </div>
-            )))}
+              )),
+            )}
             <i className="site-thumb" aria-hidden />
           </div>
         </div>
       </div>
       <div className="demo-foot">
         <div className="site-tabs" role="group" aria-label="Website">
-          {sites.map((x, i) => <button key={x.key} type="button" aria-pressed={i === at} onClick={() => setAt(i)}><b>{x.name}</b><span>{x.line}</span></button>)}
+          {sites.map((x, i) => (
+            <button key={x.key} type="button" aria-pressed={i === at} onClick={() => setAt(i)}>
+              <b>{x.name}</b>
+              <span>{x.line}</span>
+            </button>
+          ))}
         </div>
         <div className="demo-live">
-          <a className="btn btn-main" href={s.url} target="_blank" rel="noopener noreferrer" aria-label={`Open ${s.name} in a new tab`}><Roll>Open the live website</Roll></a>
+          <a
+            className="btn btn-main"
+            href={s.url}
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-label={`Open ${s.name} in a new tab`}
+          >
+            <Roll>Open the live website</Roll>
+          </a>
           <div className="switch" role="group" aria-label="Screen size">
-            <button type="button" aria-pressed={size === "wide"} onClick={() => setSize("wide")}>Desktop</button>
-            <button type="button" aria-pressed={size === "phone"} onClick={() => setSize("phone")}>Phone</button>
+            <button type="button" aria-pressed={size === "wide"} onClick={() => setSize("wide")}>
+              Desktop
+            </button>
+            <button type="button" aria-pressed={size === "phone"} onClick={() => setSize("phone")}>
+              Phone
+            </button>
           </div>
         </div>
       </div>

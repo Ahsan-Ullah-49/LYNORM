@@ -13,20 +13,33 @@ export function Process() {
       const r = el.getBoundingClientRect();
       const p = Math.min(1, Math.max(0, (window.innerHeight * 0.56 - r.top) / r.height));
       el.style.setProperty("--p", p.toFixed(4));
-      const line = window.innerHeight * 0.56, steps = [...el.children] as HTMLElement[];
+      const line = window.innerHeight * 0.56,
+        steps = [...el.children] as HTMLElement[];
       const at = steps.filter((li) => li.getBoundingClientRect().top < line).length - 1;
-      steps.forEach((li, i) => { li.dataset.done = String(i <= at); li.dataset.on = String(i === Math.max(0, at)); });
+      steps.forEach((li, i) => {
+        li.dataset.done = String(i <= at);
+        li.dataset.on = String(i === Math.max(0, at));
+      });
     };
-    const ask = () => { if (!raf) raf = requestAnimationFrame(run); };
+    const ask = () => {
+      if (!raf) raf = requestAnimationFrame(run);
+    };
     run();
     window.addEventListener("scroll", ask, { passive: true });
     window.addEventListener("resize", ask);
-    return () => { cancelAnimationFrame(raf); window.removeEventListener("scroll", ask); window.removeEventListener("resize", ask); };
+    return () => {
+      cancelAnimationFrame(raf);
+      window.removeEventListener("scroll", ask);
+      window.removeEventListener("resize", ask);
+    };
   }, []);
   return (
     <ol className="steps" ref={list}>
       {processSteps.map((s) => (
-        <li key={s.name}><h3 className="steps-name">{s.name}</h3><p>{s.text}</p></li>
+        <li key={s.name}>
+          <h3 className="steps-name">{s.name}</h3>
+          <p>{s.text}</p>
+        </li>
       ))}
     </ol>
   );
