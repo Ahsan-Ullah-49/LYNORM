@@ -1,5 +1,5 @@
 import Image from "next/image";
-import { Seal } from "@/components/ui/Seal";
+import { SellerBadge } from "@/components/ui/SellerBadge";
 import { founders } from "@/content/about";
 
 /**
@@ -47,8 +47,7 @@ export function Founders() {
               <li>{f.years} years of experience</li>
               {f.badge && (
                 <li className="fd-badge">
-                  <Seal />
-                  {f.badge}
+                  <SellerBadge text={f.badge} profile={f.profile} />
                 </li>
               )}
             </ul>

@@ -19,7 +19,11 @@ export function Record() {
         <li className="slab rec-2" data-tilt>
           <Seal />
           <strong>{level.title}</strong>
-          <span>{level.text}</span>
+          <span>
+            <a className="rec-link" href={level.profile} target="_blank" rel="noopener noreferrer">
+              {level.text}
+            </a>
+          </span>
         </li>
       </ul>
     </div>

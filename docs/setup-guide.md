@@ -125,8 +125,8 @@ Five come from Unsplash, free for commercial use under the [Unsplash License](ht
 Open `src/content/about.ts`.
 
 - `reviews`: copy the client's exact words from Fiverr, with the name, country, stars (`rating`) and the service they bought.
-- `founders`: put photos in `public/team/` and write the path in `photo`, for example `"/team/ahsan-ullah.webp"`. WebP or JPG, portrait shape, about 900 by 1,125 pixels. The large originals are in `scripts/art/raw/team/`, because everything in `public/` can be opened by anyone.
-- `record` and `level`: check the numbers and the seller level against the Fiverr profile.
+- `founders`: put photos in `public/team/` and write the path in `photo`, for example `"/team/ahsan-ullah-afzal.webp"`. WebP or JPG, portrait shape, about 900 by 1,125 pixels. The large originals are in `scripts/art/raw/team/`, because everything in `public/` can be opened by anyone.
+- `record` and `level`: check the numbers and the seller level against the Fiverr profile. Its address is in `profile`.
 
 ## 6. The assistant
 

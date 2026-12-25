@@ -1,4 +1,4 @@
-import { founders, processSteps, record } from "./about";
+import { founders, level, processSteps, record } from "./about";
 import { projects } from "./projects";
 import { services } from "./services";
 import { site } from "./site";
@@ -278,6 +278,7 @@ const general: Answer[] = [
     q: "Are you on Fiverr?",
     k: "fiverr upwork freelancer platform gig profile level 2 seller",
     a: "Our founders built their record there, and Ikram is a Level 2 seller. If you are already talking to one of us on Fiverr, please continue the project on Fiverr.",
+    acts: [go("Ikram's Fiverr profile", level.profile)],
     next: ["experience", "reviews"],
   },
   {

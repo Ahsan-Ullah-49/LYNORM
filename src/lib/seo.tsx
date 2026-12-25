@@ -73,6 +73,7 @@ const people = founders.map((f) => ({
   description: f.text,
   image: at(f.photo),
   worksFor: { "@id": ids.org },
+  ...(f.profile && { sameAs: [f.profile] }),
 }));
 export const peopleLd = people;
 const tel = site.phones.map((n) => n.replace(/[^+\d]/g, ""));

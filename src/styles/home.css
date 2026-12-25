@@ -1934,6 +1934,31 @@ html:not([data-theme="light"]) .picks-sec > .edge {
 .fd-badge .seal {
   width: 22px;
 }
+/* The seller tag and the seller plate open the Fiverr profile */
+li:has(> .seller) {
+  position: relative;
+}
+.seller {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+.seller::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+}
+.seller span,
+.rec-link {
+  text-decoration: underline 1.5px;
+  text-underline-offset: 4px;
+}
+@media (hover: hover) {
+  .seller:hover span,
+  .rec-link:hover {
+    text-decoration-thickness: 3px;
+  }
+}
 @media (max-width: 479px) {
   .fd-tags li {
     font-size: 13px;

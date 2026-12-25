@@ -5,15 +5,17 @@ export const founders = [
     role: "Co-founder",
     years: 3,
     badge: "",
+    profile: "",
     line: "Builds the websites, software and automation.",
     text: "A developer with 3 years of experience. Ahsan plans how a project will work, builds it and keeps it fast.",
-    photo: "/team/ahsan-ullah.webp",
+    photo: "/team/ahsan-ullah-afzal.webp",
   },
   {
     name: "Ikram Raza",
     role: "Co-founder",
     years: 6,
     badge: "Level 2 seller on Fiverr",
+    profile: "https://www.fiverr.com/ikramraza",
     line: "Leads client work, from first message to final files.",
     text: "A freelancer with 6 years of experience and a Level 2 seller profile on Fiverr. Ikram has spent those years learning what clients need and delivering it.",
     photo: "/team/ikram-raza.webp",
@@ -29,6 +31,7 @@ export const record = [
 export const level = {
   title: "Level 2 seller",
   text: "Seller status on Fiverr, held by Ikram Raza",
+  profile: "https://www.fiverr.com/ikramraza",
 };
 
 export const values = [

@@ -25,7 +25,7 @@ ${liveSites.map((s) => `- [${s.name}](${s.url}): ${s.line}`).join("\n")}
 
 ## Founders
 
-${founders.map((f) => `- ${f.name}, ${f.role}. ${f.text}`).join("\n")}
+${founders.map((f) => `- ${f.name}, ${f.role}. ${f.text}${f.profile && ` Profile: ${f.profile}`}`).join("\n")}
 
 ## Common questions
 

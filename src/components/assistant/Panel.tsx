@@ -180,7 +180,15 @@ export function Panel({ open, ask, live, onClose, seat, mood }: Props) {
                             {a.label}
                           </Link>
                         ) : (
-                          <a key={a.label} className="link" href={a.href}>
+                          <a
+                            key={a.label}
+                            className="link"
+                            href={a.href}
+                            {...(a.href.startsWith("http") && {
+                              target: "_blank",
+                              rel: "noopener noreferrer",
+                            })}
+                          >
                             {a.label}
                           </a>
                         )

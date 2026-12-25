@@ -3,7 +3,7 @@ import { Record } from "@/components/ui/Record";
 import { Close } from "@/components/Close";
 import { Square } from "@/components/about/Square";
 import { Edge } from "@/components/ui/Edge";
-import { Seal } from "@/components/ui/Seal";
+import { SellerBadge } from "@/components/ui/SellerBadge";
 import { SignHead } from "@/components/ui/SignHead";
 import { founders, remote, values } from "@/content/about";
 import { plates } from "@/content/service-colors";
@@ -67,8 +67,7 @@ export default function About() {
                   <li>{f.years} years of experience</li>
                   {f.badge && (
                     <li>
-                      <Seal />
-                      {f.badge}
+                      <SellerBadge text={f.badge} profile={f.profile} />
                     </li>
                   )}
                 </ul>
