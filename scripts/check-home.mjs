@@ -295,7 +295,7 @@ if (part !== "1") {
   say(
     "the step you are at stands out",
     await p
-      .locator('.steps li[data-on="true"]')
+      .locator(W < 1080 ? '.steps li[data-on="true"] .steps-name' : '.steps li[data-on="true"]')
       .evaluate((e) => getComputedStyle(e).transform !== "none"),
   );
 

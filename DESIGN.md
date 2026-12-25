@@ -116,6 +116,8 @@ Every hover also works with keyboard focus and has a visible touch version.
 
 **Phone:** 45% of the blocks, no shadows, 1.5 pixel ratio at most, smoothed touch scrolling. Services become a deck of cards that stack while you scroll.
 
+**Phone and tablet layout, below 1080 px:** words and buttons are centered. A section reads words, picture, buttons, in that order. On phones the main buttons are as wide as the page. Marks at the end of a row stay at the edge. Form labels, legal text and chat bubbles start at the left, because they are read or filled in line by line. All of it is in `src/styles/small.css`, so desktop is never touched.
+
 **Reduced motion:** finished still scenes, no smooth scroll, no wipe, short color changes stay.
 
 **No 3D available:** a still image rendered from the same scene.
