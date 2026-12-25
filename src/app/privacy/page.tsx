@@ -18,7 +18,7 @@ export const metadata = meta(seo);
 export default function Privacy() {
   return (
     <LegalPage
-      sign="lock"
+      page="privacy"
       title="Privacy"
       lead="What we collect, why we need it and how to have it removed."
     >

@@ -14,7 +14,7 @@ export const metadata = meta(seo);
 /** Terms of service. Values the founders still have to decide show as [placeholders]. */
 export default function Terms() {
   return (
-    <LegalPage sign="paper" title="Terms" lead="How a project with us works, in plain words.">
+    <LegalPage page="terms" title="Terms" lead="How a project with us works, in plain words.">
       <h2>Who these terms are between</h2>
       <p>
         These terms are between you and <Who />. They cover this website and the work we do for you.

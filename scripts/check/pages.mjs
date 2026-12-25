@@ -88,7 +88,7 @@ async function visit(path) {
         b.right > vw + 2 &&
         s.position !== "absolute" &&
         !e.closest(
-          "svg, .hero h1, [data-cursor-drag], .stage, .rec, .edge, .peek, .rev-stage, .trail, .slab, .stage-top, .film, .door",
+          "svg, .hero h1, [data-cursor-drag], .stage, .rec, .edge, .peek, .rev-stage, .trail, .slab, .stage-top, .film, .door, .dv-view",
         )
       )
         out.wide.push(e.className || e.tagName);
@@ -97,7 +97,7 @@ async function visit(path) {
         e.scrollWidth > e.clientWidth + 3 &&
         s.display !== "inline" &&
         e.clientWidth &&
-        !e.closest(".vh, .ways, .svc-list, .hero h1") &&
+        !e.closest(".vh, .ways, .svc-list, .hero h1, .wf-node") &&
         !e.classList.contains("vh")
       )
         out.cut.push(`${e.tagName}.${e.className}: ${e.textContent.slice(0, 30)}`);

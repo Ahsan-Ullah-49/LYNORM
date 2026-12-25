@@ -140,32 +140,22 @@ body:has(dialog[open]) .dock {
   visibility: hidden;
 }
 
-/* Panel */
+/* Panel. It unfolds from the place where Norm stands, along 45 degrees. He sits on its upper edge. */
 .ask {
+  /* How far he stands above the edge, and his size */
+  --seat: 176px;
+  --above: calc(var(--seat) * 0.84);
   position: fixed;
   z-index: 65;
   right: 0;
   bottom: 0;
   color: var(--fg);
   visibility: hidden;
-  /* It rolls down from Norm, who sits at the top */
-  clip-path: polygon(0 0, 0 0, 100% 0, 100% 0, 0 0);
-  transition:
-    clip-path var(--move) var(--ease-set),
-    visibility 0s linear var(--move);
+  transition: visibility 0s linear 520ms;
 }
 .ask[data-open="true"] {
   visibility: visible;
-  clip-path: polygon(0 28px, 28px 0, 100% 0, 100% 100%, 0 100%);
-  transition:
-    clip-path 560ms var(--ease-drop),
-    visibility 0s;
-}
-/* The panel is made on the first click, so it needs a place to start from */
-@starting-style {
-  .ask[data-open="true"] {
-    clip-path: polygon(0 0, 0 0, 100% 0, 100% 0, 0 0);
-  }
+  transition: visibility 0s;
 }
 .ask-in {
   width: 100%;
@@ -173,25 +163,46 @@ body:has(dialog[open]) .dock {
   background: var(--bg);
   display: grid;
   grid-template-rows: auto minmax(0, 1fr) auto auto;
+  clip-path: polygon(
+    var(--ox) var(--oy),
+    var(--ox) var(--oy),
+    var(--ox) var(--oy),
+    var(--ox) var(--oy)
+  );
+  transition: clip-path 500ms cubic-bezier(0.3, 0, 0.3, 1);
+}
+.ask[data-open="true"] .ask-in {
+  clip-path: polygon(
+    var(--ox) calc(var(--oy) - 1240px),
+    calc(var(--ox) + 1240px) var(--oy),
+    var(--ox) calc(var(--oy) + 1240px),
+    calc(var(--ox) - 1240px) var(--oy)
+  );
+  transition: clip-path 860ms 90ms cubic-bezier(0.4, 0, 0.3, 1);
+}
+/* The panel is made on the first click, so it needs a place to start from */
+@starting-style {
+  .ask[data-open="true"] .ask-in {
+    clip-path: polygon(
+      var(--ox) var(--oy),
+      var(--ox) var(--oy),
+      var(--ox) var(--oy),
+      var(--ox) var(--oy)
+    );
+  }
 }
 .ask-top {
   position: relative;
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
-  align-items: end;
-  padding: 24px 24px 0 28px;
+  padding: 20px 60px 0 28px;
   background: var(--color-oxide);
-  min-height: 196px;
-  transition: min-height var(--move) var(--ease-set);
 }
 .ask-top > div:first-child {
-  padding-bottom: 22px;
+  padding-bottom: 18px;
   display: grid;
-  gap: 6px;
+  gap: 5px;
 }
 .ask-top .soft {
   color: #dbe3ec;
-  max-width: 17em;
 }
 .ask-title {
   font-weight: 800;
@@ -202,29 +213,34 @@ body:has(dialog[open]) .dock {
   text-wrap: balance;
 }
 .ask-seat {
-  position: relative;
-  width: 186px;
-  height: 190px;
-  transition:
-    width var(--move) var(--ease-set),
-    height var(--move) var(--ease-set);
+  position: absolute;
+  z-index: 1;
+  right: 58px;
+  bottom: calc(100% - var(--seat) * 0.2);
+  width: var(--seat);
+  height: calc(var(--seat) * 1.025);
+  pointer-events: none;
+  transform-origin: 48% 82%;
+}
+.ask-seat img {
+  transform-origin: 48% 82%;
+  animation: sit 3600ms 1100ms ease-in-out infinite;
+}
+@keyframes sit {
+  25% {
+    transform: rotate(-2.6deg);
+  }
+  50% {
+    transform: rotate(0.6deg) translateY(1px);
+  }
+  75% {
+    transform: rotate(2.4deg);
+  }
 }
 .ask-top .icon-btn {
   position: absolute;
   right: 8px;
   top: 8px;
-}
-.ask-top[data-small="true"] {
-  min-height: 104px;
-}
-.ask-top[data-small="true"] .ask-seat {
-  width: 92px;
-  height: 96px;
-  margin-right: 44px;
-}
-.ask-top[data-small="true"] > div:first-child {
-  padding-bottom: 16px;
-  gap: 2px;
 }
 .ask-top[data-small="true"] .ask-title {
   font-size: 22px;
@@ -492,7 +508,8 @@ body:has(dialog[open]) .dock {
   }
   .ask {
     left: 0;
-    height: min(100dvh, 760px);
+    --seat: 150px;
+    height: min(calc(100dvh - var(--above) - 6px), 620px);
   }
   .ask-top,
   .ask-log {
@@ -508,11 +525,7 @@ body:has(dialog[open]) .dock {
     font-size: 26px;
   }
   .ask-seat {
-    width: 136px;
-    height: 150px;
-  }
-  .ask-top {
-    min-height: 168px;
+    right: 44px;
   }
 }
 @media (min-width: 760px) {
@@ -520,7 +533,7 @@ body:has(dialog[open]) .dock {
     right: 24px;
     bottom: 24px;
     width: 432px;
-    height: min(680px, calc(100dvh - 48px));
+    height: min(600px, calc(100dvh - var(--above) - 32px));
   }
 }
 @media (max-height: 720px) and (min-width: 760px) {
@@ -531,40 +544,37 @@ body:has(dialog[open]) .dock {
     min-height: 48px;
     padding-block: 9px;
   }
+  .ask {
+    --seat: 142px;
+    bottom: 16px;
+    height: calc(100dvh - var(--above) - 22px);
+  }
   .ask-top {
-    min-height: 138px;
+    padding-top: 14px;
   }
   .ask-top > div:first-child {
-    padding-bottom: 14px;
+    padding-bottom: 12px;
+    gap: 2px;
   }
   .ask-title {
     font-size: 25px;
   }
-  .ask-seat {
-    width: 126px;
-    height: 130px;
-    margin-right: 40px;
-  }
 }
 @media (max-height: 560px) {
-  .ask-top,
-  .ask-top[data-small="true"] {
-    min-height: 76px;
-  }
-  .ask-seat,
-  .ask-top[data-small="true"] .ask-seat {
-    width: 64px;
-    height: 66px;
-    margin-right: 44px;
+  .ask {
+    --seat: 84px;
   }
 }
 @media (prefers-reduced-motion: reduce) {
   .ask,
   .ask[data-open="true"],
-  .dock,
-  .ask-top,
-  .ask-seat {
+  .ask-in,
+  .ask[data-open="true"] .ask-in,
+  .dock {
     transition: none;
+  }
+  .ask-seat img {
+    animation: none;
   }
   .ask-chips li {
     animation: none;

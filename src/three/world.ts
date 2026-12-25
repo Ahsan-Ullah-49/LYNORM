@@ -26,6 +26,7 @@ import { RoundedBoxGeometry } from "three/examples/jsm/geometries/RoundedBoxGeom
 import { RoomEnvironment } from "three/examples/jsm/environments/RoomEnvironment.js";
 import { Flat } from "./flat";
 import { SIGNS } from "./signs";
+import type { Tier } from "@/lib/tier";
 
 /**
  * The True Field. One set of blocks for the whole site.
@@ -34,7 +35,6 @@ import { SIGNS } from "./signs";
  * data-world="field | seven | sign | film | wall | close". Blocks leave one place and grow in the next.
  * Tier "soft" has no graphics card: the same scene is drawn by flat.ts with sharp edges and no WebGL.
  */
-export type Tier = "full" | "phone" | "soft";
 /** Where one block is, how it is turned, its size and its color. */
 type Pose = {
   x: number;
@@ -248,7 +248,7 @@ export function createWorld(
   /* ---------- state ----------
    * vw, vh: screen size. dist: distance of the camera. clock: seconds since the start.
    * slow, late: how often frames came too late. mx, my: pointer from the middle, -9999 when it is away.
-   * sx, sy: the same pointer, smoothed. energy: how fast the page scrolls.
+   * sx, sy: the same pointer, smoothed.
    * shock: the ring a press sends out. truth: how square each block stands, 1 is exact.
    * heat: how close the pointer is to each block. relief: how far a wall block stands out.
    */
@@ -273,9 +273,7 @@ export function createWorld(
     sx = 0,
     sy = 0,
     over = 0;
-  let bright = 0,
-    energy = 0,
-    lastY = window.scrollY;
+  let bright = 0;
   const shock = { x: 0, y: 0, t: 9 };
   const truth = new Float32Array(N);
   const cur: Pose[] = Array.from({ length: N }, () => ({
@@ -289,6 +287,8 @@ export function createWorld(
     c: new Color(),
   }));
   const next: Pose = { x: 0, y: 0, z: 0, q: new Quaternion(), sx: 1, sy: 1, sz: 1, c: new Color() };
+  /** Color of a raised block behind words. */
+  const BEHIND = new Color("#8b2438");
   const heat = new Float32Array(N),
     relief = new Float32Array(N);
   const gain = soft ? 1.02 : 1.16;
@@ -524,16 +524,6 @@ export function createWorld(
     else if (slug === "social-media-management" && c === "*") {
       const beat = Math.max(0, Math.sin(t * 2.6)) ** 8;
       pz += 0.35 + beat * 1.1;
-    } else if (slug === "message" && c === "*")
-      pz += 0.4 + 1.3 * Math.max(0, Math.sin(t * 3.4 - x * 0.42)) ** 3;
-    else if (slug === "founders" && y > 7 && y < 11 && x > 6 && x < 14)
-      py += Math.sin(t * 5) * 0.3 * Math.max(0, Math.sin(t * 0.9)) ** 2;
-    else if (slug === "lock" && c === "o") py += 0.9 * Math.max(0, Math.sin(t * 0.8)) ** 12;
-    else if (slug === "paper" && c === "*") pz += 0.6 + 0.4 * Math.sin(t * 1.6);
-    else if (slug === "lost" && c === "*") {
-      const f = Math.sin(t * 0.9);
-      py += f * 0.8;
-      pz += 0.8 + Math.cos(t * 0.9) * 0.6;
     } else if (slug === "software-development" && c === "*")
       pz += 0.5 + Math.sin(t * 1.3 + y * 0.35) * 0.5;
     else if (slug === "graphic-design" && c !== "o") {
@@ -615,7 +605,7 @@ export function createWorld(
     out.c.copy(played ? colors.signal : layer ? colors.block : colors.line);
   }
 
-  // Wall: the ground itself, made of blocks. It scrolls with the page and each section gives it its own shape.
+  // Wall: the ground itself, made of blocks. It scrolls with the page and it lies still until the pointer comes.
   let wc = 1,
     wr = 1,
     wp = 40;
@@ -634,25 +624,8 @@ export function createWorld(
       mid = top + wp / 2;
     const seat = clamp(Math.min(mid - r.top, r.bottom - mid) / (wp * 0.5) - 0.05);
     out.q.copy(flat);
-    let up =
-        Math.sin(x * 0.006 + mid * 0.004 + clock * 0.5) * 0.12 +
-        Math.sin(x * 0.011 - mid * 0.013) * energy * 0.6,
-      hot = 0;
-    const shape = a.el.dataset.shape;
-    if (shape === "stairs") {
-      const p = clamp((vh * 0.56 - r.top) / r.h);
-      if (!phone) {
-        const g = Math.floor(((x + vw / 2) / (vw * 0.36)) * 6),
-          fromFloor = (vh * 0.98 - mid) / (wp * Math.min(1.05, (vh * 0.34) / wp / 7));
-        if (g >= 0 && g < 6 && fromFloor > 0 && fromFloor < g + 1.2 && p * 6.4 > g + 0.2) {
-          up += 0.5 + g * 0.16;
-          hot = fromFloor > g + 0.2 ? 1 : 0.22;
-        }
-      } else if (c === 0 && mid < vh * 0.56) {
-        up += 0.4;
-        hot = 1;
-      }
-    }
+    // Scrolling never moves it. Only the pointer brings blocks out, see draw().
+    const up = Math.sin(x * 0.006 + mid * 0.004 + clock * 0.5) * 0.1;
     relief[i] += (up - relief[i]) * Math.min(1, step * 7);
     out.x = x;
     out.y = y;
@@ -660,11 +633,6 @@ export function createWorld(
     out.sx = out.sy = wp * 0.985 * seat;
     out.sz = wp * seat;
     out.c.copy(rnd(i + 5) > 0.5 ? colors.wall : colors.wall2);
-    if (hot)
-      out.c.lerp(
-        a.light && a.el.dataset.tone === "signal" ? colors.ink : colors.signal,
-        hot * clamp(relief[i] * 1.6),
-      );
   }
 
   /* ---------- frame ---------- */
@@ -699,9 +667,6 @@ export function createWorld(
     clock += dt;
     step = dt;
     shock.t += dt;
-    const y0 = window.scrollY;
-    energy += (Math.min(1, Math.abs(y0 - lastY) / (dt * 2600)) - energy) * Math.min(1, dt * 5);
-    lastY = y0;
     const inside = mx > -9000;
     sx += ((inside ? mx / vw : 0) - sx) * Math.min(1, dt * 4);
     sy += ((inside ? my / vh : 0) - sy) * Math.min(1, dt * 4);
@@ -723,6 +688,12 @@ export function createWorld(
     const to = from + 1 < list.length && prog[from + 1] > 0 ? from + 1 : -1;
     bright += ((list[from].light ? 1 : 0) - bright) * Math.min(1, dt * 4);
     scene.environmentIntensity = mix(0.09, 0.42, bright);
+
+    /** Lines of text on the wall. Only needed while the pointer is there. */
+    const words =
+      inside && list[from].kind === "wall"
+        ? [...list[from].el.querySelectorAll<HTMLElement>("h2, h3, p")].map(rectOf)
+        : [];
 
     // One wave runs over the blocks when the scene starts.
     const sweep = ready ? (clock - 0.25) / 1.5 : -1;
@@ -774,7 +745,7 @@ export function createWorld(
         list[from].kind === "field" || list[from].kind === "sign" || list[from].kind === "close"
           ? 1
           : list[from].kind === "wall"
-            ? 0.4
+            ? 1
             : 0.3;
       const towers = list[from].kind === "seven" || list[from].kind === "sign";
       if (move) {
@@ -828,10 +799,18 @@ export function createWorld(
       truth[i] += (want - truth[i]) * Math.min(1, dt * (want > truth[i] ? 9 : 0.55));
       const warm = Math.max(smooth(near), ring);
       heat[i] += (warm - heat[i]) * Math.min(1, dt * (warm > heat[i] ? 14 : 1.9));
-      const lift = Math.max(heat[i] * 1.25 * playful, wave * 0.25) * p.sz;
+      // On the wall, blocks behind words come out less and stay dark, so every line can be read.
+      const quiet =
+        list[from].kind === "wall" &&
+        heat[i] > 0.01 &&
+        words.some(
+          (b) =>
+            Math.abs(px - b.x) < (b.w + p.sx) / 2 + 6 && Math.abs(py - b.y) < (b.h + p.sy) / 2 + 6,
+        );
+      const lift = Math.max(heat[i] * (quiet ? 0.45 : 1.25) * playful, wave * 0.25) * p.sz;
       if (heat[i] > 0.01)
         p.c.lerp(
-          colors.signal,
+          quiet ? BEHIND : colors.signal,
           heat[i] * heat[i] * 0.85 * (playful === 1 || towers ? 1 : playful ? 0.22 : 0),
         );
       v3.set(0, 0, lift).applyQuaternion(p.q);

@@ -23,23 +23,24 @@ export default function Work() {
   const samples = projects.some((p) => p.sample);
   return (
     <>
-      <section className="sec wo" data-ground="deep" data-tone="deep" data-scrub="pin">
-        <div className="wo-pin">
-          <Pile />
-          <div className="wrap wo-words">
-            <h1 className="wo-title">
-              <span className="ml">
-                <span>Our</span>
-              </span>
-              <span className="ml" style={{ "--i": 1 } as React.CSSProperties}>
-                <span>work</span>
-              </span>
-            </h1>
-            <p className="lead">
-              Start with two client websites you can open right now. Everything else is sorted by
-              type.
-            </p>
-          </div>
+      <section className="sec wo" data-ground="deep" data-tone="deep" data-hero>
+        <Pile />
+        <div className="wrap wo-words">
+          <h1 className="wo-title">
+            <span className="ml">
+              <span>Our</span>
+            </span>
+            <span className="ml" style={{ "--i": 1 } as React.CSSProperties}>
+              <span>work</span>
+            </span>
+          </h1>
+          <p className="lead">
+            Start with two client websites you can open right now. Everything else is sorted by
+            type.
+          </p>
+          <p className="small hint" aria-hidden>
+            Pick one up and throw it. Press it to open it.
+          </p>
         </div>
       </section>
       <section className="sec" data-tone="wine" aria-labelledby="live">

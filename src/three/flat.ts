@@ -21,6 +21,25 @@ export const ink = (c: Color, f: number) => `#${ch(c.r * f)}${ch(c.g * f)}${ch(c
 export const light = (nx: number, ny: number, nz: number) =>
   0.4 + 0.84 * Math.max(0, nx * L[0] + ny * L[1] + nz * L[2]) + ny * 0.07;
 
+/** Outline around a set of points on a plane. */
+export const hull = (pts: [number, number][]) => {
+  const p = [...pts].sort((a, b) => a[0] - b[0] || a[1] - b[1]);
+  const half = (l: [number, number][]) => {
+    const h: [number, number][] = [];
+    for (const q of l) {
+      while (h.length > 1) {
+        const [a, b] = [h[h.length - 2], h[h.length - 1]];
+        if ((b[0] - a[0]) * (q[1] - a[1]) - (b[1] - a[1]) * (q[0] - a[0]) > 0) break;
+        h.pop();
+      }
+      h.push(q);
+    }
+    h.pop();
+    return h;
+  };
+  return [...half(p), ...half([...p].reverse())];
+};
+
 /** One block as plain numbers: middle, three half edges, color. */
 const STRIDE = 16;
 type P = [number, number];
@@ -42,7 +61,8 @@ export class Flat {
     private canvas: HTMLCanvasElement,
     max: number,
   ) {
-    const ctx = canvas.getContext("2d");
+    // This renderer only runs without a graphics card, where drawing in plain memory is the faster way.
+    const ctx = canvas.getContext("2d", { willReadFrequently: true });
     if (!ctx) throw new Error("no canvas");
     this.ctx = ctx;
     this.data = new Float32Array(max * STRIDE);

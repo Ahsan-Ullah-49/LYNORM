@@ -1,9 +1,10 @@
+import { SayIt } from "@/components/contact/SayIt";
 import { CallTime } from "@/components/contact/CallTime";
 import { WriteUs } from "@/components/contact/WriteUs";
 import { ContactWays } from "@/components/contact/ContactWays";
 import { Faq } from "@/components/ui/Faq";
 import { Edge } from "@/components/ui/Edge";
-import { SignHead } from "@/components/ui/SignHead";
+import { HeroScene } from "@/components/ui/HeroScene";
 import { homeQuestions } from "@/content/about";
 import { crumbsLd, Ld, meta, pageLd } from "@/lib/seo";
 
@@ -20,19 +21,25 @@ export const metadata = meta(seo);
 export default function Contact() {
   return (
     <>
-      <SignHead sign="message">
-        <h1 className="title">
-          <span className="ml">
-            <span>Tell us what</span>
-          </span>
-          <span className="ml" style={{ "--i": 1 } as React.CSSProperties}>
-            <span>you need</span>
-          </span>
-        </h1>
-        <p className="lead">
-          Say it the way you would say it to a friend. We will ask about the rest.
-        </p>
-      </SignHead>
+      <section className="sec ch" data-ground="deep" data-tone="deep" data-hero>
+        <HeroScene kind="type" className="ch-wall" />
+        <div className="wrap ch-in">
+          <div>
+            <h1 className="title">
+              <span className="ml">
+                <span>Tell us what</span>
+              </span>
+              <span className="ml" style={{ "--i": 1 } as React.CSSProperties}>
+                <span>you need</span>
+              </span>
+            </h1>
+            <p className="lead">
+              Say it the way you would say it to a friend. We will ask about the rest.
+            </p>
+          </div>
+          <SayIt />
+        </div>
+      </section>
       <section className="sec" data-tone="flip" aria-labelledby="ways">
         <Edge />
         <div className="wrap">

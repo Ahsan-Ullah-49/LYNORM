@@ -43,39 +43,65 @@
   margin-top: 22px;
 }
 
-/* Web: real client sites. The page inside moves with the scroll, its header stays. */
+/* Web: real client sites in a MacBook and an iPhone (devices.css). The page inside moves with the scroll, its header stays. */
 .web-seat {
   display: grid;
   place-items: center;
   height: min(142vw, 600px);
 }
 .web-frame {
+  position: relative;
   width: 100%;
   height: 100%;
-  transition:
-    width var(--scene) var(--ease-set),
-    height var(--scene) var(--ease-set),
-    aspect-ratio var(--scene) var(--ease-set);
 }
-.web-frame .stage-top {
+.web-dv {
   position: absolute;
   inset: 0;
-  overflow: hidden;
-  background: #14110f;
+  display: grid;
+  place-content: center;
+  grid-template-columns: 100%;
+  visibility: hidden;
+  opacity: 0;
+  transition:
+    opacity 240ms linear 260ms,
+    visibility 0s linear 500ms;
 }
-.web-frame[data-size="phone"] {
+.web-dv[data-on="true"] {
+  z-index: 1;
+  visibility: visible;
+  opacity: 1;
+  transition: opacity 200ms linear 160ms;
+}
+.web-phone {
+  grid-template-columns: auto;
+}
+.web-phone .ios {
+  height: min(142vw, 600px);
   width: auto;
-  height: 100%;
-  aspect-ratio: 390 / 760;
+  aspect-ratio: 71.9 / 149.6;
 }
-.web-frame[data-size="wide"] {
-  height: auto;
-  aspect-ratio: 16 / 10;
+/* The lid opens when the section is reached and closes when the phone takes its place. */
+.web-dv .mac-lid,
+.web-dv .ios-body {
+  transition: transform 1100ms var(--ease-drop) 140ms;
+}
+.web-dv[data-on="false"] :is(.mac, .ios),
+.web-frame[data-set="false"] :is(.mac, .ios) {
+  --open: 0;
+}
+.web-dv[data-on="false"] :is(.mac-lid, .ios-body) {
+  transition: transform 460ms var(--ease-set);
 }
 @media (min-width: 600px) {
   .web-seat {
     height: auto;
-    aspect-ratio: 16 / 10;
+    aspect-ratio: 100 / 70;
+  }
+  .web-phone .ios {
+    height: calc(100cqh + 30px);
+  }
+  .web-frame {
+    container-type: size;
   }
 }
 .site {

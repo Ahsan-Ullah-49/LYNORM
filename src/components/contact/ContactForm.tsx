@@ -61,7 +61,7 @@ export function ContactForm({
           ...p,
           ...saved,
           topic: topic || saved.topic || "",
-          message: withNote(note, kept),
+          message: kept.includes(note) ? kept : withNote(note, note.startsWith(kept) ? "" : kept),
         }));
     } catch {}
   }, [topic, note]);

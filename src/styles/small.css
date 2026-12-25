@@ -389,9 +389,6 @@
   .wo-words {
     justify-items: center;
   }
-  .pile {
-    left: calc(50% + var(--u));
-  }
   .fx-ask,
   .fx-ask[aria-pressed="true"] {
     justify-content: center;
@@ -483,6 +480,9 @@
   }
   /* The phone in the web example is almost as wide as the page */
   .web-seat {
+    height: min(168vw, 84svh, 680px);
+  }
+  .web-phone .ios {
     height: min(168vw, 84svh, 680px);
   }
   /* Desktop or phone belongs to the picture, so it comes before the button that leaves the page */

@@ -28,7 +28,7 @@ if (phone) {
   await p.waitForTimeout(700);
   await p.getByRole("link", { name: "About" }).first().click();
   await p.waitForURL("**/about");
-  await p.waitForTimeout(1200);
+  await p.waitForTimeout(2200);
   ok(
     "menu closes after choosing a page",
     !(await p.evaluate(() => document.querySelector("dialog[open]"))),
@@ -36,7 +36,7 @@ if (phone) {
 } else {
   await p.getByRole("link", { name: "About" }).first().click();
   await p.waitForURL("**/about");
-  await p.waitForTimeout(1200);
+  await p.waitForTimeout(2200);
 }
 ok("page change ends at the top", (await p.evaluate(() => scrollY)) < 5);
 ok(

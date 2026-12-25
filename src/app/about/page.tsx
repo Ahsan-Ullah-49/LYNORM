@@ -4,7 +4,7 @@ import { Close } from "@/components/ui/Close";
 import { Square } from "@/components/about/Square";
 import { Edge } from "@/components/ui/Edge";
 import { SellerBadge } from "@/components/ui/SellerBadge";
-import { SignHead } from "@/components/ui/SignHead";
+import { HeroScene } from "@/components/ui/HeroScene";
 import { founders, remote, values } from "@/content/about";
 import { plates } from "@/content/service-colors";
 import { crumbsLd, Ld, meta, pageLd, peopleLd } from "@/lib/seo";
@@ -22,19 +22,26 @@ export const metadata = meta(seo);
 export default function About() {
   return (
     <>
-      <SignHead sign="founders">
-        <h1 className="title">
-          <span className="ml">
-            <span>Meet the</span>
-          </span>
-          <span className="ml" style={{ "--i": 1 } as React.CSSProperties}>
-            <span>two of us</span>
-          </span>
-        </h1>
-        <p className="lead">
-          We each spent years working for clients alone. Now we do it together, as LYNORM.
-        </p>
-      </SignHead>
+      <section className="sec ah" data-ground="deep" data-tone="deep" data-hero>
+        <div className="wrap ah-in">
+          <h1 className="title">
+            <span className="ml">
+              <span>Meet the two of us</span>
+            </span>
+          </h1>
+          <p className="lead">
+            We each spent years working for clients alone. Now we do it together, as LYNORM.
+          </p>
+          <HeroScene kind="jacks" className="ah-box" />
+          <p className="ah-hint small hint" aria-hidden>
+            <i />
+            <span>Push them around</span>
+            <i />
+            <span>Press to change the color</span>
+            <i />
+          </p>
+        </div>
+      </section>
 
       <section className="sec fo" data-tone="flip" aria-labelledby="who">
         <Edge />

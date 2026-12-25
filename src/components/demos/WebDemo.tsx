@@ -1,13 +1,11 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
+import { Laptop, Phone } from "@/components/ui/Device";
 import { Roll } from "@/components/ui/Roll";
 import type { LiveSite } from "@/content/site";
 import { scrub } from "@/lib/scrub";
 import { useStage } from "@/lib/stage";
 import { prefersStill } from "@/lib/ui";
-
-/** Each tall website capture is saved in three pieces, placed one under the other. */
-const PARTS = [0, 1, 2];
 
 /** Heights of the pictures of each site's own top bar. */
 const BARS: Record<string, { [v: string]: number }> = {
@@ -15,7 +13,7 @@ const BARS: Record<string, { [v: string]: number }> = {
   "focus-tv": { wide: 86, phone: 162 },
 };
 
-/** Real client websites in one frame. The site inside scrolls while the visitor scrolls past it. */
+/** Real client websites in a MacBook and an iPhone. The site inside scrolls while the visitor scrolls past it. */
 export function WebDemo({ sites }: { sites: LiveSite[] }) {
   const [at, setAt] = useState(0);
   const [size, setSize] = useState<"wide" | "phone">("wide");
@@ -40,9 +38,18 @@ export function WebDemo({ sites }: { sites: LiveSite[] }) {
     io.observe(el);
     const still = prefersStill()
       ? () => {}
-      : scrub(el, "through", (p) =>
-          el.style.setProperty("--s", Math.min(1, Math.max(0, (p - 0.4) / 0.42)).toFixed(4)),
-        );
+      : scrub(el, "through", (p) => {
+          // The site reaches its end while the whole device is still in view.
+          const vh = window.innerHeight,
+            h = el.offsetHeight,
+            top = vh - p * (vh + h),
+            from = vh - h * 0.6,
+            to = Math.min(104, vh - h - 6);
+          el.style.setProperty(
+            "--s",
+            Math.min(1, Math.max(0, (from - top) / (from - to))).toFixed(4),
+          );
+        });
     return () => {
       io.disconnect();
       still();
@@ -55,47 +62,56 @@ export function WebDemo({ sites }: { sites: LiveSite[] }) {
   return (
     <div className="web-demo">
       <div className="web-seat">
-        <div className="web-frame stage" ref={frame} data-size={size}>
-          <div className="stage-top">
-            {sites.map((x, i) =>
-              (["wide", "phone"] as const).map((v) => (
-                <div
-                  key={x.key + v}
-                  className="site"
-                  data-on={i === at && v === size}
-                  aria-hidden={i !== at || v !== size}
-                >
-                  <div className="site-page">
-                    {PARTS.map((n) => (
-                      <img
-                        key={n}
-                        src={`/live/${x.key}-${v}-${n}.webp`}
-                        alt={
-                          n
-                            ? ""
-                            : `${x.name}, ${v === "wide" ? "desktop" : "phone"} version of the website`
-                        }
-                        width={v === "wide" ? 1440 : 780}
-                        height={v === "wide" ? 900 : 1688}
-                        loading={load(v)}
-                        decoding="async"
-                      />
-                    ))}
-                  </div>
-                  <img
-                    className="site-bar"
-                    src={`/live/${x.key}-${v}-bar.webp`}
-                    alt=""
-                    width={v === "wide" ? 1440 : 780}
-                    height={BARS[x.key]?.[v]}
-                    loading={load(v)}
-                    decoding="async"
-                  />
+        <div className="web-frame" ref={frame} data-size={size}>
+          {(["wide", "phone"] as const).map((v) => {
+            const pages = sites.map((x, i) => (
+              <div
+                key={x.key}
+                className="site"
+                data-on={i === at && v === size}
+                aria-hidden={i !== at || v !== size}
+              >
+                <div className="site-page">
+                  {x.parts[v].map((n, k) => (
+                    <img
+                      key={n}
+                      src={`/live/${x.key}-${v}-${n}.webp`}
+                      alt={
+                        k
+                          ? ""
+                          : `${x.name}, ${v === "wide" ? "desktop" : "phone"} version of the website`
+                      }
+                      width={v === "wide" ? 1440 : 780}
+                      height={v === "wide" ? 900 : 1688}
+                      loading={load(v)}
+                      decoding="async"
+                    />
+                  ))}
                 </div>
-              )),
-            )}
-            <i className="site-thumb" aria-hidden />
-          </div>
+                <img
+                  className="site-bar"
+                  src={`/live/${x.key}-${v}-bar.webp`}
+                  alt=""
+                  width={v === "wide" ? 1440 : 780}
+                  height={BARS[x.key]?.[v]}
+                  loading={load(v)}
+                  decoding="async"
+                />
+              </div>
+            ));
+            return (
+              <div key={v} className={`web-dv web-${v}`} data-on={v === size}>
+                {v === "wide" ? (
+                  <Laptop address={new URL(s.url).host}>
+                    {pages}
+                    <i className="site-thumb" aria-hidden />
+                  </Laptop>
+                ) : (
+                  <Phone>{pages}</Phone>
+                )}
+              </div>
+            );
+          })}
         </div>
       </div>
       <div className="demo-foot">

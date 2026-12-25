@@ -306,12 +306,11 @@
   width: 100%;
 }
 .trail-title {
-  justify-self: center;
-  max-width: 24em;
-  text-align: center;
-  text-wrap: balance;
-  font-size: clamp(19px, 2vw, 27px);
-  font-weight: 750;
+  justify-self: start;
+  text-align: left;
+  font-size: clamp(17px, 1.7vw, 24px);
+  font-weight: 650;
+  opacity: 0.74;
   font-stretch: 112%;
   line-height: 1.25;
 }

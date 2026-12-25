@@ -1,30 +1,47 @@
 import { site } from "@/content/site";
 import { Toc } from "./Toc";
 import { Edge } from "@/components/ui/Edge";
-import { SignHead } from "@/components/ui/SignHead";
+import { HeroScene } from "@/components/ui/HeroScene";
+
+/** Each of the three pages opens in its own way. */
+const heroes = {
+  privacy: { kind: "eyes", hint: "Come close and they look away." },
+  terms: { kind: "dominoes", hint: "Push one. Each step leads to the next." },
+  refund: { kind: "boomerang", hint: "Press anywhere to throw it." },
+} as const;
 
 /** Shared layout of the Privacy, Terms and Refund pages. */
 export function LegalPage({
   title,
   lead,
-  sign,
+  page,
   children,
 }: {
   title: string;
   lead: string;
-  sign: string;
+  page: keyof typeof heroes;
   children: React.ReactNode;
 }) {
+  const { kind, hint } = heroes[page];
   return (
     <>
-      <SignHead sign={sign}>
-        <h1 className="title">
-          <span className="ml">
-            <span>{title}</span>
-          </span>
-        </h1>
-        <p className="lead">{lead}</p>
-      </SignHead>
+      <section className={`sec lh lh-${page}`} data-ground="deep" data-tone="deep" data-hero>
+        <HeroScene kind={kind} className="lh-scene" />
+        <div className="wrap">
+          <div className="lh-words" data-words>
+            {page === "refund" && <i className="lh-home" data-home />}
+            <h1 className="title">
+              <span className="ml">
+                <span>{title}</span>
+              </span>
+            </h1>
+            <p className="lead">{lead}</p>
+            <p className="small hint" aria-hidden>
+              {hint} <span data-count />
+            </p>
+          </div>
+        </div>
+      </section>
       <section className="sec" data-tone="plaster">
         <Edge />
         <div className="wrap lg">

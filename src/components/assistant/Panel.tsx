@@ -1,20 +1,23 @@
 "use client";
 import Link from "next/link";
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { answers, byId, firstQuestions, type Answer } from "@/content/answers";
 import { site, whatsappLink } from "@/content/site";
 import { build, find } from "@/lib/search";
 import { lockScroll, openTalk, prefersStill, track } from "@/lib/ui";
 import type { Mood } from "@/three/norm";
+import { climb, type From } from "./climb";
 
 /** One line of the conversation. */
 type Line = { n: number; who: "you" | "norm"; text: string; answer?: Answer | null };
 /**
+ * `from` is where Norm stood when he was called. The panel unfolds from there and closes back into it.
  * `seat` moves Norm's figure into the panel and `mood` sets what he does.
  */
 type Props = {
   open: boolean;
   live: boolean;
+  from: From;
   onClose: (focus?: boolean) => void;
   seat: (el: HTMLElement | null) => void;
   mood: (m: Mood) => void;
@@ -60,7 +63,7 @@ function Reach() {
 /**
  * Norm's answers. He finds prepared answers in the browser and sends nothing to a server or an AI.
  */
-export function Panel({ open, live, onClose, seat, mood }: Props) {
+export function Panel({ open, live, from, onClose, seat, mood }: Props) {
   const index = useMemo(() => build(answers), []);
   const [lines, setLines] = useState<Line[]>([]);
   const [chips, setChips] = useState<Answer[]>([]);
@@ -71,12 +74,44 @@ export function Panel({ open, live, onClose, seat, mood }: Props) {
   const input = useRef<HTMLInputElement>(null);
   const log = useRef<HTMLDivElement>(null);
   const chair = useRef<HTMLDivElement>(null);
+  const sheet = useRef<HTMLDivElement>(null);
   const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
 
-  // While open: Norm sits in the panel, Escape closes it, and on a phone the page behind stands still.
+  // The panel unfolds from the place where Norm stands. Set before the first picture is drawn.
+  useLayoutEffect(() => {
+    const el = sheet.current!,
+      r = el.getBoundingClientRect();
+    if (!open) return;
+    el.style.setProperty("--ox", `${Math.round(from.x - r.left)}px`);
+    el.style.setProperty("--oy", `${Math.round(from.y - r.top)}px`);
+  }, [open, from]);
+  // He jumps up from there, lands on the upper edge and the panel gives a little. Closing is the way back.
   useEffect(() => {
     if (!open) return;
-    seat(chair.current);
+    const el = chair.current!,
+      box = sheet.current!;
+    seat(el);
+    if (prefersStill()) return () => seat(null);
+    const up = climb(el, from),
+      dip = box.animate(
+        [{ translate: "0 0" }, { translate: "0 9px", offset: 0.35 }, { translate: "0 0" }],
+        { duration: 380, delay: 760, easing: "cubic-bezier(0.3, 0.7, 0.2, 1)" },
+      );
+    return () => {
+      up.cancel();
+      dip.cancel();
+      const down = climb(el, from, true);
+      down.onfinish = () => {
+        down.cancel();
+        // Called again before he was home: he is already on his way up.
+        if (box.closest<HTMLElement>(".ask")?.dataset.open !== "true") seat(null);
+      };
+    };
+  }, [open, live, from, seat]);
+
+  // While open: Escape closes it, and on a phone the page behind stands still.
+  useEffect(() => {
+    if (!open) return;
     const phone = window.matchMedia("(max-width: 759px)").matches;
     if (phone) lockScroll(true);
     else input.current?.focus({ preventScroll: true });
@@ -86,10 +121,9 @@ export function Panel({ open, live, onClose, seat, mood }: Props) {
     window.addEventListener("keydown", key);
     return () => {
       window.removeEventListener("keydown", key);
-      seat(null);
       if (phone && !document.querySelector("dialog[open]")) lockScroll(false);
     };
-  }, [open, live, seat, onClose]);
+  }, [open, onClose]);
   useEffect(() => () => clearTimeout(timer.current), []);
 
   /** Finds the answer to a question and shows it after a short pause. */
@@ -152,16 +186,13 @@ export function Panel({ open, live, onClose, seat, mood }: Props) {
       inert={!open}
       data-lenis-prevent
     >
-      <div className="ask-in">
+      <div className="ask-in" ref={sheet}>
         <header className="ask-top" data-small={lines.length > 0}>
           <div>
             <h2 id="ask-title" className="ask-title">
               {lines.length ? "Norm" : "Hello, I'm Norm"}
             </h2>
             <p className="small soft">Ask me about our services, prices and how we work.</p>
-          </div>
-          <div ref={chair} className="ask-seat" data-live={live}>
-            <img src="/norm/full.webp" alt="" width={640} height={655} />
           </div>
           <button
             type="button"
@@ -307,6 +338,9 @@ export function Panel({ open, live, onClose, seat, mood }: Props) {
           </button>
         </form>
         <p className="ask-foot small soft">Nothing you type here is saved.</p>
+      </div>
+      <div ref={chair} className="ask-seat" data-live={live} aria-hidden>
+        <img src="/norm/full.webp" alt="" width={640} height={655} />
       </div>
     </section>
   );

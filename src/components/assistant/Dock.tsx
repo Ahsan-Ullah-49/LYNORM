@@ -5,10 +5,12 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { whatsappLink } from "@/content/site";
 import { openTalk, prefersStill, track, watchTravel } from "@/lib/ui";
 import type { Mood, Norm, Place } from "@/three/norm";
+import type { From } from "./climb";
 import { findSpot, type Spot } from "./spot";
 
-/** The answers load on the first click, so they cost nothing before that. */
-const Panel = dynamic(() => import("./Panel").then((m) => m.Panel), { ssr: false });
+/** The answers load when a pointer comes near or on the first click, so they cost nothing before that. */
+const load = () => import("./Panel");
+const Panel = dynamic(() => load().then((m) => m.Panel), { ssr: false });
 
 /** Outline of the WhatsApp icon. */
 const WA =
@@ -17,11 +19,15 @@ const WA =
 /**
  * WhatsApp sits bottom right. The left side of the screen is Norm's wall: he slips behind it while the page
  * moves, and when it stops he leans around it with both hands on the edge, wherever he covers the least.
- * A pointer brings him out completely, a click opens the answers.
+ * A pointer brings him out completely. A click opens the answers: the panel unfolds from where he stands,
+ * and he jumps up and sits on its upper edge.
  */
 export function Dock() {
   const [open, setOpen] = useState(false);
   const [used, setUsed] = useState(false);
+  /** True while he is at the panel or on his way. His place at the wall is empty then. */
+  const [off, setOff] = useState(false);
+  const [from, setFrom] = useState<From>({ x: 60, y: 400, w: 220 });
   const [live, setLive] = useState(false);
   const [away, setAway] = useState(false);
   const [solid, setSolid] = useState(false);
@@ -42,7 +48,7 @@ export function Dock() {
     const nav = navigator as Navigator & { connection?: { saveData?: boolean } };
     if (nav.connection?.saveData) return;
     let gone = false;
-    const load = async () => {
+    const wake = async () => {
       try {
         const test = document.createElement("canvas").getContext("webgl2");
         const info = test?.getExtension("WEBGL_debug_renderer_info");
@@ -95,8 +101,8 @@ export function Dock() {
     };
     // On a slow computer the scene leaves no idle moment, so he comes after 1.5 seconds anyway.
     const id = setTimeout(() => {
-      if (window.requestIdleCallback) window.requestIdleCallback(load, { timeout: 1500 });
-      else load();
+      if (window.requestIdleCallback) window.requestIdleCallback(wake, { timeout: 1500 });
+      else wake();
     }, 2600);
     return () => {
       gone = true;
@@ -172,10 +178,10 @@ export function Dock() {
     };
   }, [path, live]);
   useEffect(() => {
-    if (open) return;
+    if (open || off) return;
     norm.current?.place(place === "peek" && near ? "out" : place);
     if (place === "peek" && near) norm.current?.mood("wave");
-  }, [place, near, open, live]);
+  }, [place, near, open, off, live]);
 
   // The dock steps aside while you scroll down and returns when the page stands still or goes up.
   // On a phone the two main buttons do its job at the top of the home page.
@@ -199,6 +205,9 @@ export function Dock() {
   }, [path]);
 
   const show = useCallback(() => {
+    const r = button.current!.getBoundingClientRect();
+    // His face at the wall is on the left part of his box.
+    setFrom({ x: r.left + r.width * 0.34, y: r.top + r.height * 0.52, w: r.width });
     setUsed(true);
     setOpen(true);
     track("assistant_open");
@@ -224,6 +233,7 @@ export function Dock() {
   const seat = useCallback(
     (el: HTMLElement | null) => {
       const to = el || home.current;
+      setOff(Boolean(el));
       if (solid && canvas.current && to) to.append(canvas.current);
       norm.current?.place(el ? "seat" : "hide");
       if (el) norm.current?.mood("wave");
@@ -268,7 +278,7 @@ export function Dock() {
         data-place={place}
         data-near={near}
         data-say={say}
-        data-open={open}
+        data-open={off}
         data-live={live}
         style={
           {
@@ -286,6 +296,7 @@ export function Dock() {
           else show();
         }}
         onPointerEnter={(e) => {
+          load();
           if (e.pointerType === "mouse") setNear(true);
         }}
         onPointerLeave={() => setNear(false)}
@@ -305,7 +316,16 @@ export function Dock() {
           <b>Hi, I&apos;m Norm.</b> Ask me anything
         </span>
       </button>
-      {used && <Panel open={open} live={live && solid} onClose={hide} seat={seat} mood={mood} />}
+      {used && (
+        <Panel
+          open={open}
+          live={live && solid}
+          from={from}
+          onClose={hide}
+          seat={seat}
+          mood={mood}
+        />
+      )}
     </section>
   );
 }

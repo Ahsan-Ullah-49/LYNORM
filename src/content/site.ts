@@ -80,7 +80,13 @@ export const hero = {
  * Websites we built, shown in the web section. The pictures are in public/live, named by key.
  * To change an address, change url. New pictures: node scripts/art/live-sites.mjs
  */
-export type LiveSite = { key: string; name: string; line: string; url: string };
+export type LiveSite = {
+  key: string;
+  name: string;
+  line: string;
+  url: string; /** Each tall picture of the site is saved in pieces, placed one under the other. */
+  parts: { wide: string[]; phone: string[] };
+};
 /** Real websites that can be opened from the work page. */
 export const liveSites: LiveSite[] = [
   {
@@ -88,12 +94,14 @@ export const liveSites: LiveSite[] = [
     name: "Diskoshaman TV",
     line: "Video and photography studio, Perth",
     url: "https://diskoshamantv.vercel.app",
+    parts: { wide: ["0", "1", "2"], phone: ["0", "1", "c2", "c3"] },
   },
   {
     key: "focus-tv",
     name: "Focus TV",
     line: "Film production company, Australia",
     url: "https://focustv.tv",
+    parts: { wide: ["0", "1", "2"], phone: ["0", "1", "b2"] },
   },
 ];
 

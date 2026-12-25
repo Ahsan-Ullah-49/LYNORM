@@ -1,6 +1,6 @@
 import { Color, Euler, Quaternion, Vector3 } from "three";
 import { ASK } from "@/lib/shapes";
-import { Flat } from "./flat";
+import { Flat, hull } from "./flat";
 
 /**
  * Small objects made of blocks. Each one has its own canvas inside its own box on the page,
@@ -118,25 +118,6 @@ const ORDER = (() => {
   }
   return n ? out : [];
 })();
-/** Outline around a set of points on a plane. */
-const hull = (pts: [number, number][]) => {
-  const p = [...pts].sort((a, b) => a[0] - b[0] || a[1] - b[1]);
-  const half = (l: [number, number][]) => {
-    const h: [number, number][] = [];
-    for (const q of l) {
-      while (h.length > 1) {
-        const [a, b] = [h[h.length - 2], h[h.length - 1]];
-        if ((b[0] - a[0]) * (q[1] - a[1]) - (b[1] - a[1]) * (q[0] - a[0]) > 0) break;
-        h.pop();
-      }
-      h.push(q);
-    }
-    h.pop();
-    return h;
-  };
-  return [...half(p), ...half([...p].reverse())];
-};
-
 /**
  * Draws one prop and keeps it moving while it is near the screen. Returns a function that removes
  * it.

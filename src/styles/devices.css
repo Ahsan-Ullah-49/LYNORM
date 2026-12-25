@@ -1,0 +1,226 @@
+/* The computer and the phone that show websites. Every size is a share of the device's own width, so a small one is an
+   exact copy of a large one. --open runs from 0 (closed, lowered) to 1. */
+.mac,
+.ios {
+  --open: 1;
+  container-type: inline-size;
+  width: 100%;
+}
+.dv-strip {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background: #0b0a0b;
+  color: #f1f3f4;
+  font-weight: 600;
+  line-height: 1;
+}
+.dv-strip svg {
+  fill: currentColor;
+}
+.dv-strip i {
+  position: absolute;
+  left: 50%;
+  background: #000;
+  transform: translateX(-50%);
+}
+.dv-strip i::after {
+  content: "";
+  position: absolute;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: radial-gradient(circle at 40% 38%, #31456b 0 16%, #10131d 46%, #07080c);
+}
+.dv-view {
+  position: relative;
+  overflow: hidden;
+  min-height: 0;
+  container-type: size;
+  background: #14110f;
+}
+
+/* MacBook */
+.mac-lid {
+  position: relative;
+  width: 78cqw;
+  margin-inline: auto;
+  padding: 0.95cqw 0.95cqw 1.2cqw;
+  border-radius: 2.3cqw 2.3cqw 0 0;
+  background: #060607;
+  box-shadow:
+    0 0 0 0.16cqw #2a2b2e,
+    0 0 0 0.36cqw #a4a9af;
+  transform: perspective(170cqw) rotateX(calc((1 - var(--open)) * -92deg));
+  transform-origin: 50% 100%;
+}
+.mac-screen {
+  display: grid;
+  grid-template-rows: 2.5cqw minmax(0, 1fr);
+  aspect-ratio: 16 / 10;
+  overflow: hidden;
+  border-radius: 1.25cqw 1.25cqw 0 0;
+}
+.mac .dv-strip {
+  padding-inline: 1.5cqw;
+  font-size: max(1.25cqw, 5px);
+}
+.mac .dv-strip svg {
+  height: 1.15cqw;
+  width: auto;
+}
+.mac .dv-strip i {
+  top: 0;
+  width: 11cqw;
+  height: 2.1cqw;
+  border-radius: 0 0 0.8cqw 0.8cqw;
+}
+.mac .dv-strip i::after {
+  left: 50%;
+  top: 0.55cqw;
+  width: 0.75cqw;
+  margin-left: -0.37cqw;
+}
+/* The lower half: the side with the keys, seen a little from above, and its front edge with the notch for the thumb */
+.mac-base {
+  position: relative;
+}
+.mac-base svg {
+  display: block;
+  width: 100%;
+  height: 15cqw;
+}
+.mac-deck {
+  fill: #c6cacf;
+}
+.mac-well {
+  fill: #8d9298;
+}
+.mac-keys {
+  fill: #17181a;
+}
+.mac-sound {
+  fill: none;
+  stroke: #7c8187;
+  stroke-width: 2.4;
+  stroke-dasharray: 1.6 1.8;
+}
+.mac-pad {
+  fill: #d6d9dd;
+  stroke: #a2a7ad;
+  stroke-width: 1.4;
+}
+.mac-base i {
+  position: relative;
+  display: block;
+  height: 1.9cqw;
+  border-radius: 0 0 1.7cqw 1.7cqw / 0 0 1.5cqw 1.5cqw;
+  background:
+    linear-gradient(90deg, rgb(20 22 26 / 0.4), transparent 2.4% 97.6%, rgb(20 22 26 / 0.4)),
+    linear-gradient(#f6f7f8, #c3c7cc 30%, #8a9097);
+}
+.mac-base i::before {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 0;
+  width: 13cqw;
+  height: 0.7cqw;
+  margin-left: -6.5cqw;
+  border-radius: 0 0 0.7cqw 0.7cqw;
+  background: linear-gradient(90deg, #7f858c, #aab0b6 14% 86%, #7f858c);
+}
+.mac-base i::after {
+  content: "";
+  position: absolute;
+  inset: 100% 3% auto;
+  height: 1.4cqw;
+  background: linear-gradient(rgb(28 3 8 / 0.4), transparent);
+  clip-path: polygon(0 0, 100% 0, 97% 100%, 3% 100%);
+}
+
+/* iPhone */
+.ios-body {
+  position: relative;
+  aspect-ratio: 71.9 / 149.6;
+  padding: 3.6cqw;
+  border-radius: 17.5cqw;
+  background: #050506;
+  box-shadow:
+    inset 0 0 0 0.5cqw #1b1c1f,
+    inset 0 0 0 1.5cqw #8d8983,
+    inset 0 0 0 1.9cqw #35332f;
+  transform: translateY(calc((1 - var(--open)) * 34%));
+}
+/* The buttons on both sides */
+.ios-body::before,
+.ios-body::after {
+  content: "";
+  position: absolute;
+  width: 0.9cqw;
+  background: #77736d;
+}
+.ios-body::before {
+  left: -0.8cqw;
+  top: 33cqw;
+  height: 45cqw;
+  clip-path: polygon(
+    0 0,
+    100% 0,
+    100% 16%,
+    0 16%,
+    0 32%,
+    100% 32%,
+    100% 60%,
+    0 60%,
+    0 70%,
+    100% 70%,
+    100% 100%,
+    0 100%
+  );
+}
+.ios-body::after {
+  right: -0.8cqw;
+  top: 50cqw;
+  height: 22cqw;
+}
+.ios-screen {
+  position: relative;
+  display: grid;
+  grid-template-rows: 13cqw minmax(0, 1fr);
+  height: 100%;
+  overflow: hidden;
+  border-radius: 14cqw;
+}
+.ios .dv-strip {
+  padding-inline: 11cqw 8cqw;
+  font-size: 4.3cqw;
+}
+.ios .dv-strip svg {
+  height: 3.1cqw;
+  width: auto;
+}
+.ios .dv-strip i {
+  top: 2.7cqw;
+  width: 29cqw;
+  height: 8.3cqw;
+  border-radius: 5cqw;
+}
+.ios .dv-strip i::after {
+  right: 2.4cqw;
+  top: 2.4cqw;
+  width: 3.4cqw;
+}
+/* The bar at the bottom of the screen */
+.ios-screen::after {
+  content: "";
+  position: absolute;
+  z-index: 3;
+  left: 32%;
+  right: 32%;
+  bottom: 2cqw;
+  height: 1.25cqw;
+  border-radius: 1cqw;
+  background: #f4f5f6;
+  mix-blend-mode: difference;
+}

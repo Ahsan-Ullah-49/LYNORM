@@ -1,14 +1,22 @@
 "use client";
 import { usePathname, useRouter } from "next/navigation";
-import { useEffect, useRef } from "react";
+import { type CSSProperties, useEffect, useRef } from "react";
+import { LETTERS } from "@/components/ui/Logo";
 import { prefersStill } from "@/lib/ui";
 
-/** Page change: a sheet with a 45 degree edge crosses the screen. */
+/** From the click until the screen may be uncovered, so the logo has time to come together. */
+const HOLD = 1240;
+
+/**
+ * Page change: sheets with a 45 degree edge cross the screen. While they cover it, the logo is put together from
+ * its pieces, and if the next page takes longer the pieces move apart and set again.
+ */
 export function Wipe() {
   const el = useRef<HTMLDivElement>(null);
   const router = useRouter();
   const path = usePathname();
   const busy = useRef(false);
+  const since = useRef(0);
   const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
 
   /** Moves the sheet away. */
@@ -26,8 +34,11 @@ export function Wipe() {
   useEffect(() => {
     if (!busy.current) return;
     window.dispatchEvent(new Event("lynorm:top"));
-    const id = requestAnimationFrame(() => requestAnimationFrame(uncover));
-    return () => cancelAnimationFrame(id);
+    clearTimeout(timer.current);
+    timer.current = setTimeout(
+      () => requestAnimationFrame(() => requestAnimationFrame(uncover)),
+      Math.max(0, since.current + HOLD - performance.now()),
+    );
   }, [path]);
 
   // Ordinary links inside the site cover the screen first. New tabs, downloads and marked links are left alone.
@@ -50,6 +61,7 @@ export function Wipe() {
       e.preventDefault();
       if (busy.current) return;
       busy.current = true;
+      since.current = performance.now();
       const to = url.pathname + url.search + url.hash;
       router.prefetch(to);
       el.current!.dataset.state = "in";
@@ -68,6 +80,26 @@ export function Wipe() {
     <div ref={el} className="wipe" data-state="idle" aria-hidden>
       <i />
       <i />
+      <i>
+        <span className="wipe-logo">
+          <span className="wipe-mark">
+            <b />
+            <b />
+            <b />
+          </span>
+          {LETTERS.map((l, i) => (
+            <span
+              key={l.mid}
+              className="wipe-letter"
+              style={{ "--i": i, "--x": l.from, "--w": l.to - l.from } as CSSProperties}
+            >
+              <svg viewBox={`${l.from} -1.2 ${l.to - l.from} 60.4`}>
+                <path d={l.d} fill="currentColor" />
+              </svg>
+            </span>
+          ))}
+        </span>
+      </i>
     </div>
   );
 }

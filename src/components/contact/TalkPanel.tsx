@@ -160,7 +160,7 @@ export function TalkPanel() {
               key={`${view}-${turn}`}
               topic={service?.name || ""}
               call={view === "call"}
-              note={view === "call" ? detail.note : undefined}
+              note={view === detail.view ? detail.note : undefined}
             />
           </>
         )}

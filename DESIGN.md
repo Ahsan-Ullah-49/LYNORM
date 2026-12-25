@@ -34,7 +34,7 @@ It answers the concern about the guidelines' story: the mark does not open and c
 | Build | No 3D. The live sites carry the scene, and the frame opens like a page being turned | Web development, with two real client sites at desktop and phone size |
 | Automate | No 3D. A chat beside a workflow of connected boxes. The scroll lights one box after another | AI automation, pinned while the steps play |
 | Create | Blocks grow in place as film rows above and below the picture, with a two-row sound wave under them | Video editing, with sound on request |
-| Middle of the page | A block wall with a growing staircase behind the process, two block people at one desk beside the team, a small block question mark beside the questions | Process, team, questions. Services, projects and reviews stay plain, so the eye can rest |
+| Middle of the page | A block wall behind the process that lies still until the pointer brings its blocks out, two block people at one desk beside the team, a small block question mark beside the questions | Process, team, questions. Services, projects and reviews stay plain, so the eye can rest |
 | Close | Field returns, square and calm. Stem drops, foot slides, wedge sets, then the three parts open a little under the pointer and return | "Don't hesitate. Talk to us any time." |
 
 ## 3. Color and themes

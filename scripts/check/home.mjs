@@ -129,7 +129,7 @@ if (part !== "2") {
   const loaded = () =>
     p
       .locator('.site[data-on="true"] img')
-      .evaluateAll((l) => l.length === 4 && l.every((i) => i.complete && i.naturalWidth > 0));
+      .evaluateAll((l) => l.length >= 4 && l.every((i) => i.complete && i.naturalWidth > 0));
   say(
     "Diskoshaman TV pictures, first in the row",
     await loaded(),
@@ -162,7 +162,10 @@ if (part !== "2") {
   say(
     "second example",
     ["Waiting for you", "Refund noted"].includes(await p.locator(".ai-status").textContent()) &&
-      (await p.locator(".ai-owner").isVisible()),
+      (await p
+        .locator('.ai-owner, .wf-owner, .wf-node[data-kind="you"][data-state="done"]')
+        .filter({ visible: true })
+        .count()) > 0,
     `${await p.locator(".ai-status").textContent()}, ${await p.locator(".ai-owner").count()}`,
   );
   await see(".ai", 1.8);

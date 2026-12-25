@@ -3,11 +3,12 @@ import Image from "next/image";
 import { type CSSProperties, type PointerEvent, useEffect, useRef, useState } from "react";
 import { Seal } from "@/components/ui/Seal";
 import type { Review } from "@/content/about";
+import { scrub } from "@/lib/scrub";
 import { prefersStill } from "@/lib/ui";
 
 const STAR = "M12 1.8l3.1 6.6 7.1.9-5.2 5 1.3 7.1L12 18l-6.3 3.4L7 14.3l-5.2-5 7.1-.9z";
-/** Time to read a card before the next one comes. */
-const REST = 6000;
+/** Time until the next card comes. A pointer on the card holds it for as long as someone reads. */
+const REST = 3000;
 
 /** Colors of the glass cards in turn. */
 const FACES = ["white", "sky", "maroon"];
@@ -48,7 +49,7 @@ function Face({ who }: { who: Review }) {
 
 /**
  * One review stands in front and its neighbours wait beside it, a little smaller. The row moves by
- * itself, by hand, with the arrows or with the marks below, and rests while someone reads.
+ * itself, once when it is reached, by hand, with the arrows or with the marks below, and rests while someone reads.
  */
 export function Reviews({ items }: { items: Review[] }) {
   const n = items.length;
@@ -88,6 +89,17 @@ export function Reviews({ items }: { items: Review[] }) {
     }, REST);
     return () => clearInterval(t);
   }, [auto, held, n, turn]);
+
+  // Whoever scrolls to the row sees the next card come in, one card each time the row is reached.
+  useEffect(() => {
+    if (!auto || n < 2) return;
+    let inside = true;
+    return scrub(stage.current!, "through", (p) => {
+      const now = p > 0.4 && p < 0.66;
+      if (now && !inside && !from.current) setTurn((v) => v + 1);
+      inside = now;
+    });
+  }, [auto, n]);
 
   /** Brings one card to the front, the shorter way round. */
   const show = (k: number) =>
@@ -150,7 +162,11 @@ export function Reviews({ items }: { items: Review[] }) {
                 data-away={Math.min(away, 3)}
                 aria-hidden={away !== 0}
                 style={{ "--place": place } as CSSProperties}
-                onPointerMove={(e) => e.pointerType === "mouse" && setHeld(away === 0)}
+                onPointerMove={(e) => {
+                  // Only a hand that moves holds the card, not a pointer the page scrolls under.
+                  if (e.pointerType === "mouse" && (e.movementX || e.movementY))
+                    setHeld(away === 0);
+                }}
                 onPointerLeave={(e) => e.pointerType === "mouse" && setHeld(false)}
                 onClick={() => !dragged.current && away && show(k)}
               >

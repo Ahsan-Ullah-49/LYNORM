@@ -1,5 +1,5 @@
 "use client";
-import { useEffect, useRef, useState } from "react";
+import { type CSSProperties, useEffect, useRef, useState } from "react";
 import { scrub } from "@/lib/scrub";
 import { prefersStill, scrollToY } from "@/lib/ui";
 
@@ -12,6 +12,7 @@ const cases = [
   {
     name: "A booking",
     asks: false,
+    clock: ["02:14", "02:14", "02:14", "02:14", "02:15"],
     nodes: [
       ["WhatsApp", "New message"],
       ["AI assistant", "Reads it"],
@@ -63,11 +64,17 @@ const cases = [
       },
       { at: 2, title: "Your calendar", tags: ["M", "T", "W", "T", "F", "S", "S"], hit: [4, 5, 6] },
     ],
+    // Shown on the board only. The chat already says it on a phone.
+    more: [
+      { at: 3, title: "Your rules", tags: ["Room is free", "Dog under 10 kg"], hit: [0, 1] },
+      { at: 4, title: "For you, in the morning", tags: ["Garden room held until noon"], hit: [] },
+    ],
     owner: "",
   },
   {
     name: "A refund",
     asks: true,
+    clock: ["09:02", "09:02", "09:02", "09:04", "09:06"],
     nodes: [
       ["Store inbox", "New message"],
       ["AI assistant", "Reads it"],
@@ -111,31 +118,56 @@ const cases = [
         hit: [] as number[],
       },
     ],
+    more: [
+      { at: 2, title: "The order", tags: ["Came this week", "Damage covered"], hit: [1] },
+      { at: 4, title: "In your sheet", tags: ["Refund noted"], hit: [] },
+    ],
     owner: "Refund for a cracked jar",
   },
 ];
 
-/* Middle of every box and the cables between them. Order: start, assistant, tool, rules, reply, you. */
-const WIDE = {
-  w: 640,
-  h: 440,
+/*
+ * The canvas, 860 by 320, laid out like a workflow in n8n: a trigger, the AI agent with its model, memory and tool
+ * below it, a switch with two ways out, and the owner. Middle of every box. Order: trigger, agent, tool, rules, reply, you.
+ */
+const BOARD = {
+  w: 860,
+  h: 320,
   at: [
-    [92, 62],
-    [320, 62],
-    [548, 62],
-    [548, 226],
-    [92, 226],
-    [320, 378],
+    [58, 84],
+    [272, 84],
+    [366, 238],
+    [500, 84],
+    [802, 84],
+    [660, 224],
+  ],
+  /** Model and memory. They help the agent and never hold the message. */
+  help: [
+    { name: "Chat model", at: [178, 238] },
+    { name: "Memory", at: [272, 238] },
   ],
   lines: [
-    "M178 62H234",
-    "M406 62H462",
-    "M548 97V191",
-    "M462 226H178",
-    "M548 261V358L528 378H406",
-    "M234 378H112L92 358V261",
+    "M96 84C130 84 138 84 172 84",
+    "M208 122C208 168 178 160 178 208",
+    "M272 122V208",
+    "M336 122C336 168 366 160 366 208",
+    "M372 84C408 84 424 84 462 84",
+    "M538 70C620 70 690 84 764 84",
+    "M538 98C590 98 566 224 622 224",
+    "M698 224C752 224 712 96 764 88",
   ],
 };
+/** Lines the message takes from step to step. A minus means backwards: the agent gets its answer from the tool. */
+const WAYS = {
+  alone: [["0"], ["3"], ["-3", "4"], ["5"]],
+  asks: [["0"], ["3"], ["-3", "4", "6"], ["7"]],
+};
+/** What stands on the lines once something has passed. */
+const LABELS = [
+  { line: 0, at: [134, 72] },
+  { line: 4, at: [417, 72] },
+];
+
 /** Icons of the stops, drawn for this site. */
 const ICON = [
   <path key="0" d="M3 4h18v13H11l-6 4v-4H3z" />,
@@ -146,8 +178,25 @@ const ICON = [
   <path key="5" d="M12 2a5 5 0 1 1 0 10 5 5 0 0 1 0-10zM3 22v-5l4-4h10l4 4v5z" />,
 ];
 
+/** Chat model and memory */
+const HELP = [
+  <path
+    key="m"
+    d="M12 1l9.5 5.500v11L12 23l-9.5-5.500v-11zM12 5.500L6.5 8.700v6.600l5.5 3.2 5.5-3.200V8.700z"
+    fillRule="evenodd"
+  />,
+  <path
+    key="s"
+    d="M4 3h16v5H4zM4 9.500h16v5H4zM4 16h16v5H4zM6.5 4.800v1.400h1.500V4.800zM6.5 11.300v1.400h1.500v-1.400zM6.5 17.800v1.400h1.500v-1.400z"
+    fillRule="evenodd"
+  />,
+];
+
 /** Example only. Scrolling carries one message through a real automation; every box can also be opened by hand. */
 export function FlowDemo() {
+  const cube = useRef<HTMLElement>(null);
+  const map = useRef<HTMLDivElement>(null);
+  const was = useRef({ which: 0, step: 0 });
   const [which, setWhich] = useState(0);
   const [step, setStep] = useState(0);
   const root = useRef<HTMLDivElement>(null);
@@ -166,6 +215,58 @@ export function FlowDemo() {
       setStep(Math.min(4, Math.max(0, Math.floor((pinned ? p : p * 1.5 - 0.3) * 5)))),
     );
   }, []);
+
+  // The message itself travels along the lines from box to box.
+  useEffect(() => {
+    const from = was.current.which === which ? was.current.step : 0,
+      way = c.asks ? WAYS.asks : WAYS.alone,
+      lines = [...map.current!.querySelectorAll<SVGPathElement>(".wf-line path:first-child")],
+      dot = cube.current!;
+    was.current = { which, step };
+    /** Points along one line, in the units of the canvas */
+    const trace = (k: string) => {
+      const l = lines[Math.abs(Number(k))],
+        long = l.getTotalLength(),
+        pts = Array.from({ length: 13 }, (_, i) => l.getPointAtLength((long * i) / 12));
+      return k.startsWith("-") ? pts.reverse() : pts;
+    };
+    if (prefersStill() || step === from) {
+      dot.style.opacity = "0";
+      return;
+    }
+    const legs = way.slice(Math.min(from, step), Math.max(from, step)).flatMap((l) => l.map(trace)),
+      pts = step > from ? legs.flat() : legs.flat().reverse();
+    let sum = 0;
+    const far = pts.map(
+      (p, i) => (sum += i ? Math.hypot(p.x - pts[i - 1].x, p.y - pts[i - 1].y) : 0),
+    );
+    const run = dot.animate(
+      pts.map((p, i) => ({
+        transform: `translate(${p.x / 8.6}cqw, ${p.y / 8.6}cqw)`,
+        opacity: i && i < pts.length - 1 ? 1 : 0,
+        offset: far[i] / sum,
+      })),
+      { duration: Math.min(1700, 560 + sum * 1.8), easing: "cubic-bezier(0.5, 0, 0.3, 1)" },
+    );
+    return () => run.cancel();
+  }, [c, which, step]);
+
+  /** Runs the whole example from the first box to the last, like the button in a workflow tool. */
+  const timers = useRef<ReturnType<typeof setTimeout>[]>([]);
+  const halt = () => timers.current.splice(0).forEach(clearTimeout);
+  useEffect(() => {
+    window.addEventListener("wheel", halt, { passive: true });
+    window.addEventListener("touchstart", halt, { passive: true });
+    return () => {
+      halt();
+      window.removeEventListener("wheel", halt);
+      window.removeEventListener("touchstart", halt);
+    };
+  }, []);
+  const execute = () => {
+    halt();
+    timers.current = [0, 1, 2, 3, 4].map((i) => setTimeout(() => open(i), i ? 900 + i * 1700 : 0));
+  };
 
   const open = (i: number) => {
     const el = root.current!,
@@ -201,7 +302,8 @@ export function FlowDemo() {
           : step > i
             ? "done"
             : "wait";
-  const from = [1, 2, 3, c.asks ? 9 : 4, c.asks ? 3 : 9, c.asks ? 4 : 9];
+  /** At which step each line carries the message. 9 means never in this example. */
+  const from = [1, 1, 1, 2, 3, c.asks ? 9 : 4, c.asks ? 3 : 9, c.asks ? 4 : 9];
   const cable = (i: number) =>
     from[i] === 9 ? "off" : step === from[i] ? "on" : step > from[i] ? "done" : "wait";
   const icon = (i: number) => (
@@ -236,6 +338,7 @@ export function FlowDemo() {
           </div>
         </div>
         <div className="ai-chat slab">
+          <i className="ai-hang" aria-hidden />
           <div className="ai-who">
             <span className="ai-face">
               <img src="/norm/bust.webp" alt="" width={88} height={97} loading="lazy" />
@@ -283,12 +386,29 @@ export function FlowDemo() {
               <i />
             </p>
           </div>
-        </div>
-        <div className="wf">
-          <p className="wf-bar" data-state={says}>
-            <b>{c.name === "A booking" ? "Booking workflow" : "Refund workflow"}</b>
-            <span>{says}</span>
+          <p className="ai-type" aria-hidden>
+            <span>Message</span>
+            <i>
+              <svg viewBox="0 0 24 24" fill="currentColor">
+                {ICON[4]}
+              </svg>
+            </i>
           </p>
+        </div>
+        <div className="wf slab">
+          <div className="wf-top">
+            <p className="wf-clock" role="img" aria-label={c.clock[step]}>
+              {[...c.clock[step]].map((n, i) => (
+                <span key={i} aria-hidden>
+                  <span key={n}>{n}</span>
+                </span>
+              ))}
+            </p>
+            <p className="wf-bar" data-state={says}>
+              <b>{c.name === "A booking" ? "Booking workflow" : "Refund workflow"}</b>
+              <span>{says}</span>
+            </p>
+          </div>
           <ol className="wf-rail" style={{ "--at": step / 4 } as React.CSSProperties}>
             {(c.asks ? [0, 1, 2, 5, 4] : [0, 1, 2, 3, 4]).map((n, k) => (
               <li key={n}>
@@ -305,71 +425,158 @@ export function FlowDemo() {
               </li>
             ))}
           </ol>
-          {[WIDE].map((g) => (
-            <div
-              key="wide"
-              className="wf-map"
-              style={{ aspectRatio: `${g.w} / ${g.h}` }}
-              role="group"
-              aria-label="Steps of the workflow"
+          <div className="wf-map" role="group" aria-label="Steps of the workflow" ref={map}>
+            <svg viewBox={`0 0 ${BOARD.w} ${BOARD.h}`} aria-hidden>
+              {BOARD.lines.map((d, i) => (
+                <g key={i} className="wf-line" data-state={cable(i)} data-help={i > 0 && i < 4}>
+                  <path d={d} />
+                  <path d={d} pathLength={1} />
+                </g>
+              ))}
+              {/* The way in and the way out of every box */}
+              <path
+                className="wf-ports"
+                d="M96 84h.01M172 84h.01M372 84h.01M462 84h.01M538 70h.01M538 98h.01M764 84h.01M622 224h.01M698 224h.01"
+              />
+              <path
+                className="wf-plugs"
+                d="M208 116l7 7-7 7-7-7zM272 116l7 7-7 7-7-7zM336 116l7 7-7 7-7-7z"
+              />
+            </svg>
+            <i className="wf-cube" ref={cube} aria-hidden />
+            {LABELS.map((l) => (
+              <span
+                key={l.line}
+                className="wf-count"
+                style={{
+                  left: `${(l.at[0] / BOARD.w) * 100}%`,
+                  top: `${(l.at[1] / BOARD.h) * 100}%`,
+                }}
+                data-show={["on", "done"].includes(cable(l.line))}
+                aria-hidden
+              >
+                1 item
+              </span>
+            ))}
+            <span
+              className="wf-say"
+              style={{ left: "70%", top: "17%" }}
+              data-on={!c.asks && step === 4}
             >
-              <svg viewBox={`0 0 ${g.w} ${g.h}`} aria-hidden>
-                {g.lines.map((d, i) => (
-                  <g key={i} className="wf-line" data-state={cable(i)}>
-                    <path d={d} />
-                    <path d={d} pathLength={1} />
-                    <path d={d} pathLength={1} />
-                  </g>
-                ))}
-              </svg>
-              <>
-                <span
-                  className="wf-say"
-                  style={{ left: "50%", top: "51.4%" }}
-                  data-on={!c.asks && step === 4}
-                >
-                  Yes
+              Yes
+            </span>
+            <span
+              className="wf-say"
+              style={{ left: "74%", top: "38%" }}
+              data-on={c.asks && step >= 3}
+            >
+              Ask first
+            </span>
+            {BOARD.help.map((h, i) => (
+              <span
+                key={h.name}
+                className="wf-help"
+                data-state={step > 0 ? "done" : "wait"}
+                style={{
+                  left: `${(h.at[0] / BOARD.w) * 100}%`,
+                  top: `${(h.at[1] / BOARD.h) * 100}%`,
+                }}
+              >
+                <span className="wf-box">
+                  <span className="wf-icon" data-icon={i ? "memory" : "model"}>
+                    <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden>
+                      {HELP[i]}
+                    </svg>
+                  </span>
                 </span>
-                <span
-                  className="wf-say"
-                  style={{ left: "85.6%", top: "71%" }}
-                  data-on={c.asks && step >= 3}
-                >
-                  Ask first
-                </span>
-              </>
-              {c.nodes.map(([name, text], i) => (
-                <button
-                  key={i}
-                  type="button"
-                  className="wf-node"
-                  data-state={node(i)}
-                  style={{
-                    left: `${(g.at[i][0] / g.w) * 100}%`,
-                    top: `${(g.at[i][1] / g.h) * 100}%`,
-                  }}
-                  aria-label={`${name}. ${text}`}
-                  aria-current={node(i) === "on" ? "step" : undefined}
-                  disabled={node(i) === "off"}
-                  onClick={() => open(i === 5 ? 3 : i)}
-                >
+                <b>{h.name}</b>
+              </span>
+            ))}
+            {c.nodes.map(([name, text], i) => (
+              <button
+                key={i}
+                type="button"
+                className="wf-node"
+                data-kind={["start", "agent", "tool", "switch", "reply", "you"][i]}
+                data-state={node(i)}
+                style={{
+                  left: `${(BOARD.at[i][0] / BOARD.w) * 100}%`,
+                  top: `${(BOARD.at[i][1] / BOARD.h) * 100}%`,
+                }}
+                aria-label={`${name}. ${text}`}
+                aria-current={node(i) === "on" ? "step" : undefined}
+                disabled={node(i) === "off"}
+                onClick={() => open(i === 5 ? 3 : i)}
+              >
+                <span className="wf-box">
                   {icon(i)}
+                  {i === 1 && (
+                    <span className="wf-text">
+                      <b>{name}</b>
+                      <span>
+                        {step === 2 ? "Uses the " + c.nodes[2][0].toLowerCase() : "Tools agent"}
+                      </span>
+                    </span>
+                  )}
+                </span>
+                <svg className="wf-ok" viewBox="0 0 16 16" aria-hidden>
+                  <path d="M3 8.4l3.3 3.3L13 5" />
+                </svg>
+                {i !== 1 && (
                   <span className="wf-text">
                     <b>{name}</b>
                     <span>{text}</span>
                   </span>
-                </button>
-              ))}
-            </div>
-          ))}
-          <ol className="ai-steps">
-            {c.steps.map((s, i) => (
-              <li key={i} data-on={i === step} data-past={i < step}>
-                <b>{s.name}</b>
-                <span>{s.text}</span>
-              </li>
+                )}
+              </button>
             ))}
-          </ol>
+            {[...c.did, ...c.more].map((d) => (
+              <div
+                key={which + d.title}
+                className="wf-find"
+                data-kind={d.hit.length > 2 ? "days" : "tags"}
+                data-show={step === d.at}
+              >
+                <b>{d.title}</b>
+                <ul>
+                  {d.tags.map((t, i) => (
+                    <li
+                      key={i}
+                      data-hit={(d.hit as number[]).includes(i)}
+                      style={{ "--i": i } as CSSProperties}
+                    >
+                      {t}
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            ))}
+            {c.owner && (
+              <p className="wf-find wf-owner" data-show={step === 3}>
+                <span>
+                  <b>On your phone</b>
+                  {c.owner}
+                </span>
+                <i>Approve</i>
+              </p>
+            )}
+          </div>
+          <div className="wf-foot">
+            <ol className="ai-steps">
+              {c.steps.map((s, i) => (
+                <li key={i} data-on={i === step} data-past={i < step}>
+                  <b>{s.name}</b>
+                  <span>{s.text}</span>
+                </li>
+              ))}
+            </ol>
+            <button type="button" className="wf-run" onClick={execute}>
+              <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden>
+                <path d="M6 3l14 9-14 9z" />
+              </svg>
+              Execute workflow
+            </button>
+          </div>
         </div>
       </div>
     </div>

@@ -1,0 +1,452 @@
+/* Page openings. Every page opens in its own way: connectors to push around (About), pictures that fall and can be
+   thrown (Work), tiles that turn (projects), words built from blocks (Contact), eyes that look away (Privacy),
+   a row of stones (Terms), a boomerang (Refunds) and a block that ran away (404). The scenes are in src/heroes. */
+.hs canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.hint {
+  color: var(--soft);
+}
+/* These openings use the whole first screen, so the next section only shows its blocks once the page moves. */
+[data-hero] + .sec > .edge i {
+  transform: scaleY(
+    calc(var(--h) * clamp(0, (var(--p, 1) - 0.29) * 9, 1) * (1 - var(--p, 1)) * 1.4)
+  );
+}
+@media (prefers-reduced-motion: reduce), (scripting: none) {
+  .hint {
+    display: none;
+  }
+}
+
+/* About: a short line of words and one large box */
+.ah {
+  padding-block: calc(var(--header) + 22px) 26px;
+}
+.ah-in {
+  display: grid;
+  grid-template-rows: auto auto minmax(0, 1fr) auto;
+  gap: 14px;
+  min-height: calc(100svh - var(--header) - 48px);
+}
+.ah .title {
+  font-size: clamp(36px, 10.4vw, 72px);
+}
+.ah-box {
+  --cut: clamp(26px, 4vw, 58px);
+  position: relative;
+  overflow: hidden;
+  min-height: 380px;
+  background: var(--jk, #25050c);
+  touch-action: pan-y;
+  cursor: grab;
+}
+.ah-box canvas {
+  position: absolute;
+  inset: 0;
+}
+/* Two corners are cut by covering them. A clip would be worked out again for every frame. */
+.ah-box::before,
+.ah-box::after {
+  content: "";
+  position: absolute;
+  z-index: 1;
+  width: var(--cut);
+  height: var(--cut);
+  background: var(--bg);
+  pointer-events: none;
+}
+.ah-box::before {
+  right: -1px;
+  top: -1px;
+  clip-path: polygon(0 0, 100% 0, 100% 100%);
+}
+.ah-box::after {
+  left: -1px;
+  bottom: -1px;
+  clip-path: polygon(0 0, 100% 100%, 0 100%);
+}
+/* A new color opens from the pressed point, on its corner like everything here */
+.ah-box > i {
+  position: absolute;
+  inset: 0;
+  animation: ground 900ms var(--ease-set) both;
+}
+@keyframes ground {
+  from {
+    clip-path: polygon(var(--x) var(--y), var(--x) var(--y), var(--x) var(--y), var(--x) var(--y));
+  }
+  to {
+    clip-path: polygon(
+      var(--x) calc(var(--y) - 260vmax),
+      calc(var(--x) + 260vmax) var(--y),
+      var(--x) calc(var(--y) + 260vmax),
+      calc(var(--x) - 260vmax) var(--y)
+    );
+  }
+}
+.ah-hint {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.ah-hint i {
+  flex: none;
+  width: 11px;
+  height: 11px;
+  background: var(--color-signal);
+  clip-path: polygon(100% 0, 100% 100%, 0 100%);
+}
+@media (prefers-reduced-motion: reduce), (scripting: none) {
+  .ah-hint {
+    display: none;
+  }
+}
+@media (min-width: 900px) {
+  .ah-in {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 23em);
+    grid-template-rows: auto minmax(0, 1fr) auto;
+    align-items: end;
+    column-gap: 48px;
+    row-gap: 20px;
+  }
+  .ah .title {
+    font-size: clamp(44px, min(5.4vw, 10.6svh), 100px);
+    white-space: nowrap;
+  }
+  .ah .lead {
+    font-size: 17px;
+    line-height: 1.42;
+  }
+  .ah-box,
+  .ah-hint {
+    grid-column: 1 / -1;
+  }
+  .ah-box {
+    align-self: stretch;
+  }
+}
+
+/* Work: pictures fall in, bounce off the words and pile up */
+.wo {
+  height: 100svh;
+  min-height: 560px;
+  padding: 0;
+  overflow: clip;
+  touch-action: pan-y;
+}
+.wo-words {
+  position: relative;
+  pointer-events: none;
+  padding-top: calc(var(--header) + 18px);
+  display: grid;
+  gap: 14px;
+}
+.wo-title {
+  font-weight: 850;
+  font-stretch: 125%;
+  font-size: clamp(64px, min(21vw, 15svh), 230px);
+  line-height: 0.86;
+  letter-spacing: -0.035em;
+}
+.wo-words .lead {
+  max-width: 17em;
+}
+.pile {
+  position: absolute;
+  inset: 0;
+}
+.pile-card {
+  position: absolute;
+  left: 0;
+  top: 0;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+  touch-action: pan-y;
+  cursor: grab;
+  will-change: transform;
+  background: #14050a;
+  outline: 3px solid #14050a;
+}
+.pile[data-held] .pile-card {
+  cursor: grabbing;
+}
+.pile-card img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  pointer-events: none;
+}
+@media (scripting: enabled) {
+  .pile:not([data-live]) {
+    visibility: hidden;
+  }
+}
+@media (scripting: none) {
+  .pile {
+    inset: auto 0 0;
+    display: flex;
+    align-items: end;
+  }
+  .pile-card {
+    position: static;
+    flex: 1;
+  }
+}
+@media (min-width: 900px) {
+  .wo-words {
+    padding-top: calc(var(--header) + 3svh);
+    gap: 22px;
+  }
+  .wo-title {
+    font-size: clamp(90px, min(12.6vw, 27svh), 250px);
+  }
+}
+
+/* One project: the picture is a wall of tiles that turn over */
+.pj-in {
+  position: relative;
+}
+.flips,
+.flips canvas,
+.pj-in .flip-back {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.pj-in .flip-back {
+  object-fit: cover;
+  opacity: 0;
+  pointer-events: none;
+}
+.flips canvas {
+  visibility: hidden;
+  cursor: pointer;
+  touch-action: pan-y;
+}
+.flips[data-live] canvas {
+  visibility: visible;
+}
+
+/* Contact: a wall that builds what the visitor types */
+.ch {
+  display: grid;
+  grid-template-rows: minmax(0, 1fr) auto;
+  min-height: 100svh;
+  padding-block: var(--header) 40px;
+  overflow: clip;
+}
+.ch-wall {
+  position: relative;
+  min-height: 200px;
+}
+.ch-wall canvas {
+  position: absolute;
+  inset: 0;
+}
+.ch-in {
+  position: relative;
+  display: grid;
+  gap: 26px;
+}
+.ch-in > div {
+  display: grid;
+  gap: 12px;
+}
+.ch .title {
+  font-size: clamp(34px, 9.6vw, 56px);
+}
+.sayit {
+  display: grid;
+  gap: 8px;
+}
+.sayit label {
+  color: var(--soft);
+  font-size: 15px;
+}
+.sayit-row {
+  display: grid;
+  border: 2px solid var(--fg);
+  transition: border-color var(--quick) linear;
+}
+.sayit-row:focus-within {
+  border-color: var(--color-signal);
+}
+.sayit input {
+  min-width: 0;
+  min-height: 60px;
+  padding: 0 18px;
+  background: transparent;
+  border: 0;
+  outline: none;
+  font-size: clamp(18px, 1.7vw, 24px);
+  font-weight: 650;
+}
+.sayit input::placeholder {
+  color: var(--soft);
+  opacity: 1;
+  font-weight: 450;
+}
+.sayit .btn {
+  min-height: 60px;
+  border-radius: 0;
+}
+@media (min-width: 600px) {
+  .sayit-row {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+}
+/* The WhatsApp button stands in the corner. The field ends above it until the screen is wide enough for both. */
+@media (max-width: 1499px) {
+  .ch {
+    padding-bottom: 100px;
+  }
+}
+@media (min-width: 900px) {
+  .ch-in {
+    grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
+    align-items: end;
+    gap: 64px;
+  }
+  .ch .title {
+    font-size: clamp(40px, min(4.6vw, 8svh), 84px);
+  }
+}
+
+/* Privacy, Terms and Refunds */
+.lh {
+  min-height: min(100svh, 980px);
+  padding: 0;
+  overflow: clip;
+  touch-action: pan-y;
+}
+.lh-scene {
+  position: absolute;
+  inset: 0;
+}
+.lh > .wrap {
+  position: relative;
+  min-height: inherit;
+  display: grid;
+  pointer-events: none;
+}
+.lh-words {
+  display: grid;
+  gap: 14px;
+  justify-items: start;
+}
+.lh .title {
+  font-size: clamp(54px, 15vw, 190px);
+  line-height: 0.9;
+}
+/* Privacy: the words stand in a free place of the wall */
+.lh-privacy .lh-words {
+  align-self: end;
+  justify-self: start;
+  padding-block: 18px 56px;
+}
+.lh-privacy .title {
+  font-size: clamp(50px, min(12vw, 21svh), 168px);
+}
+/* Terms: words above, the row of stones below */
+.lh-terms .lh-words {
+  align-self: start;
+  padding-top: calc(var(--header) + 22px);
+}
+@media (min-width: 900px) {
+  .lh-terms .lh-words {
+    grid-template-columns: auto minmax(0, 24em);
+    column-gap: 64px;
+    align-items: end;
+    padding-top: calc(var(--header) + 3svh);
+  }
+  .lh-terms .title {
+    grid-row: 1 / 3;
+    font-size: clamp(80px, min(12vw, 24svh), 190px);
+  }
+  .lh-terms .hint {
+    align-self: start;
+  }
+}
+/* Refunds: a very large word, the boomerang passes behind it and in front of it */
+.lh-refund .lh-words {
+  align-self: center;
+  justify-self: center;
+  justify-items: center;
+  text-align: center;
+  padding-top: calc(var(--header) + 10px);
+}
+.lh-refund .title {
+  font-size: clamp(60px, min(17.5vw, 34svh), 300px);
+  white-space: nowrap;
+}
+.lh-home {
+  display: block;
+  width: 100px;
+  height: clamp(110px, 22svh, 220px);
+}
+.lh-refund .lh-scene[data-front="true"] {
+  z-index: 1;
+}
+.lh-refund .lh-scene {
+  pointer-events: none;
+}
+
+/* 404: words in the middle, the floor below them up to the horizon */
+.nf {
+  min-height: 100svh;
+  padding: 0;
+  overflow: clip;
+  touch-action: pan-y;
+}
+.nf-floor {
+  position: absolute;
+  inset: 0;
+}
+.nf-in {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  gap: 16px;
+  padding-top: calc(var(--header) + 5svh);
+  text-align: center;
+  pointer-events: none;
+}
+.nf-in a,
+.nf-in button {
+  pointer-events: auto;
+}
+.nf .title {
+  font-size: clamp(36px, min(5.6vw, 10svh), 96px);
+}
+.nf .hint {
+  min-height: 1.5em;
+}
+
+@media (min-width: 1080px) {
+  .sec.pj-head {
+    padding-top: calc(var(--header) + 40px);
+  }
+}
+
+@media (max-width: 899px) {
+  .lh-words {
+    justify-items: center;
+    text-align: center;
+  }
+  .lh-privacy .lh-words {
+    justify-self: center;
+  }
+  .ah-hint {
+    justify-content: flex-start;
+    padding-right: 72px;
+  }
+  .ah-hint i:last-child {
+    display: none;
+  }
+}

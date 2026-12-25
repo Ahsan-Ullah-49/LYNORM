@@ -195,7 +195,7 @@ export const services: Service[] = [
     title: "Edits made to be watched to the end",
     line: "Reels, podcasts, ads and long videos that people watch to the end.",
     intro:
-      "Send us the raw files. We cut what drags, fix the sound and color, add captions and export it for every place you post.",
+      "Send us the raw files and tell us the style you want, or just show us a video you like. We cut what drags, fix the sound and color, and set the pace and captions to your taste. You get it ready for every place you post.",
     seoTitle: "Video Editing Services for Reels, YouTube and Ads",
     metaDescription:
       "Reels, YouTube videos, podcasts, ads and cinematic edits. LYNORM cuts, colors, captions and delivers your video in every size you need.",

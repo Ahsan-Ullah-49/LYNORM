@@ -528,37 +528,129 @@ html[data-theme="light"] .tt-half {
   overflow: hidden;
   visibility: hidden;
 }
-.wipe i {
+.wipe > i {
+  --rim: 0px;
   position: absolute;
   top: 0;
   height: 100%;
-  left: -100vh;
-  width: calc(100vw + 200vh);
+  left: calc(-100vh - var(--rim));
+  width: calc(100vw + 200vh + var(--rim) * 2);
   clip-path: polygon(100vh 0, 100% 0, calc(100% - 100vh) 100%, 0 100%);
   transform: translateX(-101%);
 }
-.wipe i:first-child {
+.wipe > i:nth-child(1) {
   background: #f24424;
 }
-.wipe i:last-child {
+/* The same sheet as the last one and a little wider, so it shows as a thin strip on both edges */
+.wipe > i:nth-child(2) {
+  --rim: clamp(10px, 1.5vw, 24px);
+  background: #cfe3f2;
+}
+.wipe > i:nth-child(3) {
   background: #3b0a16;
+  color: #cfe3f2;
+  display: grid;
+  place-items: center;
 }
 .wipe[data-state="in"],
 .wipe[data-state="out"] {
   visibility: visible;
   pointer-events: auto;
 }
-.wipe[data-state="in"] i {
+.wipe[data-state="in"] > i {
   animation: w-in 420ms var(--ease-set) both;
 }
-.wipe[data-state="in"] i:first-child {
+.wipe[data-state="in"] > i:nth-child(1) {
   animation-duration: 340ms;
 }
-.wipe[data-state="out"] i {
+.wipe[data-state="out"] > i {
   animation: w-out 520ms var(--ease-set) both;
 }
-.wipe[data-state="out"] i:first-child {
+.wipe[data-state="out"] > i:nth-child(1) {
   animation-delay: 80ms;
+}
+/* The logo of the page change. 565.76 by 104 like the logo file, --u is one unit of it. */
+.wipe-logo {
+  --u: calc(min(72vw, 460px) / 566);
+  position: relative;
+  width: calc(566 * var(--u));
+  height: calc(104 * var(--u));
+  visibility: hidden;
+}
+.wipe:is([data-state="in"], [data-state="out"]) .wipe-logo {
+  visibility: visible;
+}
+.wipe-mark {
+  position: absolute;
+  left: calc(2 * var(--u));
+  top: calc(2 * var(--u));
+  width: calc(100 * var(--u));
+  height: calc(100 * var(--u));
+}
+.wipe-mark b {
+  position: absolute;
+  inset: 0;
+  background: currentColor;
+}
+/* The upright falls, the foot comes from the right, the triangle slides in along 45 degrees */
+.wipe-mark b:nth-child(1) {
+  --fx: 0vmax;
+  --fy: -62vmax;
+  clip-path: polygon(0 0, 26% 0, 26% 70.46%, 0 96.46%);
+}
+.wipe-mark b:nth-child(2) {
+  --fx: 78vmax;
+  --fy: 0vmax;
+  --wait: 110ms;
+  clip-path: polygon(29.54% 74%, 100% 74%, 100% 100%, 3.54% 100%);
+}
+.wipe-mark b:nth-child(3) {
+  --fx: 66vmax;
+  --fy: -66vmax;
+  --wait: 220ms;
+  background: #f24424;
+  clip-path: polygon(33% 67%, 100% 67%, 100% 0);
+}
+.wipe:is([data-state="in"], [data-state="out"]) .wipe-mark b {
+  animation: w-piece 560ms calc(270ms + var(--wait, 0ms)) var(--ease-drop) both;
+}
+/* Still loading: the pieces move apart a little and set again. */
+.wipe[data-state="in"] .wipe-mark b {
+  animation:
+    w-piece 560ms calc(270ms + var(--wait, 0ms)) var(--ease-drop) both,
+    w-again 1300ms 1500ms var(--ease-set) infinite;
+}
+.wipe-letter {
+  position: absolute;
+  left: calc((132 + var(--x)) * var(--u));
+  top: calc(21.8 * var(--u));
+  width: calc(var(--w) * var(--u));
+  height: calc(60.4 * var(--u));
+  overflow: hidden;
+}
+.wipe-letter svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.wipe:is([data-state="in"], [data-state="out"]) .wipe-letter svg {
+  animation: w-letter 480ms calc(560ms + var(--i) * 42ms) var(--ease-drop) both;
+}
+@keyframes w-piece {
+  from {
+    transform: translate(var(--fx), var(--fy));
+  }
+}
+@keyframes w-again {
+  35%,
+  50% {
+    transform: translate(calc(var(--fx) * 0.012), calc(var(--fy) * 0.012));
+  }
+}
+@keyframes w-letter {
+  from {
+    transform: translateY(103%);
+  }
 }
 @keyframes w-in {
   from {
@@ -646,7 +738,9 @@ main {
 body {
   transition: background-color var(--scene) var(--ease-set);
 }
-html[data-grounds] .sec[data-ground] {
+/* Only sections with blocks in them are clear. The others cover the layer, so no block reaches into the next section. */
+html[data-grounds] .sec[data-ground][data-world],
+html[data-grounds] .sec[data-ground]:has([data-world]) {
   background: transparent;
 }
 .grounds {

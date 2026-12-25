@@ -3,6 +3,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Clip } from "@/components/ui/Clip";
+import { Flips } from "@/components/work/Flips";
 import { Close } from "@/components/ui/Close";
 import { Edge } from "@/components/ui/Edge";
 import { plates, serviceColors } from "@/content/service-colors";
@@ -79,19 +80,22 @@ export default async function ProjectPage({ params }: Props) {
               {p.video ? (
                 <Clip src={p.video.src} poster={p.video.poster} label={`${p.name} clip`} />
               ) : (
-                <Image
-                  src={p.cover.src}
-                  alt={p.cover.alt}
-                  width={p.cover.w}
-                  height={p.cover.h}
-                  sizes={
-                    shape === "wide"
-                      ? "(min-width: 1552px) 1440px, 100vw"
-                      : "(min-width: 900px) 44vw, 100vw"
-                  }
-                  quality={84}
-                  priority
-                />
+                <>
+                  <Image
+                    src={p.cover.src}
+                    alt={p.cover.alt}
+                    width={p.cover.w}
+                    height={p.cover.h}
+                    sizes={
+                      shape === "wide"
+                        ? "(min-width: 1552px) 1440px, 100vw"
+                        : "(min-width: 900px) 44vw, 100vw"
+                    }
+                    quality={84}
+                    priority
+                  />
+                  {p.shots[0] && <Flips back={p.shots[0]} color={face} />}
+                </>
               )}
             </div>
           </div>

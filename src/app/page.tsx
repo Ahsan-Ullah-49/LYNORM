@@ -172,7 +172,6 @@ export default function Home() {
         data-ground="lacquer"
         data-tone="lacquer"
         data-world="wall"
-        data-shape="stairs"
         aria-labelledby="how-title"
       >
         <Edge />

@@ -1,22 +1,21 @@
+import { Laptop, Phone } from "@/components/ui/Device";
 import { liveSites } from "@/content/site";
 
-/** Each tall website capture is saved in three pieces, placed one under the other. */
-const PARTS = [0, 1, 2];
-/** Websites we built for clients. Scrolling the page scrolls the site inside its frame. */
+/** Websites we built for clients. Scrolling the page opens the computer and then scrolls the site inside it. */
 export function LiveSites() {
   return (
     <div className="ls">
       {liveSites.map((s, i) => (
         <article key={s.key} id={s.key} className={`ls-one ls-${i}`} data-scrub="through">
           <div className="ls-stage">
-            <div className="ls-wide slab">
-              <div className="ls-win">
+            <div className="ls-wide">
+              <Laptop address={new URL(s.url).host}>
                 <div className="ls-page">
-                  {PARTS.map((n) => (
+                  {s.parts.wide.map((n, k) => (
                     <img
                       key={n}
                       src={`/live/${s.key}-wide-${n}.webp`}
-                      alt={n ? "" : `${s.name}, desktop version of the website`}
+                      alt={k ? "" : `${s.name}, desktop version of the website`}
                       width={1440}
                       height={900}
                       loading="lazy"
@@ -24,12 +23,12 @@ export function LiveSites() {
                     />
                   ))}
                 </div>
-              </div>
+              </Laptop>
             </div>
-            <div className="ls-phone slab" aria-hidden>
-              <div className="ls-win">
+            <div className="ls-phone" aria-hidden>
+              <Phone>
                 <div className="ls-page">
-                  {PARTS.map((n) => (
+                  {s.parts.phone.map((n) => (
                     <img
                       key={n}
                       src={`/live/${s.key}-phone-${n}.webp`}
@@ -41,7 +40,7 @@ export function LiveSites() {
                     />
                   ))}
                 </div>
-              </div>
+              </Phone>
             </div>
           </div>
           <div className="ls-text">

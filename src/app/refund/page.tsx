@@ -15,7 +15,7 @@ export const metadata = meta(seo);
 export default function Refund() {
   return (
     <LegalPage
-      sign="back"
+      page="refund"
       title="Refunds"
       lead="When we return your advance, when we do not, and how to ask."
     >

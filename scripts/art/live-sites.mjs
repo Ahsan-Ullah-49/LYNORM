@@ -5,6 +5,8 @@ import { chromium } from "playwright";
 import sharp from "sharp";
 import { mkdirSync } from "node:fs";
 const [key, url, kind, ys, bar, round] = process.argv.slice(2);
+// A changed picture needs a new file name. PRE=b saves b0, b1, b2 and bbar.
+const pre = process.env.PRE || "";
 const phone = kind === "phone",
   w = phone ? 390 : 1440,
   h = phone ? 844 : 900,
@@ -23,7 +25,7 @@ p.setDefaultTimeout(25000);
 await p.goto(url, { waitUntil: "domcontentloaded" });
 await p.waitForTimeout(8000);
 const save = (img, name) =>
-  sharp(img).webp({ quality: 80 }).toFile(`public/live/${key}-${kind}-${name}.webp`);
+  sharp(img).webp({ quality: 80 }).toFile(`public/live/${key}-${kind}-${pre}${name}.webp`);
 // The opening video is dark at times: keep its brightest moment.
 let best = -1,
   first;
