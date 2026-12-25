@@ -63,7 +63,8 @@ export function Dock() {
         if (strip) setLive(true);
       } catch { setLive(false); }
     };
-    const id = setTimeout(() => (window.requestIdleCallback ?? ((f: () => void) => setTimeout(f, 1)))(load), 2600);
+    // On a slow computer the scene leaves no idle moment, so he comes after 1.5 seconds anyway.
+    const id = setTimeout(() => { if (window.requestIdleCallback) window.requestIdleCallback(load, { timeout: 1500 }); else load(); }, 2600);
     return () => { gone = true; clearTimeout(id); norm.current?.destroy(); norm.current = null; canvas.current?.remove(); };
   }, []);
 
