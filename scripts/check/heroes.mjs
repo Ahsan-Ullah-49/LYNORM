@@ -14,6 +14,7 @@ const S = "/services/",
     "/about",
     "/contact",
     "/questions",
+    "/refund",
   ];
 const [w = "1280", theme = "story", only = all.join()] = process.argv.slice(2),
   W = +w,
@@ -84,58 +85,72 @@ for (const name of only.split(",")) {
     const d = await differ(still, await p.screenshot({ clip }));
     say("the scene moves", d > 0.15, d.toFixed(2));
   }
-  if (page === "/work" && drawn) {
-    // Looks for a picture in the passage and opens it.
-    let hit = false;
-    for (let y = 0.3; y < 0.9 && !hit; y += 0.12)
-      for (let x = 0.05; x < 1 && !hit; x += 0.1) {
-        await p.mouse.move(W * x, H * y);
-        await p.waitForTimeout(90);
-        hit = await scene.evaluate((e) => e.style.cursor === "pointer");
-      }
-    say("a picture answers the pointer", hit);
+  if (page === "/work") {
+    const name = () => p.locator(".sf-now strong").textContent(),
+      first = await name();
+    await p.getByRole("button", { name: "Next project" }).click();
+    await p.waitForTimeout(900);
+    const second = await name();
+    say("the next button brings another project", second !== first, `${first}, ${second}`);
+    await p.getByRole("button", { name: "Previous project" }).click();
+    await p.waitForTimeout(1200);
+    say("the previous button goes back", (await name()) === first);
+    const r = await p.locator(".sf-row").boundingBox(),
+      mid = [r.x + r.width / 2, r.y + r.height / 2];
+    await p.mouse.move(...mid);
     await p.mouse.down();
+    await p.mouse.move(mid[0] - r.width * 0.45, mid[1], { steps: 8 });
     await p.mouse.up();
-    await p.waitForTimeout(2500);
+    await p.waitForTimeout(1300);
     say(
-      "a press opens the picture",
+      "the shelf can be dragged and opens nothing",
+      p.url() === base + page && (await name()) !== first,
+    );
+    // A picture that already faces the visitor opens.
+    await p.mouse.click(...mid);
+    await p.waitForTimeout(3000);
+    say(
+      "a press opens the picture in front",
       p.url() !== base + page || (await p.evaluate(() => scrollY > 200)),
       p.url(),
     );
   }
-  if (page === "/services" && W >= 900) {
-    const at = await scene.boundingBox();
-    let lit = 0;
-    for (const [x, y] of [
-      [0.35, 0.3],
-      [0.5, 0.45],
-      [0.4, 0.6],
-      [0.6, 0.3],
-    ]) {
-      await p.mouse.click(at.x + at.width * x, at.y + at.height * y);
-      await p.waitForTimeout(1600);
-      lit = Math.max(lit, await p.locator(".vm-list a[data-out='true']").count());
-    }
-    say("a box that falls lights its line", lit === 1);
+  if (page === "/services")
+    say("the seven services are listed", (await p.locator(".sx-index a").count()) === 7);
+  if (page.endsWith("web-development")) {
+    const open = () =>
+      p.locator(".wx-set").evaluate((e) => +getComputedStyle(e).getPropertyValue("--open"));
+    say("the page comes apart", (await open()) > 0.9, await open());
+    await p.evaluate(() => scrollTo({ top: innerHeight * 0.7, behavior: "instant" }));
+    await p.waitForTimeout(1500);
+    say("scrolling puts it together", (await open()) < 0.1, await open());
   }
-  if (page.endsWith("web-development") && W >= 900) {
-    const grip = p.locator(".bw-grip"),
-      wide = () => p.locator(".bw").evaluate((e) => e.getBoundingClientRect().width);
-    await grip.focus();
-    await p.keyboard.press("Home");
+  if (page.endsWith("video-editing")) {
+    const place = () =>
+      p.locator(".ve-run").evaluate((e) => new DOMMatrix(getComputedStyle(e).transform).m41);
+    const a = await place();
     await p.waitForTimeout(700);
-    const small = await wide();
-    await p.keyboard.press("End");
-    await p.waitForTimeout(700);
-    const big = await wide();
-    say("the keyboard changes the width", big > small + 200, `${small} ${big}`);
-    const r = await grip.boundingBox();
-    await p.mouse.move(r.x + r.width / 2, r.y + r.height / 2);
-    await p.mouse.down();
-    await p.mouse.move(r.x - 300, r.y, { steps: 6 });
-    await p.mouse.up();
-    await p.waitForTimeout(700);
-    say("so does the mouse", (await wide()) < big - 200, await wide());
+    say("the timeline runs", (await place()) !== a);
+    const seen = new Set();
+    for (let i = 0; i < 30 && seen.size < 2; i++) {
+      seen.add(await p.locator(".ve-screen video[data-on='true']").getAttribute("src"));
+      await p.waitForTimeout(250);
+    }
+    say("the screen cuts to the other clip", seen.size === 2);
+    const d = await p.locator(".ve-desk").boundingBox();
+    if (d.y + d.height / 2 < H) {
+      const x0 = W * 0.6,
+        y0 = d.y + d.height / 2;
+      await p.mouse.move(x0, y0);
+      await p.mouse.down();
+      await p.waitForTimeout(150);
+      const from = await place();
+      await p.mouse.move(x0 + 60, y0, { steps: 5 });
+      await p.waitForTimeout(250);
+      const by = (await place()) - from;
+      say("the timeline follows the hand", Math.abs(by - 60) < 4 || by < -400, by.toFixed(1));
+      await p.mouse.up();
+    }
   }
   if (page.endsWith("graphic-design") && W >= 900) {
     let hit = null;

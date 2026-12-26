@@ -2,14 +2,37 @@ import { Suspense } from "react";
 import { Close } from "@/components/ui/Close";
 import { Edge } from "@/components/ui/Edge";
 import { LiveSites } from "@/components/work/LiveSites";
-import { Corridor } from "@/components/work/Corridor";
+import { Shelf, type Cover } from "@/components/work/Shelf";
 import { AllWork, WorkList } from "@/components/work/WorkList";
-import { projects } from "@/content/projects";
+import { categories, projects } from "@/content/projects";
 import { liveSites } from "@/content/site";
 import { at, crumbsLd, Ld, meta, pageLd } from "@/lib/seo";
 
 /** Projects that are not samples. Search engines only hear about these. */
 const real = projects.filter((p) => !p.sample);
+/** What stands on the shelf: the client websites, then the projects that have a wide picture. */
+const covers: Cover[] = [
+  ...liveSites.map((s) => ({
+    src: `/live/${s.key}-wide-0.webp`,
+    href: `#${s.key}`,
+    name: s.name,
+    type: "Client website, live",
+  })),
+  ...projects.flatMap((p) => {
+    const pic = [p.cover, ...p.shots].find((x) => x.w > x.h);
+    const type = categories.find((c) => c.id === p.category)?.name ?? "";
+    return pic
+      ? [
+          {
+            src: pic.src,
+            href: `/work/${p.slug}`,
+            name: p.name,
+            type: p.sample ? `${type}, sample` : type,
+          },
+        ]
+      : [];
+  }),
+];
 const seo = {
   title: "Our Work in Web, AI, Video and Design",
   description: `Websites, software, AI automation, video editing and graphic design by LYNORM. See what each project needed and what we made.${real.length < projects.length ? " Includes sample projects." : ""}`,
@@ -24,25 +47,17 @@ export default function Work() {
   return (
     <>
       <section className="sec wo" data-ground="deep" data-tone="deep" data-hero>
-        <Corridor />
+        <Shelf items={covers} />
         <div className="wrap wo-words">
           <h1 className="wo-title">
             <span className="ml">
-              <span>Our</span>
-            </span>
-            <span className="ml" style={{ "--i": 1 } as React.CSSProperties}>
-              <span>work</span>
+              <span>Our work</span>
             </span>
           </h1>
-          <div className="wo-foot">
-            <p className="lead">
-              Start with two client websites you can open right now. Everything else is sorted by
-              type.
-            </p>
-            <p className="small hint" aria-hidden>
-              Steer with the pointer. Press a picture to open it.
-            </p>
-          </div>
+          <p className="lead">
+            Start with two client websites you can open right now. Everything else is sorted by
+            type.
+          </p>
         </div>
       </section>
       <section className="sec" data-tone="wine" aria-labelledby="live">

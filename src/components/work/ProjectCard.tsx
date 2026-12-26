@@ -23,6 +23,8 @@ export function ProjectCard({
           <div
             className="pj-pic"
             data-cut
+            // The cut is set by the page before this list is ready on the Work page.
+            suppressHydrationWarning
             style={
               {
                 aspectRatio: `${p.cover.w} / ${p.cover.h}`,

@@ -46,26 +46,23 @@ const free = (q) =>
       });
     }),
   );
-say(
-  "all seven services are linked from the opening",
-  (await p.locator(".vm-list a[href^='/services/']").count()) === 7,
-);
 if (W >= 1080)
   say(
-    "the seven links are on the first screen and nothing covers them",
-    (await free(".vm-list a")) &&
-      (await p.locator(".vm-list").evaluate((e) => e.getBoundingClientRect().bottom < innerHeight)),
+    "all seven links are on the first screen and nothing covers them",
+    (await p.locator(".sx-index a").count()) === 7 &&
+      (await free(".sx-index a")) &&
+      (await p
+        .locator(".sx-index")
+        .evaluate((e) => e.getBoundingClientRect().bottom < innerHeight)),
   );
-/** Follows an address such as /services#ai-automation from another page. */
-const jump = (id) => p.evaluate((x) => (location.hash = x), id);
 const top = (slug) =>
   p
     .locator(`[aria-labelledby="sx-${slug}"]`)
     .evaluate((e) => Math.round(e.getBoundingClientRect().top));
-await jump("ai-automation");
+await press(p.locator('.sx-index a[href="#ai-automation"]'));
 await p.waitForTimeout(2600);
 say(
-  "an address brings its scene",
+  "a link brings its scene",
   Math.abs(await top("ai-automation")) < 12,
   await top("ai-automation"),
 );
@@ -122,11 +119,11 @@ if (!touch) {
 }
 await p.evaluate(() => scrollTo({ top: 0, behavior: "instant" }));
 await p.waitForTimeout(500);
-await jump("software-development");
+await press(p.locator('.sx-index a[href="#software-development"]'));
 await p.waitForTimeout(3000);
 const door = () => p.locator('.door[data-open="true"] .door-top').innerText();
 say(
-  "an address opens its door",
+  "a link opens its door",
   (await door()).trim() === "Software Development" &&
     (await p.locator('.door[data-open="true"]').count()) === 1,
   await door(),

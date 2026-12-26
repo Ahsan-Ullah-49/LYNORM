@@ -1,30 +1,21 @@
 import Link from "next/link";
-import { BrowserHero } from "@/components/heroes/BrowserHero";
 import { ClassicService } from "@/components/heroes/ClassicService";
+import { VideoHero } from "@/components/heroes/VideoHero";
+import { WebHero } from "@/components/heroes/WebHero";
 import { HeroScene } from "@/components/ui/HeroScene";
 import { TalkLink } from "@/components/ui/TalkLink";
 import { openings } from "@/content/heroes";
 import type { Service } from "@/content/services";
 
-/** The scene of each service, the name of its layout and what the visitor can do in it. */
+/** The drawn scenes, the name of their layout and what the visitor can do in them. */
 const scenes = {
-  "ai-automation": { kind: "inbox", look: "flow", hint: "Press the mess to throw it apart" },
-  "video-editing": {
-    kind: "slit",
-    look: "film",
-    hint: "Move over the clip to line it up, press to cut",
-  },
-  "digital-marketing": { kind: "crowd", look: "crowd", hint: "Press anywhere to call them over" },
+  "ai-automation": { kind: "mind", look: "flow", hint: "Press to send the next message" },
   "social-media-management": {
     kind: "cube",
     look: "side",
     hint: "Drag to turn it, press a side to turn a layer",
   },
-  "software-development": {
-    kind: "gears",
-    look: "side",
-    hint: "Press the loose gear to lift it out or drop it in",
-  },
+  "software-development": { kind: "system", look: "board", hint: "Press to send the next order" },
   "graphic-design": { kind: "outline", look: "sheet", hint: "Pull any point of the letters" },
 } as const;
 
@@ -47,14 +38,43 @@ const Name = ({ children }: { children: string }) => (
 export function ServiceHero({ s }: { s: Service }) {
   if (openings[s.slug] === "classic") return <ClassicService s={s} />;
   const act = <TalkLink topic={s.ask}>{`Ask about ${s.ask}`}</TalkLink>;
-  if (s.slug === "web-development")
-    return (
-      <BrowserHero>
+  const name = (
+      <div className="nh-name">
         <Crumb />
         <Name>{s.name}</Name>
-        <p className="lead">{s.intro}</p>
+      </div>
+    ),
+    lead = <p className="lead">{s.intro}</p>;
+  if (s.slug === "web-development")
+    return (
+      <WebHero>
+        {name}
+        {lead}
         {act}
-      </BrowserHero>
+      </WebHero>
+    );
+  if (s.slug === "video-editing")
+    return (
+      <VideoHero>
+        {name}
+        <div className="nh-more">
+          {lead}
+          {act}
+        </div>
+      </VideoHero>
+    );
+  if (s.slug === "digital-marketing")
+    return (
+      <section className="sec nh nh-market" data-ground="deep" data-tone="deep" data-hero>
+        <HeroScene kind="streams" className="mk-scene" />
+        <div className="wrap mk-in">
+          {name}
+          <div className="mk-end" data-end>
+            {act}
+          </div>
+          {lead}
+        </div>
+      </section>
     );
   const { kind, look, hint } = scenes[s.slug as keyof typeof scenes];
   return (

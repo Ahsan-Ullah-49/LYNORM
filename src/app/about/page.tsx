@@ -1,11 +1,11 @@
-import Image from "next/image";
 import { Record } from "@/components/ui/Record";
 import { Close } from "@/components/ui/Close";
 import { Square } from "@/components/about/Square";
 import { Edge } from "@/components/ui/Edge";
-import { SellerBadge } from "@/components/ui/SellerBadge";
+import { FounderPair } from "@/components/about/FounderPair";
+import { FounderRows } from "@/components/about/FounderRows";
 import { HeroScene } from "@/components/ui/HeroScene";
-import { founders, remote, values } from "@/content/about";
+import { founderCards, founders, remote, values } from "@/content/about";
 import { plates } from "@/content/service-colors";
 import { crumbsLd, Ld, meta, pageLd, peopleLd } from "@/lib/seo";
 
@@ -17,6 +17,8 @@ const seo = {
   og: "about",
 };
 export const metadata = meta(seo);
+
+const Cards = founderCards === "rows" ? FounderRows : FounderPair;
 
 /** About page: who the founders are, how they work and what clients say. */
 export default function About() {
@@ -52,37 +54,7 @@ export default function About() {
           <p className="lead">Every new message is read and answered by one of these two.</p>
         </div>
         {/* Ahsan stands first here. On the home page Ikram does, as the list says. */}
-        {[...founders].reverse().map((f, i) => (
-          <article key={f.name} className={`fo-one fo-${i}`} data-tone={i ? "wine" : "chalk"}>
-            <div className="wrap">
-              <div className="fo-pic slab">
-                <Image
-                  src={f.photo}
-                  alt={`${f.name}, co-founder of LYNORM`}
-                  width={900}
-                  height={1125}
-                  sizes="(min-width: 900px) 40vw, 90vw"
-                  quality={90}
-                />
-              </div>
-              <div className="fo-text">
-                <p className="lead">{f.role}</p>
-                <h3 className="fo-name" data-lines>
-                  {f.name}
-                </h3>
-                <p className="fo-say">{f.text}</p>
-                <ul className="fo-tags">
-                  <li>{f.years} years of experience</li>
-                  {f.badge && (
-                    <li>
-                      <SellerBadge text={f.badge} profile={f.profile} />
-                    </li>
-                  )}
-                </ul>
-              </div>
-            </div>
-          </article>
-        ))}
+        <Cards people={[...founders].reverse()} />
       </section>
 
       <section className="sec ab-rec" data-tone="oxide" aria-labelledby="rec">

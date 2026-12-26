@@ -56,10 +56,6 @@ function boxes(limit: number): Box[] {
   const trail = document.querySelector(".trail")?.getBoundingClientRect();
   if (trail && trail.bottom > 0 && trail.top < H)
     out.push({ l: trail.left, t: trail.top, r: limit, b: trail.bottom, hard: true });
-  // The browser window on the Web Development page grows and shrinks, so all the room it can take counts
-  const room = document.querySelector(".bw-area")?.getBoundingClientRect();
-  if (room && room.bottom > 0 && room.top < H)
-    out.push({ l: room.left, t: room.top, r: limit, b: room.bottom, hard: false });
   const bar = document.querySelector(".head-bar");
   if (bar) {
     const r = bar.getBoundingClientRect();

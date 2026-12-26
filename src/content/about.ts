@@ -22,6 +22,10 @@ export const founders = [
   },
 ];
 
+export type Founder = (typeof founders)[number];
+/** The cards on the About page. "pair" is the design with the shared triangle, "rows" the one before it. */
+export const founderCards: "pair" | "rows" = "pair";
+
 /** Founders' record before LYNORM. Check against the Fiverr profile before launch. */
 export const record = [
   { to: 1000, label: "projects delivered" },

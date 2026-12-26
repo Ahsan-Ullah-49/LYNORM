@@ -4,7 +4,6 @@
  */
 export type Opening = "new" | "classic";
 export const openings: Record<string, Opening> = {
-  services: "new",
   "web-development": "new",
   "ai-automation": "new",
   "video-editing": "new",

@@ -1,7 +1,6 @@
 import Link from "next/link";
 import { Close } from "@/components/ui/Close";
 import { ClassicServices } from "@/components/heroes/ClassicServices";
-import { VendingHero } from "@/components/heroes/VendingHero";
 import { Doors } from "@/components/services/Doors";
 import { Finder } from "@/components/services/Finder";
 import { ServicePicture } from "@/components/services/ServicePicture";
@@ -10,7 +9,6 @@ import { SubPicker } from "@/components/services/SubPicker";
 import { Edge } from "@/components/ui/Edge";
 import { Roll } from "@/components/ui/Roll";
 import { TalkLink } from "@/components/ui/TalkLink";
-import { openings } from "@/content/heroes";
 import { getService, leadServices, otherServices, problems, services } from "@/content/services";
 import { at, crumbsLd, Ld, meta, pageLd } from "@/lib/seo";
 
@@ -30,24 +28,7 @@ const tones = ["chalk", "wine", "deep"];
 export default function Services() {
   return (
     <>
-      {openings.services === "classic" ? (
-        <ClassicServices />
-      ) : (
-        <VendingHero items={services.map((s) => ({ slug: s.slug, name: s.name }))}>
-          <h1 className="title">
-            <span className="ml">
-              <span>Seven services,</span>
-            </span>
-            <span className="ml" style={{ "--i": 1 } as React.CSSProperties}>
-              <span>one team</span>
-            </span>
-          </h1>
-          <p className="lead">
-            Start with one. The others are there when you need them, and they already know your
-            business.
-          </p>
-        </VendingHero>
-      )}
+      <ClassicServices />
 
       <Stack>
         {leadServices.map((s, i) => (
