@@ -32,10 +32,21 @@ await out(2);
 const ask = async (q) => {
   await p.fill("#ask-input", q);
   await p.keyboard.press("Enter");
+  // Norm thinks for a moment first, and without a graphics card the answer fades in later.
   await p.waitForTimeout(1500);
   const seen = await p
-    .locator(".say")
-    .evaluateAll((l) => l.every((e) => Number(getComputedStyle(e).opacity) > 0.9));
+    .waitForFunction(
+      () =>
+        [...document.querySelectorAll(".say")].every(
+          (e) => Number(getComputedStyle(e).opacity) > 0.9,
+        ),
+      null,
+      { timeout: 3000 },
+    )
+    .then(
+      () => true,
+      () => false,
+    );
   if (!seen) {
     console.log("FAIL the answer is in the page but cannot be seen");
     process.exitCode = 1;
