@@ -3,6 +3,7 @@ import { Close } from "@/components/ui/Close";
 import { Square } from "@/components/about/Square";
 import { Edge } from "@/components/ui/Edge";
 import { FounderPair } from "@/components/about/FounderPair";
+import { FounderPosters } from "@/components/about/FounderPosters";
 import { FounderRows } from "@/components/about/FounderRows";
 import { HeroScene } from "@/components/ui/HeroScene";
 import { founderCards, founders, remote, values } from "@/content/about";
@@ -18,7 +19,7 @@ const seo = {
 };
 export const metadata = meta(seo);
 
-const Cards = founderCards === "rows" ? FounderRows : FounderPair;
+const Cards = { posters: FounderPosters, pair: FounderPair, rows: FounderRows }[founderCards];
 
 /** About page: who the founders are, how they work and what clients say. */
 export default function About() {

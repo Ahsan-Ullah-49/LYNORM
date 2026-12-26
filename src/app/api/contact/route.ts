@@ -41,9 +41,10 @@ const reply = (body: object, status: number, headers?: HeadersInit) =>
  * TRUST_PROXY is the number of proxies in front of the app that you control or rent:
  * 1 for the hosting proxy, 2 when a CDN such as Cloudflare stands before it.
  * Each proxy adds one address on the right, so the visitor is that many steps from the end.
+ * Vercel sets VERCEL itself and writes the address on its own, so there 1 is the default.
  */
 function visitor(req: Request) {
-  const hops = Number(process.env.TRUST_PROXY);
+  const hops = Number(process.env.TRUST_PROXY || (process.env.VERCEL ? 1 : 0));
   if (!Number.isInteger(hops) || hops < 1) return "shared";
   const chain = (req.headers.get("x-forwarded-for") || "")
     .split(",")

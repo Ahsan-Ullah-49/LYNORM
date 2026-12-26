@@ -41,13 +41,13 @@ const b = await chromium.launch({
 // Names work too, such as work or web-development: Git Bash rewrites a leading slash.
 for (const name of only.split(",")) {
   page = all.find((x) => x === name || x.endsWith("/" + name)) || name;
-  const c = await b.newContext({ viewport: { width: W, height: H } });
+  const c = await b.newContext({ viewport: { width: W, height: H }, hasTouch: W < 760 });
   await c.addInitScript((t) => {
     localStorage.setItem("lynorm-theme", t);
     localStorage.setItem("lynorm-cookies", "no");
   }, theme);
   const p = await c.newPage();
-  p.setDefaultTimeout(12000);
+  p.setDefaultTimeout(+(process.env.WAIT || 12000));
   p.on("pageerror", (e) => bad.push(`${page}: page error ${e.message}`));
   p.on("console", (m) => {
     if (m.type() === "error") bad.push(`${page}: console ${m.text().slice(0, 160)}`);
@@ -86,32 +86,58 @@ for (const name of only.split(",")) {
     say("the scene moves", d > 0.15, d.toFixed(2));
   }
   if (page === "/work") {
-    const name = () => p.locator(".sf-now strong").textContent(),
-      first = await name();
-    await p.getByRole("button", { name: "Next project" }).click();
-    await p.waitForTimeout(900);
-    const second = await name();
-    say("the next button brings another project", second !== first, `${first}, ${second}`);
-    await p.getByRole("button", { name: "Previous project" }).click();
-    await p.waitForTimeout(1200);
-    say("the previous button goes back", (await name()) === first);
-    const r = await p.locator(".sf-row").boundingBox(),
-      mid = [r.x + r.width / 2, r.y + r.height / 2];
-    await p.mouse.move(...mid);
-    await p.mouse.down();
-    await p.mouse.move(mid[0] - r.width * 0.45, mid[1], { steps: 8 });
-    await p.mouse.up();
-    await p.waitForTimeout(1300);
+    const out = () =>
+        p.locator(".wo-tags a[data-on]").evaluateAll((l) => l.map((e) => e.innerText)),
+      box = await scene.boundingBox(),
+      at = (x, y) => [box.x + box.width * x, box.y + box.height * y];
+    if (W >= 900) {
+      await p.mouse.move(W * 0.12, H * 0.3);
+      await p.waitForTimeout(1200);
+      say("no block comes out by itself", !(await out()).length);
+      for (const spot of [at(0.6, 0.5), at(0.9, 0.8)]) {
+        await p.mouse.move(...spot, { steps: 6 });
+        await p.waitForTimeout(400);
+        await p.waitForSelector(".wo-tags a[data-on]").catch(() => {});
+        const seen = new Set();
+        for (let i = 0; i < 6; i++) {
+          seen.add((await out()).join());
+          await p.waitForTimeout(120);
+        }
+        say(
+          "the block under the mouse comes out and stays",
+          seen.size === 1 && [...seen][0] !== "",
+          [...seen].join(" / ").replace(/\s+/g, " "),
+        );
+      }
+      await p.mouse.move(W * 0.12, H * 0.3);
+      await p.waitForTimeout(900);
+      say("it goes back when the mouse leaves", !(await out()).length);
+      await p.mouse.move(...at(0.6, 0.5));
+      await p.waitForTimeout(900);
+    } else {
+      await p.evaluate(() => scrollTo({ top: 200, behavior: "instant" }));
+      await p.waitForTimeout(600);
+      // The mouse of the check before this one must not hold a block.
+      await p.mouse.move(2, 2);
+      await p.waitForTimeout(900);
+      const r = await scene.boundingBox(),
+        tap = () => p.touchscreen.tap(r.x + r.width * 0.5, r.y + r.height * 0.5);
+      await tap();
+      await p.waitForTimeout(1000);
+      say(
+        "a tap brings a block out",
+        (await out()).length === 1,
+        (await out()).join().replace(/\s+/g, " "),
+      );
+      await tap();
+    }
+    if (W >= 900) await p.mouse.click(...at(0.6, 0.5));
+    await p
+      .waitForFunction((from) => location.href !== from || scrollY > 300, base + page)
+      .catch(() => {});
     say(
-      "the shelf can be dragged and opens nothing",
-      p.url() === base + page && (await name()) !== first,
-    );
-    // A picture that already faces the visitor opens.
-    await p.mouse.click(...mid);
-    await p.waitForTimeout(3000);
-    say(
-      "a press opens the picture in front",
-      p.url() !== base + page || (await p.evaluate(() => scrollY > 200)),
+      "a press opens the project",
+      p.url() !== base + page || (await p.evaluate(() => scrollY > 300)),
       p.url(),
     );
   }
@@ -126,30 +152,18 @@ for (const name of only.split(",")) {
     say("scrolling puts it together", (await open()) < 0.1, await open());
   }
   if (page.endsWith("video-editing")) {
-    const place = () =>
-      p.locator(".ve-run").evaluate((e) => new DOMMatrix(getComputedStyle(e).transform).m41);
-    const a = await place();
-    await p.waitForTimeout(700);
-    say("the timeline runs", (await place()) !== a);
-    const seen = new Set();
-    for (let i = 0; i < 30 && seen.size < 2; i++) {
-      seen.add(await p.locator(".ve-screen video[data-on='true']").getAttribute("src"));
-      await p.waitForTimeout(250);
-    }
-    say("the screen cuts to the other clip", seen.size === 2);
-    const d = await p.locator(".ve-desk").boundingBox();
-    if (d.y + d.height / 2 < H) {
-      const x0 = W * 0.6,
-        y0 = d.y + d.height / 2;
-      await p.mouse.move(x0, y0);
+    say(
+      "the film is as sharp as the screen",
+      await scene.evaluate((e) => e.width >= e.clientWidth),
+    );
+    if (W >= 900) {
+      const held = () => p.locator("[data-hero]").evaluate((e) => "held" in e.dataset);
+      await p.mouse.move(W * 0.7, H * 0.85);
       await p.mouse.down();
-      await p.waitForTimeout(150);
-      const from = await place();
-      await p.mouse.move(x0 + 60, y0, { steps: 5 });
-      await p.waitForTimeout(250);
-      const by = (await place()) - from;
-      say("the timeline follows the hand", Math.abs(by - 60) < 4 || by < -400, by.toFixed(1));
+      await p.mouse.move(W * 0.8, H * 0.85, { steps: 5 });
+      say("the film can be pulled", await held());
       await p.mouse.up();
+      say("and let go", !(await held()));
     }
   }
   if (page.endsWith("graphic-design") && W >= 900) {

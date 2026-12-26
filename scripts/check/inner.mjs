@@ -197,7 +197,7 @@ if (!part || part === "about") {
     }),
   );
   say("no slab covers the name of the one before", tops.every(Boolean), tops.join(" "));
-  say("both founders are there", (await p.locator(".fp-name").count()) === 2);
+  say("both founders are there", (await p.locator(".fk-name").count()) === 2);
 }
 if (!part || part === "contact") {
   await open("/contact");

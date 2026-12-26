@@ -123,6 +123,8 @@ export type Pointer = {
   y: number;
   /** Over the element with a mouse, or a finger that is down. */
   on: boolean;
+  /** It is a mouse, so it can rest over something without a press. */
+  mouse: boolean;
   /** Seconds of the page clock when it last moved. */
   at: number;
 };
@@ -132,7 +134,7 @@ export function pointer(
   canvas: HTMLElement,
   press?: (x: number, y: number, touch: boolean) => void,
 ) {
-  const p: Pointer = { x: 0, y: 0, on: false, at: 0 };
+  const p: Pointer = { x: 0, y: 0, on: false, mouse: false, at: 0 };
   const put = (e: PointerEvent | MouseEvent) => {
     const r = canvas.getBoundingClientRect();
     p.x = e.clientX - r.left;
@@ -142,6 +144,7 @@ export function pointer(
   const move = (e: PointerEvent) => {
     put(e);
     p.on = true;
+    p.mouse = e.pointerType === "mouse";
   };
   const out = () => {
     p.on = false;

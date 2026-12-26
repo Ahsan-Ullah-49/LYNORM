@@ -13,7 +13,7 @@ The website of LYNORM, a remote studio for web development, AI automation and vi
 | Projects | Samples, to be replaced with real ones |
 | Reviews | Twelve real reviews from Fiverr |
 | Legal pages | Written, to be read by someone qualified |
-| Hosting | To be added |
+| Hosting | On Vercel from `main`, waits for the domain |
 
 `npm run check:launch` prints what is still missing.
 
@@ -54,6 +54,7 @@ src/components  one folder for each part: layout, home, services, work, about,
                 contact, legal, assistant (Norm), demos and shared ui
 src/content     all text and data: contact details, services, projects, answers
 src/lib         form rules, saving messages, limits, search, SEO, scroll helpers
+src/heroes      the moving opening of each page
 src/three       the 3D scene, the version without a graphics card, and Norm
 src/styles      colors, type and component styles
 scripts/check   browser checks and the launch list

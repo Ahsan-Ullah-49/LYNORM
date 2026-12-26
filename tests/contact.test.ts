@@ -160,6 +160,15 @@ test("with two proxies the visitor is counted, not the CDN", async () => {
     );
   process.env.TRUST_PROXY = "1";
 });
+test("on Vercel each visitor is counted without a setting", async () => {
+  delete process.env.TRUST_PROXY;
+  process.env.VERCEL = "1";
+  const from = { "x-forwarded-for": "203.0.113.50" };
+  for (let i = 0; i < 5; i++) assert.equal((await send(good, from)).status, 200);
+  assert.equal((await send(good, from)).status, 429);
+  delete process.env.VERCEL;
+  process.env.TRUST_PROXY = "1";
+});
 test("in a flood messages are kept but the inbox is left alone", async () => {
   const before = rows().length;
   for (let i = 0; i < 45; i++) assert.equal((await send(good)).status, 200);

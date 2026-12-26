@@ -126,7 +126,7 @@ Open `src/content/about.ts`.
 
 - `reviews`: one review for each client, in the client's exact words, spelling included. Give the name, the country, the stars (`rating`) and the `flag`, a file in `public/flags/`. `photo` is a square WebP in `public/reviews/`, about 144 pixels. Leave it out and the card shows the first letter of the name. Every review gets the same card.
 - `clients`: the logos that run past under the reviews. They must be dark or colored, for a light ground. The files are in `public/clients/`. Never write a review for a client. When one sends their own words, add them to `reviews`.
-- `founders`: put photos in `public/team/` and write the path in `photo`, for example `"/team/ahsan-ullah-office.webp"`. WebP or JPG, portrait shape, about 900 by 1,125 pixels. The large originals are in `scripts/art/raw/team/`, because everything in `public/` can be opened by anyone.
+- `founders`: `cut` is the person without a background for the cards on About. `scripts/art/cutouts.mjs` makes it from the original, and a new photo needs a new outline there. For the other two card designs put photos in `public/team/` and write the path in `photo`, for example `"/team/ahsan-ullah-office.webp"`. WebP or JPG, portrait shape, about 900 by 1,125 pixels. The large originals are in `scripts/art/raw/team/`, because everything in `public/` can be opened by anyone.
 - `record` and `level`: check the numbers and the seller level against the Fiverr profile. Its address is in `profile`.
 
 ## 6. The assistant
@@ -151,7 +151,18 @@ A live AI can be added later. The place for it is a server route that calls the 
 
 Set `NEXT_PUBLIC_GA_ID`, `NEXT_PUBLIC_META_PIXEL_ID` and `NEXT_PUBLIC_GOOGLE_VERIFICATION`. The cookie question appears by itself once an ID is set, and nothing loads until the visitor accepts. These values are read while building, so build again after changing them. In Meta's Events Manager keep "Automatic Advanced Matching" off, because the privacy page promises that Meta never receives what people type in the form. In Google Analytics keep the collection of user-provided data off and turn on the redaction of email addresses in page addresses. Never put a person's name, email or phone in a campaign link: both tools see the full page address.
 
-## 8. Going live on Hostinger
+## 8. Going live
+
+### On Vercel
+
+Vercel builds the site again after every push to `main`. In the project, open Settings, then Environment Variables:
+
+1. Add `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASS` and `LEADS_TO`, or the two `SHEET_WEBHOOK` values. **Until one of them works, the contact form cannot keep a message there.** It tells the visitor to use WhatsApp instead. The server on Vercel has no folder that lasts, so leave `LEADS_DIR` empty.
+2. When the domain is connected, set `NEXT_PUBLIC_SITE_URL` to the exact address, for example `https://lynorm.com`.
+3. Leave `TRUST_PROXY` empty.
+4. Deploy again, because the site reads these values while it is built. Then do steps 6 and 7 of the list below.
+
+### On Hostinger
 
 1. Use a plan that runs Node.js apps, with Node 22.15 or newer.
 2. Build command `npm run build`, start command `npm run start`.

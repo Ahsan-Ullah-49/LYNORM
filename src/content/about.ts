@@ -9,6 +9,7 @@ export const founders = [
     line: "Leads client work, from first message to final files.",
     text: "A freelancer with 8+ years of experience and a Level 2 seller profile on Fiverr. Ikram has spent those years learning what clients need and delivering it.",
     photo: "/team/ikram-raza.webp",
+    cut: { src: "/team/ikram-cut.webp", w: 553, h: 951 },
   },
   {
     name: "Ahsan Ullah",
@@ -19,12 +20,16 @@ export const founders = [
     line: "Builds the websites, software and automation.",
     text: "A developer with 3 years of experience. Ahsan plans how a project will work, builds it and keeps it fast.",
     photo: "/team/ahsan-ullah-office.webp",
+    cut: { src: "/team/ahsan-cut.webp", w: 970, h: 1026 },
   },
 ];
 
 export type Founder = (typeof founders)[number];
-/** The cards on the About page. "pair" is the design with the shared triangle, "rows" the one before it. */
-export const founderCards: "pair" | "rows" = "pair";
+/**
+ * The cards on the About page. "posters" shows each person cut out in front of the first name, "pair" is
+ * the design with the shared triangle and "rows" the first one. All three stay in the code.
+ */
+export const founderCards: "posters" | "pair" | "rows" = "posters";
 
 /** Founders' record before LYNORM. Check against the Fiverr profile before launch. */
 export const record = [

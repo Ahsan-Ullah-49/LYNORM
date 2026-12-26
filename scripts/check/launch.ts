@@ -34,11 +34,11 @@ const must: [boolean, string][] = [
   ],
   [
     /^[12]$/.test(env.TRUST_PROXY || ""),
-    "TRUST_PROXY=1 on Hostinger, so message limits apply per visitor",
+    "TRUST_PROXY=1 on Hostinger, so message limits apply per visitor (Vercel needs nothing)",
   ],
   [
     /^(\/|[A-Z]:)/.test(env.LEADS_DIR || "") && !/public/i.test(env.LEADS_DIR || ""),
-    "LEADS_DIR: a full path outside the app and outside any public folder",
+    "LEADS_DIR on Hostinger: a full path outside the app and outside any public folder (not on Vercel)",
   ],
 ];
 const nice: [boolean, string][] = [

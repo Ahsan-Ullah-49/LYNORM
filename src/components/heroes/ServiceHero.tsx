@@ -1,6 +1,5 @@
 import Link from "next/link";
 import { ClassicService } from "@/components/heroes/ClassicService";
-import { VideoHero } from "@/components/heroes/VideoHero";
 import { WebHero } from "@/components/heroes/WebHero";
 import { HeroScene } from "@/components/ui/HeroScene";
 import { TalkLink } from "@/components/ui/TalkLink";
@@ -15,6 +14,7 @@ const scenes = {
     look: "side",
     hint: "Drag to turn it, press a side to turn a layer",
   },
+  "video-editing": { kind: "film", look: "reel", hint: "Pull the film" },
   "software-development": { kind: "system", look: "board", hint: "Press to send the next order" },
   "graphic-design": { kind: "outline", look: "sheet", hint: "Pull any point of the letters" },
 } as const;
@@ -52,16 +52,6 @@ export function ServiceHero({ s }: { s: Service }) {
         {lead}
         {act}
       </WebHero>
-    );
-  if (s.slug === "video-editing")
-    return (
-      <VideoHero>
-        {name}
-        <div className="nh-more">
-          {lead}
-          {act}
-        </div>
-      </VideoHero>
     );
   if (s.slug === "digital-marketing")
     return (

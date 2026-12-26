@@ -1,0 +1,209 @@
+/* About: the founders as posters. Every length is a share of the width of the poster (cqw). */
+.fk {
+  display: grid;
+  gap: 56px;
+  /* The blocks of the next section rise into this space */
+  padding-bottom: clamp(56px, 8vw, 120px);
+}
+.fk-one {
+  --field: #7db0d4;
+  --wedge: #cfe3f2;
+  --word: #3b0a16;
+  --print-a: #3b0a16;
+  --print-b: #f24424;
+  --plate: #3b0a16;
+  --plate-ink: #cfe3f2;
+  --mx: 0;
+  --my: 0;
+  --open: 1;
+  container-type: inline-size;
+}
+.fk-1 {
+  --field: #f24424;
+  --wedge: #74182a;
+  --word: #cfe3f2;
+  --print-a: #cfe3f2;
+  --print-b: #3b0a16;
+}
+/* The section is lacquer in the light theme, so the dark parts change there. */
+html[data-theme="light"] .fk-one {
+  --plate: #e6ebec;
+  --plate-ink: #3b0a16;
+}
+html[data-theme="light"] .fk-0 {
+  --print-a: #74182a;
+}
+html[data-theme="light"] .fk-1 {
+  --wedge: #a92a11;
+  --print-b: #74182a;
+}
+.fk-stage {
+  position: relative;
+  height: 112cqw;
+  perspective: 220cqw;
+}
+.fk-stage > * {
+  position: absolute;
+  transform: translate(
+      calc(var(--mx) * var(--deep, 0) * -1cqw),
+      calc(var(--my) * var(--deep, 0) * -0.7cqw)
+    )
+    rotate(var(--turn, 0deg));
+}
+/* The colored sheet. It leans, everything else slides over it. */
+.fk-field,
+.fk-wedge {
+  inset: 18cqw 0 5cqw;
+  background: var(--field);
+  clip-path: polygon(0 0, 88cqw 0, 100% 12cqw, 100% 100%, 0 100%);
+  transform: rotateY(calc(var(--mx) * 5deg)) rotateX(calc(var(--my) * -4deg));
+}
+.fk-wedge {
+  background: var(--wedge);
+  clip-path: polygon(
+    100% calc(100% - var(--open) * 76cqw),
+    100% 100%,
+    calc(100% - var(--open) * 76cqw) 100%
+  );
+}
+.fk-first {
+  --deep: 1.4;
+  inset: 21cqw 0 auto;
+  display: flex;
+  justify-content: center;
+  color: var(--word);
+  font-weight: 900;
+  font-stretch: 125%;
+  font-size: 27cqw;
+  line-height: 0.9;
+  letter-spacing: -0.055em;
+}
+.fk-1 .fk-first {
+  font-size: 27.5cqw;
+}
+.fk-first i {
+  font-style: normal;
+}
+/* The person and two prints of the same outline. The bottom is cut by the edge of the sheet. */
+.fk-body {
+  --deep: 3.4;
+  --w: 97cqw;
+  left: calc(50% - var(--w) / 2 + 1cqw);
+  bottom: 4cqw;
+  width: var(--w);
+  height: 100cqw;
+  /* Room for the prints at the sides, nothing below */
+  clip-path: inset(-10cqw -20cqw 0);
+}
+.fk-1 .fk-body {
+  --w: 78cqw;
+}
+.fk-body img,
+.fk-print {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: auto;
+}
+.fk-print {
+  aspect-ratio: 970 / 1026;
+  background: var(--print-a);
+  mask: var(--cut) 0 0 / 100% auto no-repeat;
+  transform: translateX(calc(var(--open) * -7cqw + var(--mx) * 5cqw));
+}
+.fk-1 .fk-print {
+  aspect-ratio: 553 / 951;
+}
+.fk-print + .fk-print {
+  background: var(--print-b);
+  transform: translateX(calc(var(--open) * 7cqw + var(--mx) * 5cqw));
+}
+.fk-years {
+  --deep: 6;
+  --turn: -7deg;
+  left: 3cqw;
+  top: 57cqw;
+  display: grid;
+  gap: 1cqw;
+  width: 25cqw;
+  padding: 3cqw 2.4cqw 2.6cqw 3cqw;
+  background: #f7f9f9;
+  color: #3b0a16;
+  clip-path: polygon(0 0, calc(100% - 5cqw) 0, 100% 5cqw, 100% 100%, 0 100%);
+  font-weight: 720;
+  font-size: max(12.5px, 2.75cqw);
+  line-height: 1.12;
+}
+.fk-years strong {
+  font-weight: 900;
+  font-stretch: 125%;
+  font-size: 13.5cqw;
+  line-height: 0.82;
+  letter-spacing: -0.05em;
+}
+.fk-1 .fk-years {
+  --turn: 6deg;
+  left: auto;
+  right: 2cqw;
+  top: 48cqw;
+}
+.fk-badge {
+  --deep: 5;
+  --turn: -5deg;
+  left: 2cqw;
+  top: 72cqw;
+  padding: 2.2cqw 3cqw;
+  background: var(--plate);
+  color: var(--plate-ink);
+  font-weight: 700;
+  font-size: max(14px, 2.9cqw);
+  line-height: 1.2;
+}
+.fk-badge .seal {
+  width: max(24px, 5cqw);
+}
+.fk-stage .fk-name {
+  --deep: 4.6;
+  right: -1cqw;
+  bottom: -3cqw;
+  left: -1cqw;
+  padding: 2.6cqw 4cqw 3.4cqw;
+  background: var(--plate);
+  color: var(--plate-ink);
+  clip-path: polygon(0 0, 100% 0, 100% 100%, 7cqw 100%, 0 calc(100% - 7cqw));
+  font-weight: 860;
+  font-stretch: 125%;
+  font-size: 11.6cqw;
+  line-height: 1;
+  letter-spacing: -0.04em;
+  text-align: right;
+}
+.fk-text {
+  display: grid;
+  gap: 8px;
+  max-width: 34em;
+  padding: calc(3cqw + 24px) 0 0;
+  font-size: clamp(17px, 1.35vw, 20px);
+  line-height: 1.45;
+}
+.fk-role {
+  font-weight: 750;
+}
+@media (max-width: 1079px) {
+  .fk-text {
+    margin-inline: auto;
+    text-align: center;
+  }
+}
+@media (min-width: 760px) {
+  .fk {
+    grid-template-columns: 1fr 1fr;
+    gap: clamp(32px, 5vw, 96px);
+    max-width: calc(1280px + 2 * var(--gutter));
+  }
+  /* The second poster hangs lower */
+  .fk-1 {
+    margin-top: 9vw;
+  }
+}

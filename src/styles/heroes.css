@@ -133,146 +133,108 @@ body:has(main .ah) .head-bar[data-tone="deep"] {
   }
 }
 
-/* Work: a long shelf of pictures, the one in the middle faces you */
+/* Work: a slanted wall of project blocks. One comes out at a time and carries its name */
 .wo {
   height: 100svh;
   min-height: 600px;
   max-height: 1180px;
-  padding: calc(var(--header) + 14px) 0 26px;
+  padding: calc(var(--header) + 14px) 0 clamp(56px, 10svh, 96px);
   overflow: clip;
   display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  grid-template-rows: minmax(0, 1fr) auto auto;
+  align-content: end;
 }
-.sf {
-  --h: min(46svh, 50vw, 520px);
-  --w: calc(var(--h) * 1.6);
-  position: relative;
-  display: grid;
-  place-items: center;
-  perspective: 1500px;
-  touch-action: pan-y;
-  cursor: grab;
-  user-select: none;
+.wo[data-hit] {
+  cursor: pointer;
 }
-.sf:active {
-  cursor: grabbing;
-}
-.sf-row {
-  position: relative;
-  width: var(--w);
-  height: var(--h);
-  transform-style: preserve-3d;
-}
-.sf-card {
-  --near: 0;
-  --past: 0;
-  --off: 0;
+.wo-wall,
+.wo-tags {
   position: absolute;
-  inset: 0;
-  background: var(--raise);
-  transform: translate3d(
-      calc(var(--near) * var(--w) * 0.66 + var(--past) * var(--w) * 0.2),
-      0,
-      calc(var(--off) * var(--w) * -0.34)
-    )
-    rotateY(calc(var(--near) * -58deg));
-  -webkit-user-drag: none;
+  inset: var(--header) 0 0;
 }
-.sf-card img {
-  object-fit: cover;
-  object-position: 50% 0;
+.wo-tags {
+  z-index: 2;
+  pointer-events: none;
 }
-/* The sides of the shelf stand in the shade */
-.sf-card::after {
+.wo-tags a {
+  position: absolute;
+  top: 0;
+  left: 0;
+  display: grid;
+  max-width: min(300px, 74vw);
+  padding: 11px 44px 12px 18px;
+  color: #2e0610;
+  background: #f24424;
+  line-height: 1.25;
+  text-align: left;
+  visibility: hidden;
+  clip-path: inset(0 100% 0 0);
+  transition:
+    clip-path 0.22s var(--ease-set),
+    visibility 0s 0.22s;
+}
+.wo-tags a[data-on] {
+  visibility: visible;
+  pointer-events: auto;
+  clip-path: inset(0);
+  transition: clip-path 0.55s 0.24s var(--ease-set);
+}
+.wo-tags a::after {
   content: "";
   position: absolute;
-  inset: 0;
-  background: #1c0308;
-  opacity: calc(var(--off) * 0.42);
+  right: 14px;
+  bottom: 14px;
+  width: 15px;
+  height: 15px;
+  background: currentColor;
+  clip-path: polygon(100% 0, 100% 100%, 0 100%);
 }
-.sf-bar {
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  gap: 18px;
-  padding-block: 10px 4px;
-}
-.sf-bar button {
-  display: grid;
-  place-items: center;
-  width: 48px;
-  height: 48px;
-  color: var(--fg);
-}
-.sf-bar button svg {
-  width: 20px;
-  height: 20px;
-  fill: currentColor;
-  transition: transform var(--move) var(--ease-set);
-}
-@media (hover: hover) {
-  .sf-bar button:first-child:hover svg {
-    transform: translateX(-5px);
-  }
-  .sf-bar button:last-child:hover svg {
-    transform: translateX(5px);
-  }
-}
-.sf-now {
-  display: grid;
-  justify-items: center;
-  min-width: 13.5em;
-  text-align: center;
-  line-height: 1.3;
-}
-.sf-now strong {
+.wo-tags strong {
   font-size: 19px;
-  font-weight: 720;
+  font-weight: 760;
 }
-.sf-now span {
+.wo-tags span {
   font-size: 15px;
-  color: var(--soft);
 }
 .wo-words {
+  position: relative;
+  z-index: 1;
   display: grid;
-  justify-items: center;
-  gap: 10px;
-  text-align: center;
+  gap: 14px;
 }
 .wo-title {
-  font-size: clamp(56px, 16vw, 92px);
-  line-height: 0.94;
-  letter-spacing: -0.03em;
+  max-width: 3.4em;
+  font-size: clamp(80px, min(9.4vw, 22svh), 200px);
+  line-height: 0.88;
+  letter-spacing: -0.035em;
 }
 .wo-words .lead {
-  max-width: 25em;
+  max-width: 21em;
 }
 @media (max-width: 899px) {
-  .sf {
-    --h: min(40svh, 54vw, 520px);
-  }
-  .wo-words {
-    order: -1;
-  }
   .wo {
-    grid-template-rows: auto minmax(0, 1fr) auto;
-    height: clamp(560px, 86svh, 900px);
+    height: auto;
     min-height: 0;
-    padding-bottom: 72px;
+    max-height: none;
+    padding: calc(var(--header) + 14px) 0 0;
   }
-}
-@media (min-width: 900px) {
   .wo-words {
-    grid-template-columns: auto minmax(0, 24em);
-    justify-content: space-between;
-    align-items: end;
-    justify-items: start;
-    text-align: left;
-    padding-right: calc(var(--gutter) + 70px);
+    justify-items: center;
+    text-align: center;
   }
   .wo-title {
-    font-size: clamp(80px, min(9.4vw, 19svh), 190px);
+    max-width: none;
+    font-size: clamp(56px, 16vw, 92px);
+  }
+  .wo-wall {
+    position: relative;
+    inset: auto;
+    order: 2;
+    height: clamp(420px, 118vw, 820px);
+    margin-top: 10px;
+  }
+  .wo-tags {
+    inset: auto 0 0;
+    height: clamp(420px, 118vw, 820px);
   }
 }
 
