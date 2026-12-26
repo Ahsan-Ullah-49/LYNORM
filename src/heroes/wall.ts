@@ -123,27 +123,29 @@ const make: Make = ({ canvas, box, still }) => {
       );
     return { a, b, o: [cx - (a[0] + b[0]) / 2, cy - (a[1] + b[1]) / 2] as P2 };
   };
-  const inside = (t: Tile, px: number, py: number, more = 0) => {
+  /** `more` reaches below the face, `slack` a little past every edge. Both are parts of its size. */
+  const inside = (t: Tile, px: number, py: number, more = 0, slack = 0) => {
     const { a, b, o } = face(t),
       d = a[0] * b[1] - a[1] * b[0];
     if (!d) return false;
     const u = ((px - o[0]) * b[1] - (py - o[1]) * b[0]) / d,
       v = ((py - o[1]) * a[0] - (px - o[0]) * a[1]) / d;
-    return u >= 0 && u <= 1 && v >= 0 && v <= 1 + more;
+    return u >= -slack && u <= 1 + slack && v >= -slack && v <= 1 + more + slack;
   };
   /** The block under a point. The one that is out lies above the others and keeps its own place too. */
-  const under = (px: number, py: number) => {
+  const under = (px: number, py: number, slack = 0) => {
     if (picked && (inside(picked, px, py, 0.34) || inside({ ...picked, out: 0 }, px, py)))
       return picked;
     let best: Tile | null = null;
     for (const t of tiles)
-      if (t.grow > 0.6 && inside(t, px, py) && (!best || t.y > best.y)) best = t;
+      if (t.grow > 0.6 && inside(t, px, py, 0, slack) && (!best || t.y > best.y)) best = t;
     return best;
   };
   const open = (t: Tile) => tags[t.is].click();
 
   const mouse = pointer(box, canvas, (px, py, touch) => {
-    const t = under(px, py);
+    // A finger that lands in the gap between two blocks means one of them.
+    const t = under(px, py) || (touch ? under(px, py, 0.12) : null);
     // A tap brings a block out and a second one opens it. A tap beside the wall puts it back.
     if (!t) pick(null, 0);
     else if (!touch || still || t === picked) open(t);

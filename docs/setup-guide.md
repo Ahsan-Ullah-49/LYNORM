@@ -27,11 +27,11 @@ Open `src/content/site.ts`.
 
 ## 3. Messages from the form
 
-Every message is written to `.data/leads.jsonl` on the server first. Then it goes to email and the Google Sheet. If one of them fails, the message is still kept.
+Every message is written to `.data/leads.jsonl` on the server first. Then it goes to email and the Google Sheet. If one of them fails, the message is still kept. **Vercel has no such folder**, so there the Google Sheet is the copy that keeps everything.
 
 **Keep the server copy safe.** On hosting, set `LEADS_DIR` to a full path outside the app, for example `/home/<user>/lynorm-leads`. A folder inside the app can be deleted by the next deployment. Never use a folder inside `public_html` or any other web folder, because anyone could then download it.
 
-**Look at it once a week**, and send yourself a test message each month. If the email password stops working, new messages are only in this file. In a flood, email notices stop at 5 a day from one address, 40 an hour and 100 a day in total. You get one email saying notices are paused, and every message is still kept in the file.
+**Look at it once a week**, and send yourself a test message each month. If the email password stops working, new messages are only in this file. In a flood, email notices stop at 5 a day from one address, 40 an hour and 100 a day in total. Once a day you get an email saying that notices are paused. The file and the Sheet still keep every message. Without either of them the form asks visitors to use WhatsApp until the notices start again.
 
 **Deleting messages.** When someone asks, or when a message is older than the time on the privacy page, delete it everywhere: every inbox in `LEADS_TO`, WhatsApp on both phones, the Sheet and every `leads*.jsonl` file (a file over 50 MB is put aside with its date in the name). The privacy page promises 6 months, so do this on the first day of each month.
 
@@ -157,10 +157,12 @@ Set `NEXT_PUBLIC_GA_ID`, `NEXT_PUBLIC_META_PIXEL_ID` and `NEXT_PUBLIC_GOOGLE_VER
 
 Vercel builds the site again after every push to `main`. In the project, open Settings, then Environment Variables:
 
-1. Add `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASS` and `LEADS_TO`, or the two `SHEET_WEBHOOK` values. **Until one of them works, the contact form cannot keep a message there.** It tells the visitor to use WhatsApp instead. The server on Vercel has no folder that lasts, so leave `LEADS_DIR` empty.
-2. When the domain is connected, set `NEXT_PUBLIC_SITE_URL` to the exact address, for example `https://lynorm.com`.
-3. Leave `TRUST_PROXY` empty.
-4. Deploy again, because the site reads these values while it is built. Then do steps 6 and 7 of the list below.
+1. Add the two `SHEET_WEBHOOK` values first (section 3). The server on Vercel has no folder that lasts, so the Sheet is the only place that keeps every message. Leave `LEADS_DIR` empty.
+2. Add `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASS` and `LEADS_TO` to get an email for each message. Email alone also works, but it stops at 5 messages a day from one address, 40 an hour and 100 a day in total, and after that the form refuses messages. **With neither, the contact form cannot keep a message.** It then tells the visitor to use WhatsApp.
+3. When the domain is connected, set `NEXT_PUBLIC_SITE_URL` to the exact address, for example `https://lynorm.com`.
+4. Leave `TRUST_PROXY` empty, and keep "Automatically expose System Environment Variables" on, so visitors are counted one by one. If Cloudflare is ever put in front of Vercel, this needs another look.
+5. The message limits live in the memory of one server, and Vercel can run several at once. Add a rate limit rule for `POST /api/contact` in the project's Firewall, for example 10 requests in 10 minutes from one address.
+6. Deploy again, because the site reads these values while it is built. Then do steps 6 and 7 of the list below. In step 6 the sixth message can get through now and then, because of the limits per server. With email alone, that device is then refused for a day.
 
 ### On Hostinger
 

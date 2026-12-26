@@ -6,9 +6,10 @@ import type { Founder } from "@/content/about";
 import { damp, frames, lean } from "@/lib/frames";
 
 /**
- * The two founders as posters with real depth. The person stands in front of the first name and rises
- * over the edge, with two flat prints of the same outline behind. The layers move apart with the mouse,
- * and the letters jump where it passes. Without a mouse a slow wave does the same.
+ * The two founders as posters with real depth. The person stands in front of the first name with two
+ * flat prints of the same outline behind. Only the head rises over the edge, all the rest stays on the
+ * sheet. The layers move apart with the mouse, and the letters jump where it passes. Without a mouse a
+ * slow wave does the same.
  */
 export function FounderPosters({ people }: { people: Founder[] }) {
   return (
@@ -47,7 +48,7 @@ function Poster({ f, i }: { f: Founder; i: number }) {
         const from = at - (((k + 0.5) / letters.length) * 2 - 1),
           to = Math.exp(-from * from * 9);
         jump[k] = damp(jump[k], to, 9, dt);
-        l.style.transform = `translateY(${(jump[k] * -34).toFixed(2)}%)`;
+        l.style.transform = `translateY(${(jump[k] * -12).toFixed(2)}%)`;
       });
     });
     return () => {
@@ -66,9 +67,11 @@ function Poster({ f, i }: { f: Founder; i: number }) {
             <i key={k}>{c}</i>
           ))}
         </span>
+        <span className="fk-prints" aria-hidden>
+          <span className="fk-print" />
+          <span className="fk-print" />
+        </span>
         <span className="fk-body">
-          <span className="fk-print" aria-hidden />
-          <span className="fk-print" aria-hidden />
           <Image
             src={f.cut.src}
             alt={`${f.name}, co-founder of LYNORM`}

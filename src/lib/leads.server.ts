@@ -91,7 +91,7 @@ function mailer() {
   };
 }
 
-/** Said once when the daily number of notices is used up, so silence is never mistaken for a quiet day. */
+/** Said once a day when a limit for notices is reached, so silence is never mistaken for a quiet day. */
 export async function tellPaused() {
   const m = mailer();
   if (!m) return;
@@ -99,8 +99,8 @@ export async function tellPaused() {
     .sendMail({
       from: m.from,
       to: m.to,
-      subject: "Website notices are paused for today",
-      text: "The website received an unusual number of messages, so email notices stop until tomorrow.\n\nEvery message is still saved. Please read leads.jsonl on the server, and the Google Sheet if it is connected.",
+      subject: "Website notices are paused",
+      text: "The website received an unusual number of messages, so email notices pause. They start again within an hour, or tomorrow if 100 were sent today. This note comes once a day.\n\nPlease read the new messages in the Google Sheet, or in leads.jsonl if the server has a folder for them. If there is neither, the form asks visitors to use WhatsApp while notices are paused.",
     })
     .catch((e) =>
       console.error(
@@ -141,7 +141,7 @@ async function toEmail(lead: Lead) {
 }
 
 /** Saves the lead first, then tells the founders. Personal details are never written to the log. */
-export async function deliverLead(lead: Lead, notify = { sheet: true, email: true }) {
+export async function deliverLead(lead: Lead, notice = true) {
   const failed = (what: string, e: unknown) =>
     console.error(
       `[lead ${lead.id}] ${what} failed: ${e instanceof Error ? e.message.slice(0, 160) : "unknown"}`,
@@ -153,11 +153,8 @@ export async function deliverLead(lead: Lead, notify = { sheet: true, email: tru
   } catch (e) {
     failed("file", e);
   }
-  if (!notify.email) console.warn(`[lead ${lead.id}] no email notice, too many messages`);
-  const [sheet, email] = await Promise.allSettled([
-    notify.sheet ? toSheet(lead) : false,
-    notify.email ? toEmail(lead) : false,
-  ]);
+  if (!notice) console.warn(`[lead ${lead.id}] no email notice, too many messages`);
+  const [sheet, email] = await Promise.allSettled([toSheet(lead), notice ? toEmail(lead) : false]);
   if (sheet.status === "rejected") failed("sheet", sheet.reason);
   if (email.status === "rejected") failed("email", email.reason);
   const told = [sheet, email].some((r) => r.status === "fulfilled" && r.value);
@@ -166,7 +163,7 @@ export async function deliverLead(lead: Lead, notify = { sheet: true, email: tru
     r.status === "rejected" ? "failed" : r.value ? "sent" : "off";
   return {
     stored: file || told,
-    delayed: !told && (broken || !notify.email),
+    delayed: !told && (broken || !notice),
     file,
     sheet: state(sheet),
     email: state(email),

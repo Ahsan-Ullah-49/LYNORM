@@ -39,7 +39,7 @@ html[data-theme="light"] .fk-1 {
 }
 .fk-stage {
   position: relative;
-  height: 112cqw;
+  height: 107cqw;
   perspective: 220cqw;
 }
 .fk-stage > * {
@@ -50,79 +50,92 @@ html[data-theme="light"] .fk-1 {
     )
     rotate(var(--turn, 0deg));
 }
-/* The colored sheet. It leans, everything else slides over it. */
+/* The colored sheet leans. The prints, the person and the name lean with it, so they end at its edges. */
 .fk-field,
-.fk-wedge {
-  inset: 18cqw 0 5cqw;
-  background: var(--field);
-  clip-path: polygon(0 0, 88cqw 0, 100% 12cqw, 100% 100%, 0 100%);
+.fk-wedge,
+.fk-prints,
+.fk-body,
+.fk-stage .fk-name {
+  inset: 18cqw 0 0;
   transform: rotateY(calc(var(--mx) * 5deg)) rotateX(calc(var(--my) * -4deg));
+}
+/* These end behind the name, so nothing shows under its cut corner. */
+.fk-field,
+.fk-prints {
+  clip-path: polygon(0 0, 88cqw 0, 100% 12cqw, 100% calc(100% - 8cqw), 0 calc(100% - 8cqw));
+}
+.fk-field {
+  background: var(--field);
 }
 .fk-wedge {
   background: var(--wedge);
   clip-path: polygon(
-    100% calc(100% - var(--open) * 76cqw),
-    100% 100%,
-    calc(100% - var(--open) * 76cqw) 100%
+    100% calc(100% - 8cqw - var(--open) * 68cqw),
+    100% calc(100% - 8cqw),
+    calc(100% - var(--open) * 68cqw) calc(100% - 8cqw)
   );
 }
 .fk-first {
-  --deep: 1.4;
-  inset: 21cqw 0 auto;
+  --deep: 1;
+  inset: 25cqw 0 auto;
   display: flex;
   justify-content: center;
   color: var(--word);
   font-weight: 900;
   font-stretch: 125%;
-  font-size: 27cqw;
+  font-size: 24.5cqw;
   line-height: 0.9;
   letter-spacing: -0.055em;
 }
 .fk-1 .fk-first {
-  font-size: 27.5cqw;
+  font-size: 26cqw;
 }
 .fk-first i {
   font-style: normal;
 }
-/* The person and two prints of the same outline. The bottom is cut by the edge of the sheet. */
-.fk-body {
-  --deep: 3.4;
-  --w: 97cqw;
-  left: calc(50% - var(--w) / 2 + 1cqw);
-  bottom: 4cqw;
-  width: var(--w);
-  height: 100cqw;
-  /* Room for the prints at the sides, nothing below */
-  clip-path: inset(-10cqw -20cqw 0);
+/* The person, and behind the person two prints of the same outline. */
+.fk-body,
+.fk-prints {
+  --w: 94cqw;
+  --at: calc(50cqw - var(--w) / 2 + 1cqw);
 }
-.fk-1 .fk-body {
+.fk-1 .fk-body,
+.fk-1 .fk-prints {
   --w: 78cqw;
+}
+.fk-stage .fk-body {
+  top: 0;
+  /* The middle of the sheet, which starts lower */
+  transform-origin: 50% 62.5cqw;
+  clip-path: inset(0 0 8cqw);
 }
 .fk-body img,
 .fk-print {
   position: absolute;
-  top: 0;
-  left: 0;
-  width: 100%;
+  top: 8cqw;
+  left: var(--at);
+  width: var(--w);
   height: auto;
+  transform: translate(calc(var(--mx) * -3cqw), calc(var(--my) * -2cqw));
 }
 .fk-print {
+  top: -10cqw;
   aspect-ratio: 970 / 1026;
   background: var(--print-a);
   mask: var(--cut) 0 0 / 100% auto no-repeat;
-  transform: translateX(calc(var(--open) * -7cqw + var(--mx) * 5cqw));
+  transform: translate(calc(var(--open) * -7cqw + var(--mx) * 1.6cqw), calc(var(--my) * -2cqw));
 }
 .fk-1 .fk-print {
   aspect-ratio: 553 / 951;
 }
 .fk-print + .fk-print {
   background: var(--print-b);
-  transform: translateX(calc(var(--open) * 7cqw + var(--mx) * 5cqw));
+  transform: translate(calc(var(--open) * 7cqw + var(--mx) * 1.6cqw), calc(var(--my) * -2cqw));
 }
 .fk-years {
-  --deep: 6;
-  --turn: -7deg;
-  left: 3cqw;
+  --deep: 2;
+  --turn: -6deg;
+  left: 6cqw;
   top: 57cqw;
   display: grid;
   gap: 1cqw;
@@ -145,14 +158,14 @@ html[data-theme="light"] .fk-1 {
 .fk-1 .fk-years {
   --turn: 6deg;
   left: auto;
-  right: 2cqw;
+  right: 6cqw;
   top: 48cqw;
 }
 .fk-badge {
-  --deep: 5;
-  --turn: -5deg;
-  left: 2cqw;
-  top: 72cqw;
+  --deep: 2;
+  --turn: -4deg;
+  left: 6cqw;
+  top: 74cqw;
   padding: 2.2cqw 3cqw;
   background: var(--plate);
   color: var(--plate-ink);
@@ -163,18 +176,17 @@ html[data-theme="light"] .fk-1 {
 .fk-badge .seal {
   width: max(24px, 5cqw);
 }
+/* The name closes the sheet at the bottom, as wide as the sheet and with the same cut corner. */
 .fk-stage .fk-name {
-  --deep: 4.6;
-  right: -1cqw;
-  bottom: -3cqw;
-  left: -1cqw;
-  padding: 2.6cqw 4cqw 3.4cqw;
+  top: auto;
+  transform-origin: 50% calc(100% - 44.5cqw);
+  padding: 2.4cqw 5cqw 3.2cqw;
   background: var(--plate);
   color: var(--plate-ink);
   clip-path: polygon(0 0, 100% 0, 100% 100%, 7cqw 100%, 0 calc(100% - 7cqw));
   font-weight: 860;
   font-stretch: 125%;
-  font-size: 11.6cqw;
+  font-size: 11cqw;
   line-height: 1;
   letter-spacing: -0.04em;
   text-align: right;
@@ -183,7 +195,7 @@ html[data-theme="light"] .fk-1 {
   display: grid;
   gap: 8px;
   max-width: 34em;
-  padding: calc(3cqw + 24px) 0 0;
+  padding: 24px 0 0;
   font-size: clamp(17px, 1.35vw, 20px);
   line-height: 1.45;
 }

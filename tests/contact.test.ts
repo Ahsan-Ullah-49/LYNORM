@@ -1,6 +1,6 @@
 // The contact form: field rules, the server route, bots, limits and saving. Run with npm test.
 import assert from "node:assert/strict";
-import { existsSync, mkdtempSync, readFileSync, rmSync } from "node:fs";
+import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import test, { after } from "node:test";
@@ -175,6 +175,16 @@ test("in a flood messages are kept but the inbox is left alone", async () => {
   assert.equal(rows().length, before + 45);
   assert.deepEqual(await (await send(good)).json(), { ok: true, delayed: true });
 });
+test("without a folder, email or a sheet the visitor hears that nothing was sent", async () => {
+  // A folder below a file cannot be made, like any folder on a server that is read only.
+  const wall = path.join(dir, "wall.txt");
+  writeFileSync(wall, "");
+  process.env.LEADS_DIR = path.join(wall, "nowhere");
+  const r = await send(good);
+  process.env.LEADS_DIR = dir;
+  assert.equal(r.status, 503);
+  assert.deepEqual(await r.json(), { error: "store" });
+});
 test("the visitor is told when a notice could not be sent", async () => {
   const { deliverLead } = await import("../src/lib/leads.server");
   process.env.SHEET_WEBHOOK_URL = "https://not-google.example/";
@@ -245,4 +255,25 @@ test("a full leads file is put aside and the next message is kept", async () => 
   assert.equal((await send(good)).status, 200);
   assert.equal(rows().length, 1);
   assert.equal(readdirSync(dir).filter((n) => /^leads-.*\.jsonl$/.test(n)).length, 1);
+});
+test("the Sheet alone keeps every message of a busy address", async (t) => {
+  const wall = path.join(dir, "wall.txt");
+  writeFileSync(wall, "");
+  let now = Date.now(),
+    rowsSent = 0;
+  t.mock.method(Date, "now", () => now);
+  t.mock.method(globalThis, "fetch", async () => (rowsSent++, Response.json({ ok: true })));
+  Object.assign(process.env, {
+    LEADS_DIR: path.join(wall, "nowhere"),
+    SHEET_WEBHOOK_URL: "https://script.google.com/x",
+    SHEET_WEBHOOK_SECRET: "test-value",
+  });
+  for (let i = 0; i < 8; i++) {
+    now += 660_000;
+    assert.equal((await send(good, { "x-forwarded-for": "203.0.113.77" })).status, 200);
+  }
+  assert.equal(rowsSent, 8);
+  delete process.env.SHEET_WEBHOOK_URL;
+  delete process.env.SHEET_WEBHOOK_SECRET;
+  process.env.LEADS_DIR = dir;
 });

@@ -149,17 +149,19 @@ export async function POST(req: Request) {
     return reply({ error: "busy" }, 429, { "retry-after": "3600" });
 
   const page = /^\/[\w\-/]*$/.test(b.page) ? b.page : "/";
-  // In a flood every message is still kept on the server, but the founders' inbox is left alone.
+  // In a flood the server folder and the Sheet still get every message, but the founders' inbox is
+  // left alone. With neither of them, as on Vercel without a Sheet, the visitor gets a 503.
   // One address is stopped first, so it cannot use up the notices meant for everyone else.
   const own = who === "shared" || allow(`n:${who}`, 5, 86_400_000);
   const hour = own && allow("notify-hour", 40, 3_600_000);
-  const day = hour && allow("notify-day", 100, 86_400_000);
-  if (hour && !day && allow("notify-paused", 1, 86_400_000)) void tellPaused();
-  const notify = { sheet: own, email: day };
+  const email = hour && allow("notify-day", 100, 86_400_000);
+  const paused = own && !email && allow("notify-paused", 1, 86_400_000) ? tellPaused() : null;
   const result = await deliverLead(
     { ...input, call: b.call, page, id: randomUUID().slice(0, 8), at: new Date().toISOString() },
-    notify,
+    email,
   );
+  // A serverless host may stop the function after the answer, so the notice has to go out first.
+  await paused;
   if (!result.stored) return reply({ error: "store" }, 503);
   return reply(result.delayed ? { ok: true, delayed: true } : { ok: true }, 200);
 }
