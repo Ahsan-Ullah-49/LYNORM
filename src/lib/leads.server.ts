@@ -49,8 +49,11 @@ async function toFile(lead: Lead) {
   await appendFile(file, JSON.stringify(lead) + "\n", { encoding: "utf8", mode: 0o600 });
 }
 
-/** Adds a row to the Google Sheet. Returns false when no sheet is set up. */
-async function toSheet(lead: Lead) {
+/**
+ * Adds a row to the Google Sheet. `notice` tells its script whether an email may follow. Returns false
+ * when no sheet is set up.
+ */
+async function toSheet(lead: Lead, notice: boolean) {
   const url = process.env.SHEET_WEBHOOK_URL;
   const secret = process.env.SHEET_WEBHOOK_SECRET;
   if (!url || !secret) return false;
@@ -60,7 +63,7 @@ async function toSheet(lead: Lead) {
   const res = await fetch(url, {
     method: "POST",
     headers: { "content-type": "application/json" },
-    body: JSON.stringify({ secret, ...row }),
+    body: JSON.stringify({ secret, notice: String(notice), ...row }),
     signal: AbortSignal.timeout(9000),
     cache: "no-store",
   });
@@ -154,7 +157,10 @@ export async function deliverLead(lead: Lead, notice = true) {
     failed("file", e);
   }
   if (!notice) console.warn(`[lead ${lead.id}] no email notice, too many messages`);
-  const [sheet, email] = await Promise.allSettled([toSheet(lead), notice ? toEmail(lead) : false]);
+  const [sheet, email] = await Promise.allSettled([
+    toSheet(lead, notice),
+    notice ? toEmail(lead) : false,
+  ]);
   if (sheet.status === "rejected") failed("sheet", sheet.reason);
   if (email.status === "rejected") failed("email", email.reason);
   const told = [sheet, email].some((r) => r.status === "fulfilled" && r.value);

@@ -33,7 +33,7 @@ Every message is written to `.data/leads.jsonl` on the server first. Then it goe
 
 **Look at it once a week**, and send yourself a test message each month. If the email password stops working, new messages are only in this file. In a flood, email notices stop at 5 a day from one address, 40 an hour and 100 a day in total. Once a day you get an email saying that notices are paused. The file and the Sheet still keep every message. Without either of them the form asks visitors to use WhatsApp until the notices start again.
 
-**Deleting messages.** When someone asks, or when a message is older than the time on the privacy page, delete it everywhere: every inbox in `LEADS_TO`, WhatsApp on both phones, the Sheet and every `leads*.jsonl` file (a file over 50 MB is put aside with its date in the name). The privacy page promises 6 months, so do this on the first day of each month.
+**Deleting messages.** When someone asks, or when a message is older than the time on the privacy page, delete it everywhere: every inbox in `LEADS_TO` and `NOTIFY`, WhatsApp on both phones, the Sheet and every `leads*.jsonl` file (a file over 50 MB is put aside with its date in the name). The privacy page promises 6 months, so do this on the first day of each month.
 
 ### Email with Gmail
 
@@ -50,31 +50,16 @@ Never paste the app password into a chat, a document or the code.
 
 ### Google Sheet copy
 
-1. Create a Google Sheet. In the first row write: `at`, `name`, `email`, `phone`, `topic`, `call`, `message`, `page`, `id`.
-2. Open Extensions, then Apps Script. Replace everything with this:
+1. Create an empty Google Sheet. Keep it private, because it holds names, emails and phone numbers.
+2. Open Extensions, then Apps Script. Replace everything with the content of [`form-sheet.gs`](form-sheet.gs) and save.
+3. In Project Settings, under Script Properties, add `SECRET` with a long random value of your own. For an email after each message, also add `NOTIFY` with your address. Remove `NOTIFY` when email from the website itself works, or you get two.
+4. Choose the function `setup` above the editor and press Run. Google asks for two permissions: this spreadsheet, and sending email as you. If it asks for more, stop and compare the script with the file. It also warns that the app is not verified, which is normal for a script you made yourself: Advanced, then Go to the project.
+5. Deploy, New deployment, Web app. Execute as: Me. Who has access: Anyone. Without the secret nobody can write to the Sheet, and the script never shows what is in it.
+6. Set `SHEET_WEBHOOK_URL` to the web app address (it ends in `/exec`) and `SHEET_WEBHOOK_SECRET` to the same random value: in `.env.local` on your computer, or in Vercel under Settings, Environment Variables, followed by a new deployment.
 
-```js
-function doPost(e) {
-  var out = function (ok) {
-    return ContentService.createTextOutput(JSON.stringify({ ok: ok })).setMimeType(ContentService.MimeType.JSON);
-  };
-  try {
-    var d = JSON.parse(e.postData.contents);
-    var secret = PropertiesService.getScriptProperties().getProperty("SECRET");
-    if (!secret || d.secret !== secret) return out(false);
-    var sheet = SpreadsheetApp.getActiveSpreadsheet().getSheets()[0];
-    var keys = ["at", "name", "email", "phone", "topic", "call", "message", "page", "id"];
-    sheet.appendRow(keys.map(function (k) { return String(d[k] || "").slice(0, 5000); }));
-    return out(true);
-  } catch (err) {
-    return out(false);
-  }
-}
-```
+After a change in the script, use Deploy, Manage deployments, Edit, New version. The address stays the same.
 
-3. In Project Settings, under Script Properties, add `SECRET` with a long random value of your own.
-4. Deploy, New deployment, Web app. Execute as: Me. Who has access: Anyone.
-5. In `.env.local` set `SHEET_WEBHOOK_URL` to the web app address and `SHEET_WEBHOOK_SECRET` to the same random value.
+The limits for notices in a flood count for `NOTIFY` too. The "paused" email comes from the Sheet only when Google's own daily limit is used up, so look into the Sheet itself once a week. If Google answers slowly, a visitor can send the same message twice. Deleted rows stay in the version history of the Sheet: to remove them for good, copy the remaining rows to a new Sheet now and then and delete the old one.
 
 ## 4. Replace the sample projects
 

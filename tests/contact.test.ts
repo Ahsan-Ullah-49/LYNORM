@@ -261,8 +261,13 @@ test("the Sheet alone keeps every message of a busy address", async (t) => {
   writeFileSync(wall, "");
   let now = Date.now(),
     rowsSent = 0;
+  const notices: string[] = [];
   t.mock.method(Date, "now", () => now);
-  t.mock.method(globalThis, "fetch", async () => (rowsSent++, Response.json({ ok: true })));
+  t.mock.method(globalThis, "fetch", async (_: string, o: RequestInit) => {
+    rowsSent++;
+    notices.push(JSON.parse(String(o.body)).notice);
+    return Response.json({ ok: true });
+  });
   Object.assign(process.env, {
     LEADS_DIR: path.join(wall, "nowhere"),
     SHEET_WEBHOOK_URL: "https://script.google.com/x",
@@ -273,6 +278,8 @@ test("the Sheet alone keeps every message of a busy address", async (t) => {
     assert.equal((await send(good, { "x-forwarded-for": "203.0.113.77" })).status, 200);
   }
   assert.equal(rowsSent, 8);
+  // The inbox of the Sheet's owner has the same limit as the website's own emails.
+  assert.deepEqual(notices.slice(5), ["false", "false", "false"]);
   delete process.env.SHEET_WEBHOOK_URL;
   delete process.env.SHEET_WEBHOOK_SECRET;
   process.env.LEADS_DIR = dir;
