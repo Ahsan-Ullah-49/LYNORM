@@ -222,7 +222,9 @@ export const reviews: Review[] = [
 export const clients = [
   { name: "Medicine Bear Arts", logo: "medicine-bear-arts", width: 199, height: 200 },
   { name: "Tamseel Production", logo: "tamseel", width: 642, height: 240 },
+  { name: "Soopah Genius", logo: "soopah-genius", width: 285, height: 320 },
   { name: "Pulsar Security", logo: "pulsar-security", width: 728, height: 240 },
+  { name: "Catapult", logo: "catapult", width: 714, height: 200 },
   { name: "Al-Asr School System", logo: "al-asr", width: 398, height: 240 },
   { name: "Glonetex Technologies", logo: "glonetex", width: 480, height: 129 },
 ];

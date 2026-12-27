@@ -316,7 +316,7 @@
 }
 .trail {
   --widest: 170px;
-  --lap: 13s;
+  --lap: 18s;
   container-type: inline-size;
   justify-self: start;
   width: 100vw;
@@ -385,6 +385,12 @@
 }
 .trail-track [data-logo="medicine-bear-arts"] {
   height: 86px;
+}
+.trail-track [data-logo="soopah-genius"] {
+  height: 74px;
+}
+.trail-track [data-logo="catapult"] {
+  height: 45px;
 }
 @keyframes trail {
   to {
@@ -532,7 +538,7 @@
   }
   .trail {
     --widest: 250px;
-    --lap: 16s;
+    --lap: 22s;
   }
   .trail-track img {
     height: 92px;
@@ -545,6 +551,12 @@
   }
   .trail-track [data-logo="medicine-bear-arts"] {
     height: 116px;
+  }
+  .trail-track [data-logo="soopah-genius"] {
+    height: 100px;
+  }
+  .trail-track [data-logo="catapult"] {
+    height: 62px;
   }
   .rev-marks svg {
     width: calc(var(--mark) * 1.75);
