@@ -9,21 +9,21 @@ import { prefersStill } from "@/lib/ui";
 
 /** Heights of the pictures of each site's own top bar. */
 const BARS: Record<string, { [v: string]: number }> = {
-  "diskoshaman-tv": { wide: 140, phone: 280 },
-  "focus-tv": { wide: 86, phone: 162 },
+  "food-point": { wide: 68, phone: 136 },
+  "university-of-sahiwal": { wide: 113 },
 };
 
-/** Real client websites in a MacBook and an iPhone. The site inside scrolls while the visitor scrolls past it. */
+/** Websites we built, in a MacBook and an iPhone. The site inside scrolls while the visitor scrolls past it. */
 export function WebDemo({ sites }: { sites: LiveSite[] }) {
   const [at, setAt] = useState(0);
-  const [size, setSize] = useState<"wide" | "phone">("wide");
+  const [want, setWant] = useState<"wide" | "phone">("wide");
   const [near, setNear] = useState(false);
   const frame = useRef<HTMLDivElement>(null);
   useStage(frame);
 
   useEffect(() => {
     // eslint-disable-next-line react-hooks/set-state-in-effect -- a phone shows the phone version first
-    if (window.innerWidth < 600) setSize("phone");
+    if (window.innerWidth < 600) setWant("phone");
     const el = frame.current!;
     const io = new IntersectionObserver(
       (seen) => {
@@ -57,6 +57,8 @@ export function WebDemo({ sites }: { sites: LiveSite[] }) {
   }, []);
 
   const s = sites[at];
+  const hasPhone = s.parts.phone.length > 0;
+  const size = hasPhone ? want : "wide";
   // Both sites are fetched just before the frame is reached; the other screen size waits until it is asked for.
   const load = (v: string) => (near && v === size ? "eager" : "lazy");
   return (
@@ -64,41 +66,43 @@ export function WebDemo({ sites }: { sites: LiveSite[] }) {
       <div className="web-seat">
         <div className="web-frame" ref={frame} data-size={size}>
           {(["wide", "phone"] as const).map((v) => {
-            const pages = sites.map((x, i) => (
-              <div
-                key={x.key}
-                className="site"
-                data-on={i === at && v === size}
-                aria-hidden={i !== at || v !== size}
-              >
-                <div className="site-page">
-                  {x.parts[v].map((n, k) => (
-                    <img
-                      key={n}
-                      src={`/live/${x.key}-${v}-${n}.webp`}
-                      alt={
-                        k
-                          ? ""
-                          : `${x.name}, ${v === "wide" ? "desktop" : "phone"} version of the website`
-                      }
-                      width={v === "wide" ? 1440 : 780}
-                      height={v === "wide" ? 900 : 1688}
-                      loading={load(v)}
-                      decoding="async"
-                    />
-                  ))}
+            const pages = sites.map((x, i) =>
+              x.parts[v].length === 0 ? null : (
+                <div
+                  key={x.key}
+                  className="site"
+                  data-on={i === at && v === size}
+                  aria-hidden={i !== at || v !== size}
+                >
+                  <div className="site-page">
+                    {x.parts[v].map((n, k) => (
+                      <img
+                        key={n}
+                        src={`/live/${x.key}-${v}-${n}.webp`}
+                        alt={
+                          k
+                            ? ""
+                            : `${x.name}, ${v === "wide" ? "desktop" : "phone"} version of the website`
+                        }
+                        width={v === "wide" ? 1440 : 780}
+                        height={v === "wide" ? 900 : 1688}
+                        loading={load(v)}
+                        decoding="async"
+                      />
+                    ))}
+                  </div>
+                  <img
+                    className="site-bar"
+                    src={`/live/${x.key}-${v}-bar.webp`}
+                    alt=""
+                    width={v === "wide" ? 1440 : 780}
+                    height={BARS[x.key]?.[v]}
+                    loading={load(v)}
+                    decoding="async"
+                  />
                 </div>
-                <img
-                  className="site-bar"
-                  src={`/live/${x.key}-${v}-bar.webp`}
-                  alt=""
-                  width={v === "wide" ? 1440 : 780}
-                  height={BARS[x.key]?.[v]}
-                  loading={load(v)}
-                  decoding="async"
-                />
-              </div>
-            ));
+              ),
+            );
             return (
               <div key={v} className={`web-dv web-${v}`} data-on={v === size}>
                 {v === "wide" ? (
@@ -129,15 +133,15 @@ export function WebDemo({ sites }: { sites: LiveSite[] }) {
             href={s.url}
             target="_blank"
             rel="noopener noreferrer"
-            aria-label={`Open ${s.name} in a new tab`}
+            aria-label={`${s.open}: ${s.name}, in a new tab`}
           >
-            <Roll>Open the live website</Roll>
+            <Roll>{s.open}</Roll>
           </a>
-          <div className="switch" role="group" aria-label="Screen size">
-            <button type="button" aria-pressed={size === "wide"} onClick={() => setSize("wide")}>
+          <div className="switch" role="group" aria-label="Screen size" hidden={!hasPhone}>
+            <button type="button" aria-pressed={size === "wide"} onClick={() => setWant("wide")}>
               Desktop
             </button>
-            <button type="button" aria-pressed={size === "phone"} onClick={() => setSize("phone")}>
+            <button type="button" aria-pressed={size === "phone"} onClick={() => setWant("phone")}>
               Phone
             </button>
           </div>

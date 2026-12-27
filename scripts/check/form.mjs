@@ -74,7 +74,7 @@ ok(
 );
 await p.locator("[data-talk]:visible").first().click();
 await p.waitForTimeout(600);
-await dlg.getByText("Write to us").click();
+await dlg.getByText("Write to us", { exact: true }).click();
 await p.waitForTimeout(400);
 const send = dlg.getByRole("button", { name: /send message/i });
 await send.click();

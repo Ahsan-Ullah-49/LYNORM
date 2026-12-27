@@ -1,4 +1,3 @@
-import Link from "next/link";
 import { fill, LegalPage, Mail, Who } from "@/components/legal/LegalPage";
 import { site } from "@/content/site";
 import { crumbsLd, Ld, meta, pageLd } from "@/lib/seo";
@@ -6,7 +5,7 @@ import { crumbsLd, Ld, meta, pageLd } from "@/lib/seo";
 const seo = {
   title: "Terms of Service",
   description:
-    "How projects with LYNORM work, in plain words: scope, advance and final payment, changes, ownership of the finished work and responsibility.",
+    "How projects with LYNORM work, in plain words: scope, payment, changes, ownership of the finished work and responsibility.",
   path: "/terms",
 };
 export const metadata = meta(seo);
@@ -23,13 +22,17 @@ export default function Terms() {
       <h2>Offer and scope</h2>
       <p>
         After we talk, we send you a written scope with what we will make, the price and the date.
-        We can begin once you accept it and pay the advance.
+        We begin once you accept it. You pay nothing before that.
       </p>
       <h2>Payment</h2>
       <p>
-        The advance is agreed for each project, usually 10 to 20 percent of the price. The balance
-        is due when you approve the finished work. We deliver the final files after the full payment
-        arrives.
+        You see the finished work first. The full price is due when you approve it. We deliver the
+        final files after the payment arrives.
+      </p>
+      <p>
+        Because you pay only for work you have approved, we do not return payments after that. If
+        something is not right, we correct it, as described under After delivery. Some countries
+        give customers extra rights, and nothing on this page takes those away.
       </p>
       <p>
         If an agreed amount is not paid, we may stop work, hold the final files and recover the
@@ -47,9 +50,9 @@ export default function Terms() {
       </p>
       <h2>Ownership</h2>
       <p>
-        After the final payment, the finished work belongs to you, including the final files, and
-        the code or accounts we made for you. Fonts, music, stock media, plugins and other
-        third-party parts keep their own licenses. Until the final payment, the work remains ours.
+        After you pay, the finished work belongs to you, including the final files, and the code or
+        accounts we made for you. Fonts, music, stock media, plugins and other third-party parts
+        keep their own licenses. Until then, the work remains ours.
       </p>
       <p>We show finished work as an example only with your permission.</p>
       <h2>AI features</h2>
@@ -77,8 +80,8 @@ export default function Terms() {
       </p>
       <h2>Ending a project</h2>
       <p>
-        Either side can end a project in writing. What happens to the money is explained on our{" "}
-        <Link href="/refund">refund page</Link>.
+        Either side can end a project in writing. Work that you have not approved and paid for
+        remains ours.
       </p>
       <h2>Law</h2>
       <p>

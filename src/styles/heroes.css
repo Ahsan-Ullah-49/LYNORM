@@ -1,6 +1,6 @@
 /* Page openings. Every page opens in its own way: connectors to push around (About), a passage of
    pictures (Work), tiles that turn (projects), words built from blocks (Contact), eyes that look away (Privacy),
-   a row of stones (Terms), a boomerang (Refunds) and a block that ran away (404). The service pages have their own file,
+   a row of stones (Terms) and a block that ran away (404). The service pages have their own file,
    service-heroes.css. The scenes are in src/heroes. */
 .hs canvas {
   display: block;
@@ -349,7 +349,7 @@ body:has(main .ah) .head-bar[data-tone="deep"] {
   }
 }
 
-/* Privacy, Terms and Refunds */
+/* Privacy and Terms */
 .lh {
   min-height: min(100svh, 980px);
   padding: 0;
@@ -404,159 +404,6 @@ body:has(main .ah) .head-bar[data-tone="deep"] {
     align-self: start;
   }
 }
-/* Refunds: the rules come out of a slot as a printed receipt */
-.lh-refund > .wrap {
-  align-items: center;
-  gap: 34px;
-  padding-block: calc(var(--header) + 20px) 64px;
-}
-.lh-refund .title {
-  font-size: clamp(54px, min(9.6vw, 19svh), 160px);
-}
-.lh-refund .lead {
-  max-width: 21em;
-}
-.rc {
-  --paper: #f3f1ea;
-  position: relative;
-  width: min(100%, 460px);
-  justify-self: center;
-  text-align: left;
-  color: #3b0a16;
-}
-.rc-slot {
-  position: relative;
-  z-index: 2;
-  display: block;
-  height: 26px;
-  margin-inline: -26px;
-  background: linear-gradient(#f24424 0 19px, #1c0308 19px);
-}
-.rc-clip {
-  overflow: hidden;
-  padding: 0 14px 22px;
-  margin-inline: -14px;
-}
-.rc-paper {
-  position: relative;
-  padding: 26px 26px 40px;
-  background: linear-gradient(rgb(59 10 22 / 0.22), transparent 26px) var(--paper);
-  /* The lower edge is cut into teeth of 45 degrees. */
-  mask:
-    linear-gradient(#000 0 0) 0 0 / 100% calc(100% - 10px) no-repeat,
-    conic-gradient(from -45deg at 50% 100%, #000 90deg, #0000 0) 50% 100% / 20px 10px repeat-x;
-}
-.rc-name {
-  display: flex;
-  justify-content: space-between;
-  align-items: baseline;
-  gap: 16px;
-  padding-bottom: 14px;
-  border-bottom: 2px solid #3b0a16;
-}
-.rc-name strong {
-  font-size: 21px;
-  font-weight: 760;
-  letter-spacing: -0.01em;
-}
-.rc-name span {
-  font-size: 14px;
-  font-weight: 700;
-}
-.rc dl > div {
-  display: grid;
-  gap: 2px;
-  padding-block: 11px;
-  border-bottom: 1.5px dashed rgb(59 10 22 / 0.32);
-}
-.rc dt {
-  font-size: 15px;
-  color: #5d2f3a;
-}
-.rc dd {
-  position: relative;
-  margin: 0;
-  padding-left: 20px;
-  font-size: 17px;
-  font-weight: 700;
-}
-.rc dd::before {
-  content: "";
-  position: absolute;
-  left: 0;
-  top: 0.38em;
-  width: 11px;
-  height: 11px;
-  background: #f24424;
-  clip-path: polygon(100% 0, 100% 100%, 0 100%);
-}
-.rc [data-no="true"] dd::before {
-  background: rgb(59 10 22 / 0.34);
-}
-.rc-end {
-  padding-top: 14px;
-  font-size: 14px;
-  color: #5d2f3a;
-}
-@media (min-width: 480px) {
-  .rc dl > div {
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1.02fr);
-    gap: 14px;
-    align-items: baseline;
-  }
-  .rc dd {
-    font-size: 16px;
-  }
-}
-@media (min-width: 900px) {
-  .lh-refund > .wrap {
-    grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
-    align-items: start;
-  }
-  .lh-refund .lh-words {
-    align-self: center;
-  }
-  .rc {
-    justify-self: end;
-    margin-right: 26px;
-  }
-}
-@media (prefers-reduced-motion: no-preference) {
-  .rc-paper {
-    animation: rc-print 2.6s 0.35s both;
-  }
-}
-/* A printer feeds the paper line by line. */
-@keyframes rc-print {
-  0% {
-    transform: translateY(-101%);
-    animation-timing-function: cubic-bezier(0.3, 0, 0.2, 1);
-  }
-  22% {
-    transform: translateY(-80%);
-    animation-timing-function: cubic-bezier(0.3, 0, 0.2, 1);
-  }
-  38% {
-    transform: translateY(-65%);
-    animation-timing-function: cubic-bezier(0.3, 0, 0.2, 1);
-  }
-  52% {
-    transform: translateY(-50%);
-    animation-timing-function: cubic-bezier(0.3, 0, 0.2, 1);
-  }
-  66% {
-    transform: translateY(-34%);
-    animation-timing-function: cubic-bezier(0.3, 0, 0.2, 1);
-  }
-  80% {
-    transform: translateY(-19%);
-    animation-timing-function: cubic-bezier(0.16, 0.84, 0.24, 1);
-  }
-  100% {
-    transform: none;
-  }
-}
-
 /* 404: words in the middle, the floor below them up to the horizon */
 .nf {
   min-height: 100svh;

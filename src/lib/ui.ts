@@ -62,3 +62,41 @@ export function scrollToY(y: number) {
 }
 /** True when the visitor's device asks for less motion. */
 export const prefersStill = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+/**
+ * Runs a silent film only while it is seen, and fetches it before it is reached. `margin` is how far ahead.
+ * Returns the function that stops watching.
+ */
+export function playSeen(
+  v: HTMLVideoElement,
+  margin: string,
+  threshold: number,
+  seen?: (now: boolean) => void,
+) {
+  if (prefersStill()) return () => {};
+  const near = new IntersectionObserver(
+    (l) => {
+      if (!l[l.length - 1].isIntersecting) return;
+      near.disconnect();
+      v.preload = "auto";
+      // A jump down the page can ask it to play first. Loading again would stop it for good.
+      if (v.paused) v.load();
+    },
+    { rootMargin: margin },
+  );
+  const on = new IntersectionObserver(
+    (l) => {
+      const now = l[l.length - 1].isIntersecting;
+      seen?.(now);
+      if (now) v.play().catch(() => {});
+      else v.pause();
+    },
+    { threshold },
+  );
+  near.observe(v);
+  on.observe(v);
+  return () => {
+    near.disconnect();
+    on.disconnect();
+  };
+}

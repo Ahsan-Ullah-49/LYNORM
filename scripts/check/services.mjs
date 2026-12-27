@@ -75,7 +75,7 @@ await p.waitForTimeout(500);
 say(
   "another part shows its own line",
   (await p.locator(".sx-2 .sx-say p[data-on='true']").innerText()).startsWith(
-    "Search your documents",
+    "Finds answers in your own documents",
   ),
 );
 const to = async (q, off = 0) => {

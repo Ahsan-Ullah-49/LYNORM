@@ -1,16 +1,15 @@
 import { site } from "@/content/site";
-import { Receipt } from "./Receipt";
 import { Toc } from "./Toc";
 import { Edge } from "@/components/ui/Edge";
 import { HeroScene } from "@/components/ui/HeroScene";
 
-/** Privacy and Terms open with a drawn scene, Refunds with the rules on a receipt. */
+/** Privacy and Terms open with a drawn scene. */
 const heroes = {
   privacy: { kind: "eyes", hint: "Come close and they look away." },
   terms: { kind: "dominoes", hint: "Push one. Each step leads to the next." },
 } as const;
 
-/** Shared layout of the Privacy, Terms and Refund pages. */
+/** Shared layout of the Privacy and Terms pages. */
 export function LegalPage({
   title,
   lead,
@@ -19,14 +18,14 @@ export function LegalPage({
 }: {
   title: string;
   lead: string;
-  page: keyof typeof heroes | "refund";
+  page: keyof typeof heroes;
   children: React.ReactNode;
 }) {
-  const scene = page === "refund" ? null : heroes[page];
+  const scene = heroes[page];
   return (
     <>
       <section className={`sec lh lh-${page}`} data-ground="deep" data-tone="deep" data-hero>
-        {scene && <HeroScene kind={scene.kind} className="lh-scene" />}
+        <HeroScene kind={scene.kind} className="lh-scene" />
         <div className="wrap">
           <div className="lh-words" data-words>
             <h1 className="title">
@@ -35,13 +34,10 @@ export function LegalPage({
               </span>
             </h1>
             <p className="lead">{lead}</p>
-            {scene && (
-              <p className="small hint" aria-hidden>
-                {scene.hint} <span data-count />
-              </p>
-            )}
+            <p className="small hint" aria-hidden>
+              {scene.hint} <span data-count />
+            </p>
           </div>
-          {!scene && <Receipt />}
         </div>
       </section>
       <section className="sec" data-tone="plaster">

@@ -34,7 +34,7 @@ export default function Contact() {
               </span>
             </h1>
             <p className="lead">
-              Say it the way you would say it to a friend. We will ask about the rest.
+              Write it in your own simple words. We will ask you about the rest.
             </p>
           </div>
           <SayIt />
@@ -44,7 +44,7 @@ export default function Contact() {
         <Edge />
         <div className="wrap">
           <h2 id="ways" className="head cw-head" data-lines>
-            Pick what is easiest for you
+            Choose how to reach us
           </h2>
           <ContactWays />
         </div>
@@ -54,11 +54,11 @@ export default function Contact() {
         <div className="wrap">
           <div className="split-head">
             <h2 id="when" className="head" data-lines>
-              When would a call suit you?
+              Want us to call you?
             </h2>
             <p className="lead">
-              Choose a day and an hour. It is a request, so wait for our email before you put it in
-              your calendar.
+              Choose a day and a time. We will send you an email to say yes or to suggest another
+              time.
             </p>
           </div>
           <CallTime />

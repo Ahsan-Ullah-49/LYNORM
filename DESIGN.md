@@ -29,12 +29,14 @@ It answers the concern about the guidelines' story: the mark does not open and c
 
 | Part | 3D scene | Page |
 | --- | --- | --- |
-| Opening | Loose field, each block a little off. Blocks near the pointer turn true, rise and warm to Signal. A press sends a ring through the field | "Make your business hard to ignore." and two buttons. Centered below 1080 px |
-| Leaving the opening | The whole field settles flat and square | Founder record on three 3D plates, numbers count from zero each time they come into view |
-| Build | No 3D. The live sites carry the scene, and the frame opens like a page being turned | Web development, with two real client sites at desktop and phone size |
-| Automate | No 3D. A chat beside a workflow of connected boxes. The scroll lights one box after another | AI automation, pinned while the steps play |
-| Create | Blocks grow in place as film rows above and below the picture, with a two-row sound wave under them | Video editing, with sound on request |
-| Middle of the page | A block wall behind the process that lies still until the pointer brings its blocks out, two block people at one desk beside the team, a small block question mark beside the questions | Process, team, questions. Services, projects and reviews stay plain, so the eye can rest |
+| Opening | None. A showreel plays behind the words and scrolls away straight | "Grow your business online through", and a last word that turns like a block: websites, video editing, digital marketing, AI automation |
+| Record | The block field, loose while it comes in, a straight wall behind the coins | "Years of work before LYNORM". Three thick coins stand as one group, the middle one in front. They lean to the pointer, turn over when pressed and count again |
+| Services | None | The list of seven services |
+| Showcase | Tilted cards | Website, AI and video, each one usable |
+| Process | None, chalk ground in both themes | Six rounds fill with color. A dark plate says what you do and what you get |
+| Our work | None, dark in both themes | Large title, websites that roll under the pointer, films, school software smaller |
+| Reviews and logos | None | Review cards, then a logo row that can be pulled by hand |
+| Team and questions | Two block people at a desk, a solid question mark | Team and "Frequently asked questions" |
 | Close | Field returns, square and calm. Stem drops, foot slides, wedge sets, then the three parts open a little under the pointer and return | "Don't hesitate. Talk to us any time." |
 
 ## 3. Color and themes
@@ -48,7 +50,7 @@ It answers the concern about the guidelines' story: the mark does not open and c
 | Wine | Always Oxide with Chalk text. AI, projects, team | same |
 | Lacquer | Always dark: AI section, footer | same |
 
-Two home page sections do not follow the theme. "Our services" uses the `flip` tone, the opposite of the chosen theme. "From first message to final files" uses `lacquer`, dark in both.
+Two home page sections do not follow the theme. "Our services" uses the `flip` tone, the opposite of the chosen theme. "Our work" uses `lacquer`, dark in both.
 
 **Home page rhythm:** maroon, chalk, maroon, plaster, orange, plaster, maroon, chalk, oxide, plaster, maroon. A stepped edge joins two colors.
 
@@ -118,7 +120,7 @@ Every hover also works with keyboard focus and has a visible touch version.
 
 **Service pages:** the openings before the scenes above were signs, built from the same blocks: a browser, a robot, a play button, rising bars, a heart, code brackets, a letter in a frame. The signs are drawn as text in `src/three/signs.ts`, 300 blocks at most. Without 3D the same drawing shows as a flat SVG, so it is never cropped. The words never stand on the sign. Each page then has something to use: real sites, a workflow, a film, a search or ad that becomes a message, a week to approve, a spreadsheet that becomes a system, a mark that changes on everything. Sub-services stand in a row that moves sideways with the scroll, in four flat colors with one 45 degree corner. The steps are a stair that rises. Questions, then a full-width door in the color of the next service. Pictures are shown whole, with the cut that fits the frame.
 
-**Other pages:** Work opens with a slanted wall of project blocks in columns that pass each other. Nothing comes out by itself: the block under the mouse, or the one a finger taps, turns to the visitor with its name, and a press opens the project. Refunds prints its rules in short on a receipt. About is a light page with a dark, round framed picture of floating connectors that the pointer pushes apart, after Lusion's opening. The two founder cards are posters: the person is cut out, stands in front of the first name and rises over the edge, with two flat prints of the same outline behind. The layers move apart with the mouse and the letters jump where it passes. The two designs before them stay in the code (`founderCards` in `src/content/about.ts`: "posters", "pair" or "rows"). Contact, Privacy, Terms and the 404 page each have a small game of their own. Questions stacks a question mark block by block.
+**Other pages:** Work opens with a slanted wall of project blocks in columns that pass each other. Nothing comes out by itself: the block under the mouse, or the one a finger taps, turns to the visitor with its name, and a press opens the project. About is a light page with a dark, round framed picture of floating connectors that the pointer pushes apart, after Lusion's opening. The two founder cards are posters: the person is cut out, stands in front of the first name and rises over the edge, with two flat prints of the same outline behind. The layers move apart with the mouse and the letters jump where it passes. The two designs before them stay in the code (`founderCards` in `src/content/about.ts`: "posters", "pair" or "rows"). Contact, Privacy, Terms and the 404 page each have a small game of their own. Questions stacks a question mark block by block.
 
 **Service pictures** exist in a tall, a wide and (for the lead three) a square cut. Use the cut that fits the frame, so the subject is never cut off.
 

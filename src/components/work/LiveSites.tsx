@@ -1,7 +1,7 @@
 import { Laptop, Phone } from "@/components/ui/Device";
 import { liveSites } from "@/content/site";
 
-/** Websites we built for clients. Scrolling the page opens the computer and then scrolls the site inside it. */
+/** Websites we built. Scrolling the page opens the computer and then scrolls the site inside it. */
 export function LiveSites() {
   return (
     <div className="ls">
@@ -25,23 +25,25 @@ export function LiveSites() {
                 </div>
               </Laptop>
             </div>
-            <div className="ls-phone" aria-hidden>
-              <Phone>
-                <div className="ls-page">
-                  {s.parts.phone.map((n) => (
-                    <img
-                      key={n}
-                      src={`/live/${s.key}-phone-${n}.webp`}
-                      alt=""
-                      width={780}
-                      height={1688}
-                      loading="lazy"
-                      decoding="async"
-                    />
-                  ))}
-                </div>
-              </Phone>
-            </div>
+            {s.parts.phone.length > 0 && (
+              <div className="ls-phone" aria-hidden>
+                <Phone>
+                  <div className="ls-page">
+                    {s.parts.phone.map((n) => (
+                      <img
+                        key={n}
+                        src={`/live/${s.key}-phone-${n}.webp`}
+                        alt=""
+                        width={780}
+                        height={1688}
+                        loading="lazy"
+                        decoding="async"
+                      />
+                    ))}
+                  </div>
+                </Phone>
+              </div>
+            )}
           </div>
           <div className="ls-text">
             <h3 className="head">{s.name}</h3>
@@ -51,7 +53,10 @@ export function LiveSites() {
               href={s.url}
               target="_blank"
               rel="noopener noreferrer"
-            >{`Open ${s.name}`}</a>
+              aria-label={`${s.open}: ${s.name}`}
+            >
+              {s.open}
+            </a>
           </div>
         </article>
       ))}

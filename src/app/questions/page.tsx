@@ -31,8 +31,7 @@ export default function Questions() {
               </span>
             </h1>
             <p className="lead">
-              What people ask before they work with us. Every answer is here, so you can read it
-              before you write.
+              What people ask us before they start. The answers are short and in simple words.
             </p>
           </div>
           <svg className="qh-mark" viewBox="0 0 70 100" aria-hidden>
@@ -73,7 +72,7 @@ export default function Questions() {
             ))}
             <section aria-labelledby="services">
               <h2 id="services">Questions about one service</h2>
-              <p>Each service page ends with its own questions, from file sizes to monthly fees.</p>
+              <p>Every service page has its own questions at the end.</p>
               <ul>
                 {services.map((s) => (
                   <li key={s.slug}>

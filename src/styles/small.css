@@ -12,7 +12,7 @@
   main :is(.lead, .fo-say, .fit li, .pj-need .fit, .va-list p, .cw p, .pj-line, .door-text p) {
     margin-inline: auto;
   }
-  :is(.pj-line, .rec-plates span, .fit li, .svc-line, .rl-plate p, .stair p, .steps p) {
+  :is(.pj-line, .fit li, .svc-line, .rl-plate p, .stair p) {
     text-wrap: balance;
   }
   .form :is(.lead, p) {
@@ -26,59 +26,17 @@
     justify-items: center;
   }
 
-  /* Lead services on the home page: words, then the example, then the buttons */
-  main .chapter .ch-grid {
-    gap: 16px;
-    reading-flow: grid-order;
-  }
-  .ch-head {
-    display: contents;
-  }
-  .ch-demo {
-    order: 1;
-    margin-top: 22px;
-  }
-  .ch-grid .ch-act {
-    order: 2;
-    margin-top: 26px;
-  }
-
   /* A list of projects: heading, projects, then the way to see more */
-  .picks-sec > .wrap,
   .wrap:has(> .trio) {
     display: grid;
     gap: 40px;
     reading-flow: grid-order;
   }
-  :is(.picks-sec, .wrap:has(> .trio)) .split-head {
-    display: contents;
-  }
-  :is(.picks, .trio) {
+  :is(.trio) {
     order: 1;
-  }
-  :is(.picks-sec, .wrap:has(> .trio)) .split-head > a {
-    order: 2;
-    justify-self: center;
   }
   .split-head .head {
     margin-inline: auto;
-  }
-
-  /* The fifth project stands under its picture like the others */
-  @media (min-width: 900px) {
-    .picks .pick-5 {
-      grid-column: 3 / 11;
-    }
-  }
-  .picks .pick-5 .pj-link {
-    grid-template-columns: minmax(0, 1fr);
-  }
-  .picks .pick-5 .pj-top {
-    grid-row: auto;
-  }
-  .picks .pick-5 .pj-text {
-    justify-self: center;
-    justify-items: center;
   }
 
   /* Buttons */
@@ -90,10 +48,6 @@
   }
 
   /* Record */
-  .rec-plates .slab {
-    align-items: center;
-    text-align: center;
-  }
   .rec-title {
     margin-inline: auto;
   }
@@ -113,34 +67,6 @@
     margin-inline: auto;
     padding-inline: 20px;
     clip-path: polygon(12px 0, calc(100% - 12px) 0, 100% 100%, 0 100%);
-  }
-
-  /* Process: the words stand between two rulers */
-  .steps {
-    padding-inline: 40px;
-  }
-  .steps::before {
-    width: 100%;
-    border-right: 3px solid var(--fg);
-    background:
-      repeating-linear-gradient(to bottom, var(--fg) 0 2px, transparent 2px 16px) 0 0 / 9px 100%
-        no-repeat,
-      repeating-linear-gradient(to bottom, var(--fg) 0 2px, transparent 2px 80px) 0 0 / 18px 100%
-        no-repeat,
-      repeating-linear-gradient(to bottom, var(--fg) 0 2px, transparent 2px 16px) 100% 0 / 9px 100%
-        no-repeat,
-      repeating-linear-gradient(to bottom, var(--fg) 0 2px, transparent 2px 80px) 100% 0 / 18px 100%
-        no-repeat;
-  }
-  .steps li {
-    justify-items: center;
-    transform-origin: 50% 0;
-  }
-  .steps li[data-on="true"] {
-    transform: none;
-  }
-  .steps li[data-on="true"] .steps-name {
-    transform-origin: 50% 100%;
   }
 
   /* Team */
@@ -467,7 +393,6 @@
   .suits .btn,
   .page-head .wrap > .btn,
   .pj-words > .btn,
-  .picks-sec .split-head > .btn,
   .rev-wrap > .btn {
     width: 100%;
     max-width: 440px;
@@ -558,14 +483,8 @@
 
 /* The smallest phones, 320 px */
 @media (max-width: 349px) {
-  .ch-grid {
-    grid-template-columns: minmax(0, 1fr);
-  }
   main h1.title {
     font-size: 33px;
-  }
-  main .ch-grid .head {
-    font-size: 28px;
   }
   .cw h3 {
     font-size: 32px;

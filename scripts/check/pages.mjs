@@ -17,15 +17,19 @@ const pages = [
   "/services/graphic-design",
   "/work",
   "/work?type=video",
+  "/work/school-software",
+  "/work/food-point",
+  "/work/lead-engine",
+  "/work/university-of-sahiwal",
   "/work/korrin-tiles",
   "/work/low-tide",
   "/work/long-table",
   "/work/norrelby",
   "/about",
   "/contact",
+  "/questions",
   "/privacy",
   "/terms",
-  "/refund",
   "/nope",
 ];
 const b = await chromium.launch({
@@ -46,6 +50,7 @@ await c.addInitScript((t) => {
 let bad = 0;
 async function visit(path) {
   const p = await c.newPage();
+  p.setDefaultNavigationTimeout(60000);
   const log = [];
   p.on(
     "console",
@@ -90,7 +95,7 @@ async function visit(path) {
         b.right > vw + 2 &&
         s.position !== "absolute" &&
         !e.closest(
-          "svg, .hero h1, [data-cursor-drag], .stage, .rec, .edge, .peek, .rev-stage, .trail, .slab, .stage-top, .film, .door, .dv-view, .sx-pic, .rc-slot",
+          "svg, .hero h1, [data-cursor-drag], .stage, .dials, .edge, .peek, .rev-stage, .trail, .slab, .stage-top, .film, .door, .dv-view, .sx-pic, .rc-slot, .site",
         )
       )
         out.wide.push(e.className || e.tagName);
@@ -99,7 +104,7 @@ async function visit(path) {
         e.scrollWidth > e.clientWidth + 3 &&
         s.display !== "inline" &&
         e.clientWidth &&
-        !e.closest(".vh, .ways, .svc-list, .hero h1, .wf-node") &&
+        !e.closest(".vh, .ways, .svc-list, .hero h1, .wf-node, .dials") &&
         !e.classList.contains("vh")
       )
         out.cut.push(`${e.tagName}.${e.className}: ${e.textContent.slice(0, 30)}`);
@@ -152,9 +157,11 @@ async function visit(path) {
   }
   await p.close();
 }
-// PART=1/2 runs the first half, PART=2/2 the second.
+// PART=1/2 runs every other page, PART=2/2 the rest.
 const [part, of] = (process.env.PART || "1/1").split("/").map(Number);
 const mine = pages.filter((_, i) => i % of === part - 1);
 for (let i = 0; i < mine.length; i += 2) await Promise.all(mine.slice(i, i + 2).map(visit));
 console.log(`${w} ${theme}: ${mine.length} pages, ${bad} with something to look at`);
-await b.close();
+// Chrome can take minutes to close on a busy computer.
+await Promise.race([b.close(), new Promise((r) => setTimeout(r, 3000))]);
+process.exit(0);

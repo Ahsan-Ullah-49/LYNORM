@@ -1,6 +1,6 @@
 // Pictures of a live client website for the home page frame, saved in public/live.
 // node scripts/art/live-sites.mjs <key> <url> <wide|phone> <scroll,scroll> <header height> [round logo: x,y,r]
-// Example: node scripts/art/live-sites.mjs focus-tv https://focustv.tv wide 900,1900 86
+// Example: node scripts/art/live-sites.mjs food-point https://aufp.vercel.app wide 900,1400 68
 import { chromium } from "playwright";
 import sharp from "sharp";
 import { mkdirSync } from "node:fs";
@@ -66,20 +66,20 @@ for (const y of ys.split(",").map(Number)) {
       "bar",
     );
   }
-  // The fixed header is saved on its own, so hide it in the page pictures.
+  // The fixed header is saved on its own. Bars and buttons that stay on the screen would show in every picture.
   await p.evaluate(() =>
     document.querySelectorAll("body *").forEach((e) => {
       const c = getComputedStyle(e),
         q = e.getBoundingClientRect();
       if (
-        (c.position === "fixed" || c.position === "sticky") &&
-        q.top < 60 &&
-        q.height < 200 &&
-        q.width > innerWidth / 2
+        c.position === "fixed" ||
+        (c.position === "sticky" && q.top < 60 && q.height < 200 && q.width > innerWidth / 2)
       )
-        [e, ...e.querySelectorAll("*")].forEach((x) =>
-          x.style.setProperty("visibility", "hidden", "important"),
-        );
+        [e, ...e.querySelectorAll("*")].forEach((x) => {
+          // Without this a header with a transition is still there in the picture.
+          x.style.setProperty("transition", "none", "important");
+          x.style.setProperty("visibility", "hidden", "important");
+        });
     }),
   );
   await p.waitForTimeout(200);

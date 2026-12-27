@@ -9,7 +9,7 @@ export function ContactWays() {
     <ul className="cw">
       <li className="cw-0">
         <h3>WhatsApp</h3>
-        <p>The quickest way to ask something. Your first line is already typed.</p>
+        <p>The fastest way to ask us something. Press a number and write to us.</p>
         <ul>
           {site.phones.map((n) => (
             <li key={n}>
@@ -28,7 +28,7 @@ export function ContactWays() {
       </li>
       <li className="cw-1">
         <h3>Call</h3>
-        <p>Ring either of us, or pick an hour below and we will confirm it by email.</p>
+        <p>Call one of us now, or choose a time below and we will email you.</p>
         <ul>
           {site.phones.map((n) => (
             <li key={n}>
@@ -53,7 +53,7 @@ export function ContactWays() {
       </li>
       <li className="cw-2">
         <h3>Email</h3>
-        <p>Good for longer briefs, links and files.</p>
+        <p>Good when you have a lot to say, or want to send links and files.</p>
         <ul>
           <li>
             <a href={`mailto:${site.email}`}>{site.email}</a>

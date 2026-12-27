@@ -315,13 +315,15 @@ export function createWorld(
   const fieldQ = new Quaternion();
   const FLOOR = [new Color("#c3dbec"), new Color("#b3cfe3")],
     WINE = new Color("#74182a");
-  /** 0 plain, 1 signal color, 2 chalk. Few blocks are colored and none behind the words. */
+  /** 0 plain, 1 signal color, 2 chalk. Few blocks are colored and none behind the words, which stand in the middle. */
   const accent = (i: number) => {
     const r = rnd(i * 3.7 + 1.3);
     const c = i % cols,
       row = Math.floor(i / cols);
-    // Color stays away from the words: right half on wide screens, far half on phones.
-    const open = phone ? row > rows * 0.3 && row < rows * 0.66 : c - row * 0.55 > cols * 0.2;
+    // The ground is turned, so the far corners of the grid are the sides of the screen.
+    const u = Math.abs(c / (cols - 1) - 0.5),
+      v = Math.abs(row / (rows - 1) - 0.5);
+    const open = phone ? row > rows * 0.3 && row < rows * 0.66 : Math.max(u, v) > 0.2;
     if (!open) return 0;
     return r > 0.93 ? 1 : r > 0.875 ? 2 : 0;
   };
@@ -559,20 +561,30 @@ export function createWorld(
     out.c.copy(colors.bg);
   };
 
+  // With data-wave="inside" there are no perforations and the wave runs just under the element.
   // Film: perforations along the top of the player and a sound wave under it, with the part already played in color.
+  // The rows run over the whole screen. Inside a card that moves sideways (data-band) they move with the card.
+  let band = 0;
   function film(i: number, r: Rect, el: HTMLElement, out: Pose) {
+    if (i === 0) {
+      const card = el.closest<HTMLElement>("[data-band]");
+      band = card ? rectOf(card).x : 0;
+    }
     const t = clock,
       level = Number(el.dataset.level || 0),
       wide = Math.max(vw * 1.08, r.w),
+      inside = el.dataset.wave === "inside",
+      size = inside && !phone ? clamp(vh / 900, 0.62, 1) : 1,
       holes = phone ? 26 : 56;
     out.q.copy(flat);
+    if (inside && i < holes) return gone(out, r.x, r.y);
     if (i < holes) {
       const per = holes / 2,
         top = i < per,
         step = wide / per,
         k = i % per;
       const s = Math.min(phone ? 18 : 26, step * 0.6);
-      out.x = -wide / 2 + ((((k * step - t * 34) % wide) + wide) % wide);
+      out.x = band - wide / 2 + ((((k * step - t * 34) % wide) + wide) % wide);
       out.y = r.y + (top ? 1 : -1) * (r.h / 2 + s * 1.15);
       out.z = -30;
       out.sx = s * 1.25;
@@ -587,17 +599,18 @@ export function createWorld(
       layer = Math.floor(j / count);
     if (layer > 1) return gone(out, r.x, r.y);
     const step = wide / count,
-      x = -wide / 2 + (k + 0.5) * step;
+      x = band - wide / 2 + (k + 0.5) * step;
     const talk =
       Math.abs(Math.sin(k * 0.23) * Math.sin(k * 0.071 + 1.3)) * 0.8 + rnd(k + 70) * 0.32;
     const beat =
       (0.86 + level * 0.9) *
       (1 + Math.sin(t * 5.2 + k * 0.5) * 0.24 + Math.sin(t * 8.6 - k * 0.21) * 0.14);
-    const h = Math.max(5, talk * (phone ? 34 : 58) * (layer ? 0.55 : 1) * beat);
+    const h = Math.max(5, talk * (phone ? 34 : 58) * size * (layer ? 0.55 : 1) * beat);
     const at = (x - (r.x - r.w / 2)) / r.w,
       played = at > 0 && at < clamp(Number(el.dataset.at || 0));
     out.x = x;
-    out.y = r.y - r.h / 2 - (phone ? 84 : 128) + (layer ? -h / 2 - 5 : h / 2);
+    const down = inside ? (phone ? 60 : 14 + 78 * size) : phone ? 84 : 128;
+    out.y = r.y - r.h / 2 - down + (layer ? -h / 2 - 5 : h / 2);
     out.z = -30;
     out.sx = step * 0.66;
     out.sy = h;
@@ -702,7 +715,8 @@ export function createWorld(
       const a = list[k];
       colors = a.c;
       if (a.kind === "field") {
-        const s = smooth(clamp(-a.r.top / Math.max(1, a.r.h - vh * 0.35)));
+        // Loose while the section comes in, a straight wall once it fills the screen.
+        const s = smooth(clamp((vh * 0.9 - a.r.top) / (vh * 0.95)));
         if (i === 0) setField(mix(0.62, 0, s) + sx * 0.22, mix(-0.98, -0.3, s) + sy * 0.2);
         field(i, { ...a.r, y: vh / 2 - a.r.top - vh * 0.5, h: vh }, 1 - s, out);
       } else if (a.kind === "seven") {

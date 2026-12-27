@@ -8,15 +8,21 @@ export const categories = [
 export type CategoryId = (typeof categories)[number]["id"];
 
 export type Shot = { src: string; w: number; h: number; alt: string };
-/** One project. Keep `sample: true` until it is real work for a client. */
+/** One project. `sample: true` marks an invented one that holds the place of real work. */
 export type Project = {
   slug: string;
   name: string;
   type: string;
   category: CategoryId;
   service: string;
-  /** true until it is replaced by real client work */
+  /** true until it is replaced by real work */
   sample: boolean;
+  /** A real design that nobody ordered. The page says so and stays out of search results. */
+  concept?: string;
+  /** How far the work is, such as "In testing" */
+  state?: string;
+  /** A small line under the name, for anything a visitor could take the wrong way */
+  note?: string;
   line: string;
   need: string;
   made: string[];
@@ -29,10 +35,10 @@ export type Project = {
 };
 
 /** Picture sizes, so the page keeps the right space before a picture loads. */
-const wide = (slug: string, n: string, alt: string): Shot => ({
+const wide = (slug: string, n: string, alt: string, w = 1600): Shot => ({
   src: `/work/${slug}-${n}.webp`,
-  w: 1600,
-  h: 1000,
+  w,
+  h: w / 1.6,
   alt,
 });
 const tall = (slug: string, n: string, alt: string): Shot => ({
@@ -49,10 +55,114 @@ const square = (slug: string, n: string, alt: string): Shot => ({
 });
 
 /**
- * SAMPLE PROJECTS. The names and businesses are invented to show the layout.
+ * Real projects stand first. The ones after them are SAMPLES with invented names. They show the
+ * layout until real work takes their place.
  * To swap one: replace the text, put the new images in public/work, set sample to false.
  */
 export const projects: Project[] = [
+  {
+    slug: "school-software",
+    name: "Al-Asr School System",
+    type: "School software",
+    category: "web",
+    service: "software-development",
+    sample: false,
+    state: "Built, now in testing",
+    note: "The names and numbers in the pictures are examples. They are not the school's own.",
+    line: "Attendance, fees and messages to parents, in English and Urdu.",
+    need: "The school runs on paper registers, fee slips and phone calls. The director needed one screen that shows who is absent, who has paid and what is left.",
+    made: [
+      "Attendance on the teacher's phone, with one tap for each absent child",
+      "Fees, family payments, printed vouchers and receipts",
+      "WhatsApp messages to parents from the school's own number",
+    ],
+    tools: ["React", "TypeScript", "Supabase", "PostgreSQL"],
+    people: "Design and build by Ahsan Ullah",
+    cover: wide(
+      "school-software",
+      "1",
+      "School dashboard in English with the profit and fees of the month. Example figures",
+      1280,
+    ),
+    shots: [
+      wide("school-software", "2", "The same school dashboard in Urdu. Example figures", 1280),
+    ],
+  },
+  {
+    slug: "food-point",
+    name: "Food Point",
+    type: "Restaurant website",
+    category: "web",
+    service: "web-development",
+    sample: false,
+    state: "Live preview",
+    line: "See the menu, fill the cart and order on WhatsApp.",
+    need: "A fast food shop in Okara needed its menu, deals and address in one place, easy to open on a phone.",
+    made: [
+      "A menu with prices, deals and a cart",
+      "Orders that arrive on WhatsApp",
+      "An admin panel for the shop",
+    ],
+    tools: ["HTML", "Tailwind CSS", "JavaScript"],
+    people: "Design and build by Ahsan Ullah",
+    live: "https://aufp.vercel.app/",
+    cover: wide("food-point", "1", "Food Point home page with a large burger", 1800),
+    shots: [wide("food-point", "2", "Best sellers with prices and cart buttons", 1440)],
+  },
+  {
+    slug: "lead-engine",
+    name: "Lead Engine",
+    type: "Email automation",
+    category: "ai",
+    service: "ai-automation",
+    sample: false,
+    state: "In trial",
+    line: "It finds businesses, checks their websites and writes the first email. A person sends it.",
+    need: "Finding the right businesses by hand takes whole days, and a careless email does more harm than good.",
+    made: [
+      "It searches every day and checks each website it finds",
+      "It writes a draft. It cannot send it, only a person can",
+      "A report shows what it skipped and why",
+    ],
+    tools: ["Python", "PostgreSQL", "GitHub Actions", "Google APIs"],
+    people: "Design and build by Ahsan Ullah",
+    cover: wide(
+      "lead-engine",
+      "1",
+      "Three cards: new businesses, a website check and a draft email. Example data",
+      1800,
+    ),
+    shots: [
+      wide("lead-engine", "2", "The five steps: find, check, draft, you approve, you send", 1800),
+    ],
+  },
+  {
+    slug: "university-of-sahiwal",
+    name: "University of Sahiwal",
+    type: "Website redesign",
+    category: "web",
+    service: "web-development",
+    sample: false,
+    concept: "Ahsan Ullah made this redesign as an assignment. It is not the official website.",
+    state: "Concept",
+    line: "A new design idea for a big university website.",
+    need: "New students, current students and teachers all use the same website. Each of them should find the right page quickly.",
+    made: [
+      "One clear menu for departments, events and scholarships",
+      "A card for each department with its programs",
+      "Events and news that are easy to read",
+    ],
+    tools: ["HTML", "Tailwind CSS", "JavaScript"],
+    people: "Design and build by Ahsan Ullah",
+    live: "https://uniofsahiwal.netlify.app/",
+    cover: wide(
+      "university-of-sahiwal",
+      "1",
+      "Home page of the redesign with the university gate",
+      1800,
+    ),
+    shots: [wide("university-of-sahiwal", "2", "Department cards with their programs", 1440)],
+  },
   {
     slug: "korrin-tiles",
     name: "Korrin Tiles",
@@ -293,6 +403,8 @@ export const projects: Project[] = [
   },
 ];
 
+/** Work we can show to search engines as our own: no samples and no concepts. */
+export const realProjects = projects.filter((p) => !p.sample && !p.concept);
 export const getProject = (slug: string) => projects.find((p) => p.slug === slug);
 /** All projects, or only those of one type. */
 export const byCategory = (id?: string) =>

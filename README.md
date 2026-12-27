@@ -10,8 +10,8 @@ The website of LYNORM, a remote studio for web development, AI automation and vi
 | Norm, the assistant with prepared answers | Built |
 | Contact form with checks, limits and storage on the server | Built |
 | Email and Google Sheet accounts for the form | To be connected |
-| Projects | Samples, to be replaced with real ones |
-| Reviews | Twelve real reviews from Fiverr |
+| Projects | Three real ones and one concept. Twelve samples stay until real video and design work replaces them |
+| Reviews | Eleven real reviews from Fiverr |
 | Legal pages | Written, to be read by someone qualified |
 | Hosting | On Vercel from `main`, waits for the domain |
 

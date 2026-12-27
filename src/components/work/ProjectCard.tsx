@@ -19,7 +19,9 @@ export function ProjectCard({
     <article className={`pj ${className}`}>
       <Link href={`/work/${p.slug}`} className="pj-link" data-label="View">
         <div className="pj-top">
-          {p.sample && <span className="pj-tag">Sample project</span>}
+          {(p.sample || p.concept) && (
+            <span className="pj-tag">{p.sample ? "Sample project" : "Concept"}</span>
+          )}
           <div
             className="pj-pic"
             data-cut
@@ -50,7 +52,7 @@ export function ProjectCard({
       </Link>
       {p.live && (
         <a className="link pj-live" href={p.live} target="_blank" rel="noopener noreferrer">
-          Open the live website
+          {p.concept ? "Open the redesign" : "Open the website"}
         </a>
       )}
     </article>

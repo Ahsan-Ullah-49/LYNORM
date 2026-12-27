@@ -322,8 +322,14 @@
   width: 100vw;
   margin-left: calc(50% - 50vw);
   overflow: clip;
+  cursor: grab;
+  touch-action: pan-y;
+  user-select: none;
   -webkit-mask-image: linear-gradient(90deg, transparent, #000 16%, #000 84%, transparent);
   mask-image: linear-gradient(90deg, transparent, #000 16%, #000 84%, transparent);
+}
+.trail[data-held] {
+  cursor: grabbing;
 }
 /* A slanted rise: left side first, right side after. The loop already runs while they come up. */
 .trail-rise {
@@ -346,7 +352,8 @@
   animation: trail var(--lap) linear infinite;
 }
 /* Out of sight it only holds its place, so it is moving from the first moment it shows */
-.trail[data-wait] .trail-track {
+.trail[data-wait] .trail-track,
+.trail[data-held] .trail-track {
   animation-play-state: paused;
 }
 .trail-track ul {
@@ -370,14 +377,13 @@
   height: 68px;
 }
 /* Wide logos are set lower and square ones higher, so they all look the same size */
-.trail-track [data-logo="focus-tv"] {
-  height: 34px;
+.trail-track [data-logo="glonetex"] {
+  height: 38px;
 }
-.trail-track [data-logo="tamseel"] {
+.trail-track :is([data-logo="tamseel"], [data-logo="pulsar-security"]) {
   height: 54px;
 }
-.trail-track [data-logo="medicine-bear-arts"],
-.trail-track [data-logo="diskoshaman-tv"] {
+.trail-track [data-logo="medicine-bear-arts"] {
   height: 86px;
 }
 @keyframes trail {
@@ -531,14 +537,13 @@
   .trail-track img {
     height: 92px;
   }
-  .trail-track [data-logo="focus-tv"] {
-    height: 48px;
+  .trail-track [data-logo="glonetex"] {
+    height: 44px;
   }
-  .trail-track [data-logo="tamseel"] {
+  .trail-track :is([data-logo="tamseel"], [data-logo="pulsar-security"]) {
     height: 74px;
   }
-  .trail-track [data-logo="medicine-bear-arts"],
-  .trail-track [data-logo="diskoshaman-tv"] {
+  .trail-track [data-logo="medicine-bear-arts"] {
     height: 116px;
   }
   .rev-marks svg {

@@ -23,6 +23,7 @@ await c.addInitScript(
 );
 const p = await c.newPage();
 p.setDefaultTimeout(9000);
+p.setDefaultNavigationTimeout(30000);
 const part = process.env.PART || "";
 const bad = [],
   say = (n, ok, more = "") => {
@@ -51,7 +52,35 @@ if (await no.count()) await press(no.first());
 await p.waitForTimeout(500);
 say(
   "headline",
-  (await p.locator("h1").getAttribute("aria-label")) === "Make your business hard to ignore.",
+  (await p.locator("h1").getAttribute("aria-label")) ===
+    "Grow your business online through websites, video editing, digital marketing and AI automation",
+);
+const word = () =>
+  p
+    .locator(".hero-words > span")
+    .evaluateAll(
+      (l) => l.filter((e) => Number(getComputedStyle(e).opacity) > 0.9).at(-1)?.textContent,
+    );
+const w0 = await word();
+await p.waitForTimeout(3000);
+const w1 = await word();
+say("the last word of the headline changes", Boolean(w0 && w1 && w0 !== w1), `${w0} then ${w1}`);
+say(
+  "every word has its own color",
+  await p
+    .locator(".hero-words > span")
+    .evaluateAll((l) => new Set(l.map((e) => getComputedStyle(e).color)).size === l.length),
+);
+say(
+  "every word of the headline fits the screen",
+  await p
+    .locator(".hero-words > span")
+    .evaluateAll((l) => l.every((e) => e.offsetWidth <= innerWidth - 24)),
+);
+say(
+  "no blocks behind the opening, the record has them",
+  (await p.locator(".hero[data-world], .hero [data-world]").count()) === 0 &&
+    (await p.locator('.rec-sec[data-world="field"]').count()) === 1,
 );
 if (W < 1080)
   say(
@@ -69,6 +98,22 @@ if (W < 1080)
     }),
   );
 
+say(
+  "the showreel runs behind the words, without sound",
+  await p
+    .waitForFunction(
+      () => {
+        const v = document.querySelector(".hero-film video");
+        return !v.paused && v.muted && v.currentTime > 0;
+      },
+      null,
+      { timeout: 6000 },
+    )
+    .then(
+      () => true,
+      () => false,
+    ),
+);
 if (part !== "2") {
   if (W < 900) {
     await press(p.getByRole("button", { name: "Open menu" }));
@@ -79,7 +124,11 @@ if (part !== "2") {
         (await p.locator(".menu-nav a").first().isVisible()),
     );
     await press(p.getByRole("button", { name: "Close menu" }));
-    await p.waitForTimeout(800);
+    // A busy computer closes it later, so wait for it and not for a fixed time
+    await p
+      .locator(".menu")
+      .waitFor({ state: "hidden", timeout: 4000 })
+      .catch(() => {});
     say("menu closes", !(await p.locator(".menu").isVisible()));
   } else {
     const l = p.locator(".head-nav a").nth(1),
@@ -96,117 +145,102 @@ if (part !== "2") {
     );
   }
 
-  await see(".rec-plates", -0.2);
+  await see(".dials", -0.2);
   await p.waitForTimeout(1900);
   say(
     "counters finish",
     (await p.locator(".count").allTextContents()).join(" ") === "1,000+ 100+",
     (await p.locator(".count").allTextContents()).join(" "),
   );
-  await see(".ch-1", 0.6);
+  await see(".svc-sec", 0.6);
   await p.waitForTimeout(300);
   say(
     "counters start again",
     (await p.locator(".count").first().textContent()) === "0+",
     await p.locator(".count").first().textContent(),
   );
-  await see(".rec-plates", -0.2);
+  await see(".dials", -0.2);
   await p.waitForTimeout(1900);
   say(
     "and finish again",
     (await p.locator(".count").allTextContents()).join(" ") === "1,000+ 100+",
   );
-  await see(".web-frame", -0.15);
-  await p.waitForTimeout(1200);
-  const btn = p.locator(".ch-1 .ch-act .btn"),
-    paint = () =>
-      btn.evaluate((e) => getComputedStyle(e).backgroundColor + " " + getComputedStyle(e).color);
-  say("web button is filled", (await paint()).startsWith("rgb(116, 24, 42)"), await paint());
+  // Notes the turn when it starts, so a slow computer cannot miss it.
+  await p.locator(".dial-big .dial-spin").evaluate((e) => {
+    const animate = e.animate.bind(e);
+    e.animate = (...how) => ((e.dataset.turned = "yes"), animate(...how));
+  });
+  await press(p.locator(".dial-big .dial"));
+  await p.waitForTimeout(250);
   say(
-    "live website link",
-    (await p.locator(".demo-live .btn").getAttribute("href")).includes("diskoshaman"),
+    "a pressed coin turns over",
+    (await p.locator(".dial-big .dial-spin").getAttribute("data-turned")) === "yes",
   );
-  const loaded = () =>
-    p
-      .locator('.site[data-on="true"] img')
-      .evaluateAll((l) => l.length >= 4 && l.every((i) => i.complete && i.naturalWidth > 0));
+  await p.waitForTimeout(2400);
+  say("and shows its number again", (await p.locator(".count").first().textContent()) === "1,000+");
+  // Three cards from right to left. `card` goes to one of them, 0 to 2.
+  const card = async (i) => {
+    await p.evaluate((k) => {
+      const e = document.querySelector(".show");
+      scrollTo(
+        0,
+        e.getBoundingClientRect().top + scrollY + ((e.offsetHeight - innerHeight) * k) / 2,
+      );
+    }, i);
+    await p.waitForTimeout(1100);
+  };
+  const front = () => p.locator(".show-card").evaluateAll((l) => l.map((c) => !c.inert).join());
+  await card(0);
+  say("the website card comes first", (await front()) === "true,false,false", await front());
+  await p
+    .waitForFunction(
+      () => {
+        const v = document.querySelector(".screen-demo video");
+        return !v.paused && v.currentTime > 0;
+      },
+      null,
+      { timeout: 6000 },
+    )
+    .catch(() => {});
   say(
-    "Diskoshaman TV pictures, first in the row",
-    await loaded(),
-    (await p.locator(".web-frame").getAttribute("data-set")) + "",
+    "the portfolio plays in the laptop",
+    await p.locator(".screen-demo video").evaluate((v) => !v.paused && v.videoWidth === 1120),
   );
-  await press(p.locator(".site-tabs button").nth(1));
-  await p.waitForTimeout(1300);
-  say(
-    "second website",
-    (await loaded()) &&
-      (await p.locator(".demo-live .btn").getAttribute("href")) === "https://focustv.tv",
-  );
-  await press(p.getByRole("button", { name: phone ? "Desktop" : "Phone", exact: true }));
-  await p.waitForTimeout(1300);
-  say(
-    "screen size button",
-    (await loaded()) &&
-      (await p.locator(".web-frame").getAttribute("data-size")) === (phone ? "wide" : "phone"),
-  );
-  say("no more sample store", !(await p.locator("body").innerText()).includes("Sample store"));
-
-  const seen = [];
-  for (const at of [0.1, 0.7, 1.15, 1.65, 2.2]) {
-    await see(".ai", at);
-    seen.push(await p.locator(".ai-status").textContent());
+  const btn = p.locator(".show-web .show-act .btn"),
+    paint = () => btn.evaluate((e) => getComputedStyle(e).backgroundColor);
+  say("web button is filled", (await paint()) === "rgb(116, 24, 42)", await paint());
+  await press(p.locator(".show-tabs button").nth(1));
+  await p.waitForTimeout(2000);
+  say("a name brings its card", (await front()) === "false,true,false", await front());
+  const lines = new Set();
+  for (let i = 0; i < 6; i++) {
+    lines.add(await p.locator(".af-says").textContent());
+    await p.waitForTimeout(1300);
   }
-  say("AI steps follow the scroll", new Set(seen).size >= 4, seen.join(" / "));
-  await press(p.getByRole("button", { name: "A refund" }));
+  say("the AI board runs by itself", lines.size >= 4, String(lines.size));
+  await p
+    .locator(".af-chat .me")
+    .waitFor({ timeout: 15000 })
+    .catch(() => {});
+  say("the customer gets an answer", (await p.locator(".af-chat .me").count()) === 1);
+  say(
+    "every card fits its screen",
+    await p.locator(".show-card").evaluateAll((l) =>
+      l.every((c) => {
+        const box = c.parentElement.offsetHeight;
+        return c.scrollHeight <= box + 2 && c.offsetHeight <= box + 2;
+      }),
+    ),
+    (await p.locator(".show-card").evaluateAll((l) => l.map((c) => c.scrollHeight))).join(),
+  );
+  await card(2);
   await p.waitForTimeout(700);
   say(
-    "second example",
-    ["Waiting for you", "Refund noted"].includes(await p.locator(".ai-status").textContent()) &&
-      (await p
-        .locator('.ai-owner, .wf-owner, .wf-node[data-kind="you"][data-state="done"]')
-        .filter({ visible: true })
-        .count()) > 0,
-    `${await p.locator(".ai-status").textContent()}, ${await p.locator(".ai-owner").count()}`,
-  );
-  await see(".ai", 1.8);
-  await p.waitForTimeout(500);
-  // Phones get one row of five stops, wider screens the map with the owner's own box.
-  const box5 = p.locator(phone ? ".wf-stop" : ".wf-node"),
-    at5 = p.locator(`${phone ? ".wf-stop" : ".wf-node"}[data-state="on"]:visible`);
-  say(
-    "the refund waits for the owner",
-    (await p.locator(".ai-status").textContent()) === "Waiting for you" &&
-      (await at5.count()) === 1,
-    await at5.innerText(),
-  );
-  await press(box5.nth(1));
-  await p.waitForTimeout(1900);
-  say("a box opens by hand", (await p.locator(".ai-status").textContent()) === "Reading");
-  say(
-    "old video title is back",
-    (await p.getByRole("heading", { name: "Edits made to be watched to the end" }).count()) === 1,
-  );
-  await see(".film", -0.1);
-  await p.waitForTimeout(700);
-  const loud = () => p.locator(".film-sound").getAttribute("aria-pressed"),
-    song = () => p.locator(".film video").evaluate((v) => !v.paused && v.currentTime > 0);
-  say("clip plays by itself", await song());
-  say("sound comes on by itself after the first click", (await loud()) === "true");
-  await press(p.locator(".film-sound"));
-  await p.waitForTimeout(500);
-  say("sound button turns it off", (await loud()) === "false");
-  await press(p.locator(".film-sound"));
-  await p.waitForTimeout(500);
-  say("and on again", (await loud()) === "true");
-  await see(".svc-sec", 0.4);
-  await p.waitForTimeout(900);
-  say("clip stops when you leave", !(await song()));
-  await see(".film", -0.1);
-  await p.waitForTimeout(500);
-  await p.locator(".film-range").fill("70");
-  say(
-    "compare edge moves",
-    (await p.locator(".film").evaluate((e) => e.style.getPropertyValue("--cut"))) === "70%",
+    "the video card shows three real videos",
+    await p.locator(".fw img").evaluateAll(async (l) => {
+      for (const i of l) await i.decode().catch(() => {});
+      return l.length === 3 && l.every((i) => i.naturalWidth > 0);
+    }),
   );
 }
 if (part !== "1") {
@@ -228,9 +262,12 @@ if (part !== "1") {
     await lit(".svc-sec"),
   );
   // The page ground changes when the section arrives, so stand in it first.
-  await see(".how-sec", 0.2);
+  await see(".line-sec", 0.2);
   await p.waitForTimeout(900);
-  say("the process section is dark in both themes", (await lit(".how-sec")) === "dark");
+  say("the process section is light in both themes", (await lit(".line-pin")) === "light");
+  await see(".job-sec", 0.3);
+  await p.waitForTimeout(900);
+  say("our work is dark in both themes", (await lit(".job-sec")) === "dark");
   await see(".svc-sec", 0.3);
   say(
     "every service picture loads",
@@ -259,18 +296,20 @@ if (part !== "1") {
     await p.locator(".svc-list a").nth(3).hover();
     await p.waitForTimeout(700);
     say(
-      "row fills with maroon",
+      theme === "light" ? "row fills with white" : "row fills with maroon",
       await p
         .locator(".svc-list li")
         .nth(3)
-        .evaluate((e) =>
-          [e, ...e.querySelectorAll("*")].some((x) =>
-            [
-              getComputedStyle(x),
-              getComputedStyle(x, "::before"),
-              getComputedStyle(x, "::after"),
-            ].some((c) => /rgb\((116, 24, 42|59, 10, 22)\)/.test(c.backgroundColor)),
-          ),
+        .evaluate(
+          (e, fill) =>
+            [e, ...e.querySelectorAll("*")].some((x) =>
+              [
+                getComputedStyle(x),
+                getComputedStyle(x, "::before"),
+                getComputedStyle(x, "::after"),
+              ].some((c) => c.backgroundColor === fill),
+            ),
+          theme === "light" ? "rgb(243, 246, 246)" : "rgb(116, 24, 42)",
         ),
       await p
         .locator(".svc-list .svc-name")
@@ -286,20 +325,45 @@ if (part !== "1") {
   }
 
   const on = [];
-  for (const o of [0.15, 0.5, 0.95]) {
+  for (const at of [0.02, 0.45, 0.95]) {
     await p.evaluate((f) => {
-      const r = document.querySelector(".steps").getBoundingClientRect();
-      scrollTo(0, r.top + scrollY + r.height * f - innerHeight * 0.56);
-    }, o);
-    await p.waitForTimeout(650);
-    on.push(await p.locator('.steps li[data-on="true"] h3').textContent());
+      const e = document.querySelector(".line-sec");
+      scrollTo(0, e.getBoundingClientRect().top + scrollY + (e.offsetHeight - innerHeight) * f);
+    }, at);
+    await p.waitForTimeout(800);
+    on.push(await p.locator('.line li[data-on="true"] h3').textContent());
   }
   say("process step moves with the scroll", new Set(on).size === 3, on.join(", "));
   say(
-    "the step you are at stands out",
+    "the last step is green with its check",
     await p
-      .locator(W < 1080 ? '.steps li[data-on="true"] .steps-name' : '.steps li[data-on="true"]')
-      .evaluate((e) => getComputedStyle(e).transform !== "none"),
+      .locator(".line li")
+      .last()
+      .evaluate((e) => {
+        const c = getComputedStyle(e.querySelector(".line-level"));
+        return e.dataset.done === "true" && c.backgroundColor === "rgb(23, 131, 75)";
+      }),
+  );
+
+  say(
+    "only the words of the step you are at can be read",
+    (await p.locator(".line-text").filter({ visible: true }).count()) === 1,
+  );
+  await see(".job-c", -0.2);
+  say(
+    "the school software, two reels and four designs, all with their picture",
+    (await p.locator(".job-a, .job-b .films-one, .job-c li").count()) === 7 &&
+      (await p.locator(".job img").evaluateAll(async (l) => {
+        for (const i of l) {
+          i.loading = "eager";
+          await i.decode().catch(() => {});
+        }
+        return l.every((i) => i.naturalWidth > 0);
+      })),
+  );
+  say(
+    "no Food Point and no University on the home page work",
+    (await p.locator('.job-sec a[href*="food-point"], .job-sec a[href*="sahiwal"]').count()) === 0,
   );
 
   await see(".rev-stage", 0);
@@ -341,6 +405,23 @@ if (part !== "1") {
   await press(p.getByRole("button", { name: "Change by itself" }));
   await toLogos();
   say("the logos run again", (await track()).x !== t1.x && (await track()).state === "running");
+  // Pull the row to the right and back
+  await toLogos();
+  const row = await p.locator(".trail").boundingBox(),
+    ry = row.y + row.height / 2,
+    at = (await track()).x;
+  await p.mouse.move(W * 0.3, ry);
+  await p.mouse.down();
+  await p.mouse.move(W * 0.7, ry, { steps: 8 });
+  const wide = await p.locator(".trail-track").evaluate((e) => e.offsetWidth / 2),
+    went = ((((await track()).x - at) % wide) + wide) % wide;
+  await p.waitForTimeout(200);
+  await p.mouse.up();
+  say("the logos follow the hand", Math.abs(went - W * 0.4) < 30, `${went.toFixed(0)} px`);
+  await p.waitForTimeout(900);
+  const go = (await track()).x;
+  await p.waitForTimeout(400);
+  say("and go on by themselves", (await track()).x !== go && (await track()).state === "running");
   // Header and WhatsApp: away on the way down, back when the page rests, there on the way up
   const fixed = () =>
     p.evaluate(() => {
@@ -379,7 +460,7 @@ if (part !== "1") {
   await press(p.locator(".rev-who button").nth(4));
   say(
     "a mark brings its review to the front, and only that one is read out",
-    (await p.locator('.rev-card[aria-hidden="false"]').textContent()).includes("Rebecca H") &&
+    (await p.locator('.rev-card[aria-hidden="false"]').textContent()).includes("xerox_only1") &&
       (await n()).startsWith("5 "),
   );
   await p.waitForTimeout(1300);
@@ -574,12 +655,11 @@ if (part !== "1") {
     "no sideways scroll",
     await p.evaluate(() => document.documentElement.scrollWidth <= visualViewport.width + 1),
   );
-  await see(".how-sec");
+  await see(".line-sec");
   await p.reload();
   await p.waitForTimeout(900);
   say("refresh in the middle", (await p.locator("#how-title").count()) === 1);
 }
-await b.close();
 console.log(
   bad.length ? `\n${bad.length} to fix:\n` + bad.join("\n") : "\nall good",
   W,
@@ -587,3 +667,6 @@ console.log(
   tier,
   part,
 );
+// Chrome can take minutes to close on a busy computer.
+await Promise.race([b.close(), new Promise((r) => setTimeout(r, 3000))]);
+process.exit(0);

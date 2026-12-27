@@ -1,6 +1,7 @@
 import { founders, homeQuestions } from "@/content/about";
 import { services } from "@/content/services";
-import { liveSites, site } from "@/content/site";
+import { realProjects } from "@/content/projects";
+import { site } from "@/content/site";
 
 export const dynamic = "force-static";
 
@@ -19,15 +20,15 @@ export function GET() {
 
 ${services.map((s) => `- [${s.name}](${site.url}/services/${s.slug}): ${s.metaDescription}`).join("\n")}
 
-## Websites we built
+## Projects
 
-${liveSites.map((s) => `- [${s.name}](${s.url}): ${s.line}`).join("\n")}
+${realProjects.map((p) => `- [${p.name}](${site.url}/work/${p.slug}), ${p.type}: ${p.line}`).join("\n")}
 
 ## Founders
 
 ${founders.map((f) => `- ${f.name}, ${f.role}. ${f.text}${f.profile && ` Profile: ${f.profile}`}`).join("\n")}
 
-## Common questions
+## Frequently asked questions
 
 ${homeQuestions.map((x) => `- ${x.q} ${x.a}`).join("\n")}
 
@@ -38,7 +39,6 @@ ${homeQuestions.map((x) => `- ${x.q} ${x.a}`).join("\n")}
 - [Contact](${site.url}/contact)
 - [Questions and answers](${site.url}/questions): price, payment, time, changes and ownership
 - [Terms](${site.url}/terms)
-- [Refund policy](${site.url}/refund)
 - [Privacy policy](${site.url}/privacy)
 `;
   return new Response(text, { headers: { "Content-Type": "text/plain; charset=utf-8" } });

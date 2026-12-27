@@ -54,7 +54,7 @@ export function Founders() {
           </div>
           <h3 className="sub">{f.name}</h3>
           <p className="soft">{f.role}</p>
-          <p>{f.line}</p>
+          {f.line && <p>{f.line}</p>}
         </article>
       ))}
     </div>

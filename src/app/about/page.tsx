@@ -29,17 +29,17 @@ export default function About() {
         <div className="wrap ah-in">
           <h1 className="title">
             <span className="ml">
-              <span>Meet the two of us</span>
+              <span>Meet our founders</span>
             </span>
           </h1>
           <p className="lead">
-            We each spent years working for clients alone. Now we do it together, as LYNORM.
+            We both worked with clients on our own for years. Now we work together as LYNORM.
           </p>
           <HeroScene kind="jacks" className="ah-box" />
           <p className="ah-hint small hint" aria-hidden>
             <i />
             <i />
-            <span>Scroll to meet us</span>
+            <span>Scroll down to meet us</span>
             <i />
             <i />
           </p>
@@ -50,9 +50,12 @@ export default function About() {
         <Edge />
         <div className="wrap fo-head">
           <h2 id="who" className="head" data-lines>
-            Who you will talk to
+            Who started LYNORM
           </h2>
-          <p className="lead">Every new message is read and answered by one of these two.</p>
+          <p className="lead">
+            Ahsan and Ikram started LYNORM. Our team has people for websites, software, AI, video,
+            design and marketing.
+          </p>
         </div>
         {/* Ahsan stands first here. On the home page Ikram does, as the list says. */}
         <Cards people={[...founders].reverse()} />
@@ -75,15 +78,15 @@ export default function About() {
             <Square />
             <div className="sq-text">
               <h2 id="name" className="head" data-lines>
-                A name you can check
+                What our name means
               </h2>
               <p className="lead">
-                LY comes from line. NORM comes from the Latin <i lang="la">norma</i>, the square a
-                carpenter holds against a corner to see if it is true.
+                LY comes from the word line. NORM comes from <i lang="la">norma</i>, a Latin word
+                for the tool a carpenter uses to check that a corner is straight.
               </p>
               <p className="lead sq-last">
-                A corner is square or it isn&apos;t. We&apos;d like our work to be that easy to
-                judge.
+                We want our work to be like that. You can check it yourself and see that it is
+                right.
               </p>
             </div>
           </div>
@@ -94,7 +97,7 @@ export default function About() {
         <Edge />
         <div className="wrap">
           <h2 id="vals" className="head" data-lines>
-            How we behave
+            What you can expect from us
           </h2>
           <ol className="va-list">
             {values.map((v, i) => (
@@ -116,7 +119,7 @@ export default function About() {
         <Edge />
         <div className="wrap">
           <h2 id="rem" className="lead">
-            Remote, on purpose
+            We work online
           </h2>
           <ul className="fit">
             {remote.map((x) => (

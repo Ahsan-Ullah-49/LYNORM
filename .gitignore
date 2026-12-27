@@ -31,3 +31,7 @@ leads*.jsonl
 # Claude Code session files
 /.claude/settings.local.json
 /.claude/*.lock
+
+# Large source videos from Drive, only the small ones in public/video go online
+/scripts/art/raw/videos
+/scripts/art/raw/showreel/

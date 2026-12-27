@@ -29,8 +29,6 @@ export type Site = {
     address: string;
     country: string;
     updated: string;
-    refundDays: string;
-    cancelBeforeStart: string;
     freeFixDays: string;
     keepMonths: string;
     law: string;
@@ -45,9 +43,9 @@ export type Site = {
 export const site: Site = {
   name: "LYNORM",
   url: home.replace(/\/+$/, ""),
-  tagline: "Make your business hard to ignore.",
+  tagline: "Grow your business online.",
   description:
-    "LYNORM builds websites, sets up AI automation and edits video for growing businesses. Two experienced founders, one team, clients worldwide.",
+    "LYNORM builds websites, sets up AI automation and edits videos for your business. One team for everything, with clients all over the world.",
   email: "lynormstudio@gmail.com",
   /** Both numbers are on WhatsApp and take calls. The first one is behind the green button. */
   phones: ["+92 320 7308858", "+92 310 6211049"],
@@ -61,10 +59,7 @@ export const site: Site = {
     /** Street address. Leave it empty and the pages show only the country. */
     address: "",
     country: "Pakistan",
-    updated: "December 25, 2026",
-    refundDays: "30",
-    cancelBeforeStart:
-      "If you cancel before we begin, we return your advance minus any costs we have already paid to others for your project, such as a domain or a license.",
+    updated: "December 27, 2026",
     freeFixDays: "30",
     /** Months to keep messages that did not become a project */
     keepMonths: "6",
@@ -81,37 +76,56 @@ export const site: Site = {
   ],
 };
 
-/** Opening words of the home page, one entry per line. */
+/** Opening words of the home page, one entry per line. The last line changes between `words`. */
 export const hero = {
-  lines: ["Make your business", "hard to ignore."],
-  text: "We build websites, set up AI automation and edit video for growing businesses.",
+  lines: ["Grow your business", "online through"],
+  words: ["websites", "video editing", "digital marketing", "AI automation"],
+  text: "We build websites, set up AI that answers your customers, and edit videos. One team does it all.",
+};
+/** The same words in one piece, for search engines and screen readers. */
+export const heroTitle = `${hero.lines.join(" ")} ${hero.words.slice(0, -1).join(", ")} and ${hero.words.at(-1)}`;
+/**
+ * The showreel behind the opening words, without sound. The one here is a stand-in, cut from free stock
+ * clips and our own footage by scripts/art/showreel.mjs. To use the real one, replace the three files in
+ * public/video: a wide one, a tall one for phones, and a still picture of the first frame.
+ */
+export const showreel = {
+  src: "/video/showreel.mp4",
+  phone: "/video/showreel-phone.mp4",
+  poster: "/video/showreel.webp",
 };
 /**
- * Websites we built, shown in the web section. The pictures are in public/live, named by key.
- * To change an address, change url. New pictures: node scripts/art/live-sites.mjs
+ * Websites we built, shown in the web section. The pictures are in public/live, named by key, which
+ * is also the slug of the project. To change an address, change url. New pictures:
+ * node scripts/art/live-sites.mjs. A site without phone pictures shows its desktop ones.
  */
 export type LiveSite = {
   key: string;
   name: string;
   line: string;
-  url: string; /** Each tall picture of the site is saved in pieces, placed one under the other. */
+  url: string;
+  /** Text on the button that opens it */
+  open: string;
+  /** Each tall picture of the site is saved in pieces, placed one under the other. */
   parts: { wide: string[]; phone: string[] };
 };
-/** Real websites that can be opened from the work page. */
+/** Websites that can be opened from the home, web and work pages. */
 export const liveSites: LiveSite[] = [
   {
-    key: "diskoshaman-tv",
-    name: "Diskoshaman TV",
-    line: "Video and photography studio, Perth",
-    url: "https://diskoshamantv.vercel.app",
-    parts: { wide: ["0", "1", "2"], phone: ["0", "1", "c2", "c3"] },
+    key: "food-point",
+    name: "Food Point",
+    line: "Fast food shop in Okara, live preview",
+    url: "https://aufp.vercel.app",
+    open: "Open the website",
+    parts: { wide: ["0", "1", "2"], phone: ["0", "1", "2"] },
   },
   {
-    key: "focus-tv",
-    name: "Focus TV",
-    line: "Film production company, Australia",
-    url: "https://focustv.tv",
-    parts: { wide: ["0", "1", "2"], phone: ["0", "1", "b2"] },
+    key: "university-of-sahiwal",
+    name: "University of Sahiwal",
+    line: "Our redesign idea, not the official website",
+    url: "https://uniofsahiwal.netlify.app",
+    open: "Open the redesign",
+    parts: { wide: ["0", "1", "2"], phone: [] },
   },
 ];
 
@@ -127,11 +141,10 @@ export const nav = [
 export const legalNav = [
   { label: "Privacy", href: "/privacy" },
   { label: "Terms", href: "/terms" },
-  { label: "Refunds", href: "/refund" },
 ];
 
 /** Shown in the footer and in the sitemap. */
-export const moreNav = [{ label: "Questions", href: "/questions" }];
+export const moreNav = [{ label: "FAQs", href: "/questions" }];
 
 /** WhatsApp link with a message already typed. Returns null while no number is set. */
 export function whatsappLink(topic?: string, number = site.phones[0]) {

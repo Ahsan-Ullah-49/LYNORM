@@ -81,7 +81,7 @@ export default function Services() {
         <div className="wrap">
           <div className="split-head">
             <h2 id="doors-title" className="head" data-lines>
-              Four more ways we help
+              Four more services
             </h2>
           </div>
           <Doors
@@ -101,10 +101,10 @@ export default function Services() {
         <div className="wrap">
           <div className="fx-head">
             <h2 id="fx-title" className="head" data-lines>
-              Start with the problem
+              What is your problem?
             </h2>
             <p className="lead">
-              Pick the line that sounds like you. We&apos;ll point you to the service that fixes it.
+              Choose the one that sounds like you. We will show you the service that fixes it.
             </p>
           </div>
           <Finder

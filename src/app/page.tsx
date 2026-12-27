@@ -2,80 +2,69 @@ import Link from "next/link";
 import { Close } from "@/components/ui/Close";
 import { Faq } from "@/components/ui/Faq";
 import { Founders } from "@/components/about/Founders";
-import { ProjectCard } from "@/components/work/ProjectCard";
-import { FilmDemo } from "@/components/demos/FilmDemo";
-import { FlowDemo } from "@/components/demos/FlowDemo";
-import { WebDemo } from "@/components/demos/WebDemo";
+import { AgentFlow } from "@/components/demos/AgentFlow";
+import { FilmWall } from "@/components/demos/FilmWall";
+import { ScreenDemo } from "@/components/demos/ScreenDemo";
 import { LogoTrail } from "@/components/home/LogoTrail";
 import { Process } from "@/components/home/Process";
+import { HeroReel } from "@/components/home/HeroReel";
 import { QuoteMark, Reviews } from "@/components/home/Reviews";
 import { ServiceList } from "@/components/home/ServiceList";
+import { Showcase } from "@/components/home/Showcase";
+import { Works } from "@/components/home/Works";
+import { Desk } from "@/components/ui/Desk";
 import { Edge } from "@/components/ui/Edge";
 import { AskMark } from "@/components/ui/AskMark";
-import { Prop } from "@/components/ui/Prop";
 import { Record } from "@/components/ui/Record";
 import { Roll } from "@/components/ui/Roll";
 import { TalkLink } from "@/components/ui/TalkLink";
 import { homeQuestions, reviews } from "@/content/about";
-import { getProject } from "@/content/projects";
-import { getService, leadServices, services } from "@/content/services";
-import { hero, liveSites, site } from "@/content/site";
+import { getService, services } from "@/content/services";
+import { hero, heroTitle, site } from "@/content/site";
 import { faqLd, Ld, meta, pageLd } from "@/lib/seo";
 
 export const metadata = meta({ description: site.description, path: "/" });
 
-/** Projects shown on the home page. */
-const picks = ["korrin-tiles", "long-table", "harbenfield-stays", "low-tide", "norrelby"].map((s) =>
-  getProject(s)!,
-);
-
-/** One lead service on the home page: its words, a working demonstration and links. */
-function Chapter({
+/** One lead service on the home page: a few words on one side, a working demonstration on the other. */
+function Card({
   slug,
-  children,
+  kind,
   tone,
   title,
+  text,
+  more,
+  children,
 }: {
   slug: string;
-  children: React.ReactNode;
+  kind: "web" | "flow" | "film";
   tone: "chalk" | "wine" | "deep";
   title: string;
+  text: string;
+  more: string;
+  children: React.ReactNode;
 }) {
   const s = getService(slug)!;
-  const n = leadServices.findIndex((x) => x.slug === slug) + 1;
   return (
-    <section
-      className={`sec chapter ch-${n}`}
-      data-ground={tone}
+    <article
+      className={`show-card show-${kind}`}
+      data-band
       data-tone={tone}
       aria-labelledby={`ch-${slug}`}
     >
-      <Edge />
-      <div className="wrap ch-grid">
-        <header className="ch-head">
-          <p className="ch-word">
-            <span>{s.word}</span>{" "}
-            <span className="soft">
-              {n} of {leadServices.length}
-            </span>
-          </p>
-          <h2 id={`ch-${slug}`} className="head" data-lines>
-            {title}
-          </h2>
-          <p className="lead">{s.intro}</p>
-          <div className="ch-act">
-            <TalkLink
-              topic={s.ask}
-              className={n === 1 ? "btn btn-solid" : "btn"}
-            >{`Ask about ${s.ask}`}</TalkLink>
-            <Link className="link" href={`/services/${s.slug}`}>
-              See {s.name.toLowerCase().replace("ai ", "AI ")}
-            </Link>
-          </div>
-        </header>
-        <div className="ch-demo">{children}</div>
+      <div className="show-text">
+        <h2 id={`ch-${slug}`}>{title}</h2>
+        <p>{text}</p>
+        <div className="show-act">
+          <TalkLink topic={s.ask} className={tone === "chalk" ? "btn btn-solid" : "btn"}>
+            Get a free quote
+          </TalkLink>
+          <Link className="link" href={`/services/${s.slug}`}>
+            {more}
+          </Link>
+        </div>
       </div>
-    </section>
+      <div className="show-demo">{children}</div>
+    </article>
   );
 }
 
@@ -83,48 +72,53 @@ function Chapter({
 export default function Home() {
   return (
     <>
-      <section className="hero sec" data-ground="deep" data-tone="deep" data-world="field">
-        <div className="hero-still" aria-hidden />
-        <div className="wrap hero-in" data-scrub="through">
-          <h1 className="display" aria-label={hero.lines.join(" ")}>
+      <div className="hero sec" data-tone="lacquer" data-head="lacquer">
+        <section className="hero-mid">
+          <HeroReel />
+          <h1 className="display" aria-label={heroTitle}>
             {hero.lines.map((l, i) => (
               <span key={l} className="ml" style={{ "--i": i } as React.CSSProperties} aria-hidden>
                 <span>{l}</span>
               </span>
             ))}
+            <span
+              className="hero-words"
+              style={{ "--n": hero.words.length } as React.CSSProperties}
+              aria-hidden
+            >
+              {hero.words.map((word, i) => (
+                <span key={word} style={{ "--k": i } as React.CSSProperties}>
+                  {word}
+                </span>
+              ))}
+            </span>
           </h1>
-          <div className="hero-low">
-            <p className="lead">{hero.text}</p>
-            <div className="hero-act">
-              <TalkLink />
-              <Link href="/work" className="btn">
-                <Roll>See our work</Roll>
-              </Link>
-            </div>
+          <p className="lead">{hero.text}</p>
+          <div className="hero-act">
+            <TalkLink />
+            <Link href="/work" className="btn">
+              <Roll>See our work</Roll>
+            </Link>
           </div>
-        </div>
+        </section>
+      </div>
+
+      {/* The blocks begin here. They set into a straight wall behind the coins while the section comes in. */}
+      <section
+        className="sec rec-sec"
+        data-ground="deep"
+        data-tone="deep"
+        data-world="field"
+        aria-labelledby="rec-title"
+      >
+        <div className="hero-still" aria-hidden />
         <div className="wrap">
+          <h2 id="rec-title" className="head" data-lines>
+            Years of work before LYNORM
+          </h2>
           <Record />
         </div>
       </section>
-
-      <Chapter
-        slug="web-development"
-        tone="chalk"
-        title="Websites that load fast and make it easy to call"
-      >
-        <WebDemo sites={liveSites} />
-      </Chapter>
-      <Chapter
-        slug="ai-automation"
-        tone="wine"
-        title={"Customers write at 2\u00a0am. Your\u00a0AI\u00a0answers."}
-      >
-        <FlowDemo />
-      </Chapter>
-      <Chapter slug="video-editing" tone="deep" title="Edits made to be watched to the end">
-        <FilmDemo />
-      </Chapter>
 
       <section className="sec svc-sec" data-tone="flip" aria-labelledby="svc-title">
         <Edge />
@@ -138,53 +132,49 @@ export default function Home() {
         </div>
       </section>
 
-      <section className="sec picks-sec" data-tone="plaster" aria-labelledby="work-title">
-        <Edge />
-        <div className="wrap">
-          <div className="split-head">
-            <h2 id="work-title" className="head" data-lines>
-              What the work looks like
-            </h2>
-            <Link className="btn btn-solid btn-wide" href="/work">
-              <Roll>See all our work</Roll>
-              <i className="btn-corner" aria-hidden />
-            </Link>
-          </div>
-          <div className="picks">
-            {picks.map((p, i) => (
-              <ProjectCard
-                key={p.slug}
-                p={p}
-                className={`pick-${i + 1}`}
-                sizes={
-                  i === 1 || i === 4
-                    ? "(min-width: 900px) 33vw, 100vw"
-                    : "(min-width: 900px) 60vw, 100vw"
-                }
-              />
-            ))}
-          </div>
-        </div>
-      </section>
+      <Showcase names={["Websites", "AI automation", "Video editing"]}>
+        <Card
+          slug="web-development"
+          kind="web"
+          tone="chalk"
+          title="We build 3D websites"
+          text="Your website opens fast, works on every phone and looks like no other. We also build simple business sites and online stores."
+          more="More about websites"
+        >
+          <ScreenDemo
+            film="ahsan-portfolio"
+            name="Ahsan Ullah"
+            label="The portfolio of Ahsan Ullah, designed and built by our team"
+          />
+        </Card>
+        <Card
+          slug="ai-automation"
+          kind="flow"
+          tone="wine"
+          title="AI that replies for you"
+          text="It answers your customers on WhatsApp day and night. When it is not sure, it asks you."
+          more="More about AI"
+        >
+          <AgentFlow />
+        </Card>
+        <Card
+          slug="video-editing"
+          kind="film"
+          tone="deep"
+          title="We edit your videos"
+          text="Send us the raw video. We cut it, fix the colors and the sound, and add captions. These pictures are from videos we edited."
+          more="More about videos"
+        >
+          <FilmWall />
+        </Card>
+      </Showcase>
 
-      <section
-        className="sec how-sec"
-        data-ground="lacquer"
-        data-tone="lacquer"
-        data-world="wall"
-        aria-labelledby="how-title"
-      >
-        <Edge />
-        <div className="wrap how">
-          <div className="how-head">
-            <h2 id="how-title" className="head" data-lines>
-              From first message to final files
-            </h2>
-            <p className="lead">You always know what happens next.</p>
-          </div>
-          <Process />
-        </div>
-      </section>
+      <Process
+        title="How we work with you"
+        text="You pay nothing until you have seen the finished work and said yes to it."
+      />
+
+      <Works />
 
       {reviews.length > 0 && (
         <section id="reviews" className="sec rev-sec" data-tone="chalk" aria-labelledby="rev-title">
@@ -200,7 +190,7 @@ export default function Home() {
             </h2>
             <Reviews items={reviews} />
             <LogoTrail />
-            <TalkLink className="btn btn-main btn-wide">Let&apos;s talk about yours</TalkLink>
+            <TalkLink className="btn btn-main btn-wide">Tell us what you need</TalkLink>
           </div>
         </section>
       )}
@@ -218,14 +208,14 @@ export default function Home() {
               Our team
             </h2>
             <p className="lead">
-              Write to LYNORM and one of us answers. We stay with your project until the final files
-              are sent.
+              Ikram and Ahsan started LYNORM. Behind them is a team with people for websites,
+              software, AI, video, design and marketing.
             </p>
           </div>
           <Link className="btn us-more" href="/about">
             <Roll>About LYNORM</Roll>
           </Link>
-          <Prop kind="team" className="us-scene" />
+          <Desk className="us-scene" />
           <Founders />
         </div>
       </section>
@@ -240,7 +230,7 @@ export default function Home() {
         <div className="wrap how">
           <div className="how-head">
             <h2 id="faq-title" className="head" data-lines>
-              FAQs: good to know first
+              Frequently asked questions
             </h2>
             <AskMark />
           </div>

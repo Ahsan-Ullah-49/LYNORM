@@ -1,27 +1,22 @@
-import { ASK } from "@/lib/shapes";
-import { Prop } from "./Prop";
+/** A question mark with the 45 degree cuts of the logo. Slices behind the front give it a real body. */
+const Shape = () => (
+  <svg viewBox="0 0 100 140">
+    <path d="M0 26L26 0h48l26 26v26L68 84v16H38V72l32-32v-6l-7-7H37l-8 8v10H0z" />
+    <path className="ask-dot" d="M38 110h30v20l-10 10H38z" />
+  </svg>
+);
 
-/** A question mark made of blocks. The 3D scene takes this place when it runs. */
+/** Turns slowly from side to side and leans towards the pointer. */
 export function AskMark() {
   return (
-    <Prop kind="ask" className="ask-mark">
-      <svg viewBox="0 0 70 100">
-        {ASK.flatMap((l, y) =>
-          [...l].map(
-            (v, x) =>
-              v === "x" && (
-                <rect
-                  key={`${x}-${y}`}
-                  x={x * 10}
-                  y={y * 10}
-                  width="9.6"
-                  height="9.6"
-                  fill={y > 6 ? "#f24424" : (x + y) % 2 ? "#74182a" : "#5f1323"}
-                />
-              ),
-          ),
-        )}
-      </svg>
-    </Prop>
+    <div className="ask-mark" data-tilt aria-hidden>
+      <div className="ask-turn">
+        {Array.from({ length: 13 }, (_, k) => (
+          <span key={k} style={{ "--k": 12 - k } as React.CSSProperties}>
+            <Shape />
+          </span>
+        ))}
+      </div>
+    </div>
   );
 }

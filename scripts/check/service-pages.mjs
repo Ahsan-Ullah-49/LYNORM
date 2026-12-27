@@ -127,7 +127,9 @@ const demo = {
     await p.waitForTimeout(300);
     say(
       "the second website opens",
-      (await p.locator(".demo-live a").getAttribute("aria-label")).includes("Focus TV"),
+      (await p.locator(".demo-live a").getAttribute("aria-label")).includes(
+        "University of Sahiwal",
+      ),
     );
   },
   "ai-automation": async (p, press) => {

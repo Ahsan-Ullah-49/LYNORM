@@ -6,8 +6,8 @@ export const founders = [
     years: "8+",
     badge: "Level 2 seller on Fiverr",
     profile: "https://www.fiverr.com/ikramraza",
-    line: "Leads client work, from first message to final files.",
-    text: "A freelancer with 8+ years of experience and a Level 2 seller profile on Fiverr. Ikram has spent those years learning what clients need and delivering it.",
+    line: "",
+    text: "A freelancer with 8+ years of experience and a Level 2 seller on Fiverr. Ikram has worked with clients from all over the world, on videos, designs and websites.",
     photo: "/team/ikram-raza.webp",
     cut: { src: "/team/ikram-cut.webp", w: 553, h: 951 },
   },
@@ -17,8 +17,8 @@ export const founders = [
     years: "3",
     badge: "",
     profile: "",
-    line: "Builds the websites, software and automation.",
-    text: "A developer with 3 years of experience. Ahsan plans how a project will work, builds it and keeps it fast.",
+    line: "",
+    text: "A developer with 3 years of experience in websites, software and AI. Ahsan also works on design and video with the team.",
     photo: "/team/ahsan-ullah-office.webp",
     cut: { src: "/team/ahsan-cut.webp", w: 970, h: 1026 },
   },
@@ -34,50 +34,74 @@ export const founderCards: "posters" | "pair" | "rows" = "posters";
 /** Founders' record before LYNORM. Check against the Fiverr profile before launch. */
 export const record = [
   { to: 1000, label: "projects delivered" },
-  { to: 100, label: "clients worked with on Fiverr" },
+  { to: 100, label: "clients on Fiverr" },
 ];
 /** Seller level on Fiverr. Check it on the day of launch. */
 export const level = {
   title: "Level 2 seller",
-  text: "Seller status on Fiverr, held by Ikram Raza",
+  text: "See profile",
   profile: "https://www.fiverr.com/ikramraza",
 };
 
 export const values = [
   {
-    name: "Square with people",
-    text: "You know the price, the date and the scope before we start. If something slips, you hear it from us first.",
+    name: "Honest with you",
+    text: "You know the price, the date and the work before we start. If something is late, we tell you first.",
   },
   {
-    name: "Finish the corner",
-    text: "Spelling, captions, loading speed, how it looks on a phone. People tend to skip these, so we check them twice.",
+    name: "Careful with small things",
+    text: "We check the spelling, the captions, the speed and how it looks on a phone. Then we check again.",
   },
   {
-    name: "One team on the job",
-    text: "The people who build the site also know the video, the ads and the automation behind it.",
+    name: "One team for everything",
+    text: "The same team makes your website, your videos, your ads and your AI. You explain things only once.",
   },
-  { name: "Leave it better", text: "Every project ends with something you can run without us." },
+  {
+    name: "You can run it yourself",
+    text: "We show you how to use what we made, so you don't need us for every small thing.",
+  },
 ];
 
 /** How working from a distance goes, one line at a time */
 export const remote = [
-  "You don't pay for an office.",
-  "We meet on a call, at an hour that suits you.",
-  "You follow the work through a private link.",
-  "What we decide together, we write down.",
+  "You don't pay for our office.",
+  "We talk on a call, at a time that is good for you.",
+  "You see the work any time on a private link.",
+  "We write down everything we agree on.",
 ];
 
-/** How a project runs, step by step. */
+/** How a project runs, step by step, from the client's side: what you do and what you get. */
 export const processSteps = [
-  { name: "Talk", text: "Tell us what you need by message or call. Asking is free." },
+  {
+    name: "Talk",
+    you: "Send us a message or ask for a call. It is free.",
+    get: "Clear advice on what will help your business.",
+  },
   {
     name: "Plan",
-    text: "We meet at a time that suits you and agree on the scope, price and date.",
+    you: "Read our plan. Say yes only if you like it.",
+    get: "The work, the price and the date in writing.",
   },
-  { name: "Gather", text: "You send your content and files. We tell you exactly what is missing." },
-  { name: "Build", text: "We share progress as we go and take your feedback on the way." },
-  { name: "Review", text: "You see a demo and ask for changes within the agreed scope." },
-  { name: "Deliver", text: "You approve, the balance is paid and the final files are yours." },
+  {
+    name: "Gather",
+    you: "Send your text, photos and files.",
+    get: "A short list of anything that is missing.",
+  },
+  {
+    name: "Build",
+    you: "Watch the work grow and tell us what you think.",
+    get: "Updates from the people who do the work.",
+  },
+  {
+    name: "Review",
+    you: "Check the finished work and ask for changes.",
+    get: "Changes until it matches the plan.",
+  },
+  {
+    name: "Deliver",
+    you: "Say yes, and only then you pay.",
+    get: "All the final files. They are yours.",
+  },
 ];
 
 /**
@@ -120,15 +144,6 @@ export const reviews: Review[] = [
     rating: 5,
     quote:
       "This is my first official engagement with Ikram. I found him to be exceptionally coperative, attentive to details, polite and courteous, and excellent at his craft. It was my distinct honor to work with him. He is highly recommended!!",
-  },
-  {
-    name: "Hammadc",
-    country: "Australia",
-    flag: "au",
-    photo: "/reviews/hammadc.webp",
-    rating: 5,
-    quote:
-      "Ikram's level of professionalism has me absolutely shocked by his ability to listen and create the vision of what is required. He was pateint and not pushy at all. His skills in editing exceed any I have worked with over fiver and I have worked with over editors, thanks a lot Ikram, will definitely hire him again.",
   },
   {
     name: "Rebecca H",
@@ -201,41 +216,41 @@ export const reviews: Review[] = [
 ];
 
 /**
- * Clients whose logos run under the reviews. The files are in public/clients. They are made
+ * Companies we have worked with, as LYNORM or before it. Their logos run under the reviews. The files are in public/clients. They are made
  * for a light ground.
  */
 export const clients = [
-  { name: "Focus TV", logo: "focus-tv", width: 640, height: 145 },
   { name: "Medicine Bear Arts", logo: "medicine-bear-arts", width: 199, height: 200 },
   { name: "Tamseel Production", logo: "tamseel", width: 642, height: 240 },
-  { name: "Diskoshaman TV", logo: "diskoshaman-tv", width: 239, height: 240 },
+  { name: "Pulsar Security", logo: "pulsar-security", width: 728, height: 240 },
   { name: "Al-Asr School System", logo: "al-asr", width: 398, height: 240 },
+  { name: "Glonetex Technologies", logo: "glonetex", width: 480, height: 129 },
 ];
 
 /** Questions at the end of the home page. */
 export const homeQuestions = [
   {
     q: "How do we start?",
-    a: "Send us a message or ask for a call. Tell us what you need in your own words. We ask a few questions, then send you a scope, a price and a date to agree on.",
+    a: "Send us a message or ask for a call. Tell us what you need in your own words. We ask a few questions, then we write down what we will make, the price and the date.",
   },
   {
     q: "How does payment work?",
-    a: "You pay an advance to start, usually 10 to 20 percent. The balance is due when you approve the finished work, and then you get the final files.",
+    a: "You pay nothing before we start. You see the finished work first. When you say yes to it, you pay and get the final files.",
   },
   {
     q: "What if I want changes?",
-    a: "Changes within the agreed scope are part of the job. If you ask for something new, we tell you what it adds before we begin it.",
+    a: "Changes to the work we agreed on are part of the job. We keep correcting it until it matches the plan. If you ask for something new, we first tell you how much more it costs and how much more time it takes.",
   },
   {
-    q: "Does it matter where I am?",
-    a: "No. We work remotely, so your country is rarely a problem, and we meet at a time that suits you.",
+    q: "Can you work with me from another country?",
+    a: "Yes. We work online with people all over the world. We find a time for calls that is good for you.",
   },
   {
     q: "Who will do the work?",
-    a: "You deal with the two founders from the first message to the final files. A trusted specialist may help on some projects.",
+    a: "Our own team. We have people for websites, software, AI, video, design and marketing. You talk to one person from the first message to the final files.",
   },
   {
     q: "Will I own what you make?",
-    a: "Yes. After the final payment, the finished work is yours. Fonts, stock and other third-party parts keep their own licenses.",
+    a: "Yes. After the last payment, the finished work is yours. Fonts, stock photos and other parts made by other companies keep their own licenses.",
   },
 ];

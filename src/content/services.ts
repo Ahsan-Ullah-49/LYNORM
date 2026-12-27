@@ -1,5 +1,5 @@
 export type SubService = { name: string; text: string };
-/** Everything a service page shows. */
+/** Everything a service page shows. Written in short, simple sentences: many readers know little English. */
 export type Service = {
   slug: string;
   name: string;
@@ -28,71 +28,71 @@ export const services: Service[] = [
     word: "Build",
     level: "lead",
     ask: "a website",
-    title: "Websites that load fast and make it easy to call",
-    line: "Professional business websites, 3D websites and landing pages.",
+    title: "Fast websites that are easy to use",
+    line: "A fast website that brings you customers. Business sites, 3D sites and online stores.",
     intro:
-      "We plan the pages, write the words and build it for phones first. After launch you can change it yourself or ask us to.",
+      "We make your website from start to end. We plan the pages, write the text, design it and build it. It opens fast and works well on every phone.",
     seoTitle: "Web Development Services and 3D Websites",
     metaDescription:
       "Business websites, 3D and animated sites, landing pages and online stores. LYNORM designs, builds and tests every page on real phone sizes.",
     suits: [
-      "A business with no site yet",
-      "A site that is slow or hard to use on a phone",
-      "A store ready to sell online",
-      "A brand that needs a site people remember",
+      "You have no website yet",
+      "Your website is slow or hard to use on a phone",
+      "You want to sell online",
+      "You want a website people remember",
     ],
     subs: [
       {
         name: "Business websites",
-        text: "Clear pages that explain what you do and make it easy to get in touch.",
+        text: "Pages that say what you do and help people contact you.",
       },
       {
         name: "3D and animated websites",
-        text: "Scroll scenes and motion like this site, with a lighter version for phones.",
+        text: "Websites that move when you scroll, like this one. Phones get a lighter version.",
       },
-      { name: "Landing pages", text: "One page for one offer, ready for ads and easy to measure." },
+      { name: "Landing pages", text: "One page for one offer. Good for ads." },
       {
         name: "Online stores",
-        text: "Products, cart, checkout and orders, set up around how you sell.",
+        text: "Your products, a cart, payment and orders in one place.",
       },
-      { name: "Shopify", text: "New stores, theme changes and the small fixes that lift a store." },
+      { name: "Shopify", text: "New Shopify stores, new designs and small fixes." },
       {
         name: "Website redesign",
-        text: "A new design with your existing pages, links and search results looked after.",
+        text: "A new look for your old website. Your pages and your place on Google stay safe.",
       },
       {
         name: "Speed fixes",
-        text: "We find what slows the site down, fix it, and show you before and after.",
+        text: "We find what makes your website slow and fix it. You see the speed before and after.",
       },
       {
         name: "Hosting and maintenance",
-        text: "Domain, hosting, updates, backups and someone to message when something breaks.",
+        text: "We take care of the domain, hosting, updates and backups. If something breaks, message us.",
       },
     ],
     steps: [
       {
         name: "Plan the pages",
-        text: "We agree on what each page must do and collect your content.",
+        text: "We decide together which pages you need. You send us your text and photos.",
       },
-      { name: "Design", text: "You see the real look on phone and desktop before we build." },
-      { name: "Build", text: "We build section by section and share a private link." },
+      { name: "Design", text: "You see how it will look on a phone and a computer." },
+      { name: "Build", text: "We build it part by part. You can watch it on a private link." },
       {
         name: "Test and hand over",
-        text: "We test on phone sizes, fix what you find, and hand over everything.",
+        text: "We test it on many phone sizes, fix what you find and give you everything.",
       },
     ],
     questions: [
       {
         q: "Can I update the site myself?",
-        a: "Yes, if you want to. Tell us early and we'll build it with simple editing, then show you how to use it.",
+        a: "Yes. Tell us at the start. We will make it easy to edit and show you how.",
       },
       {
         q: "Will it work on phones?",
-        a: "Yes. We design the phone version on its own, because most visitors will use it first.",
+        a: "Yes. We design the phone version first, because most people will open it on a phone.",
       },
       {
         q: "Can you work on my existing site?",
-        a: "Usually, yes. Send us the link and we'll tell you whether to fix it or rebuild it.",
+        a: "Usually, yes. Send us the link. We will tell you if it is better to fix it or build a new one.",
       },
     ],
     work: "web",
@@ -103,85 +103,91 @@ export const services: Service[] = [
     word: "Automate",
     level: "lead",
     ask: "AI automation",
-    title: "The repeat work, done while you sleep",
-    line: "Assistants and workflows that answer, sort, follow up and report.",
+    title: "Let AI do the work you repeat every day",
+    line: "AI answers your customers, takes bookings and does the work you repeat every day.",
     intro:
-      "We set up an assistant that answers the usual questions, takes bookings and leaves you a note for the morning. When it isn't sure, it asks you. The same setup can follow up on leads or fill in your reports.",
+      "We set up an AI assistant for your business. It answers common questions, takes bookings and sends you a note. If it does not know something, it asks you.",
     seoTitle: "AI Automation Services and WhatsApp Assistants",
     metaDescription:
       "Website and WhatsApp assistants, voice agents and workflow automation for your business. Built by LYNORM with clear limits and a person in control.",
     suits: [
-      "A team that answers the same questions all day",
-      "Leads that go cold before anyone replies",
-      "Work copied by hand between apps",
-      "A business with documents nobody can search",
+      "You answer the same questions all day",
+      "New customers leave because nobody replies in time",
+      "You copy details from one app to another by hand",
+      "You have many documents and cannot find things in them",
     ],
     subs: [
       {
         name: "Website support agents",
-        text: "Answer visitors from your own content and pass the hard ones to you.",
+        text: "Answers people on your website. Hard questions come to you.",
       },
       {
         name: "WhatsApp agents",
-        text: "Reply to common questions, take orders or bookings, and hand over when asked.",
+        text: "Answers common questions on WhatsApp and takes orders or bookings. You can take over the chat.",
       },
-      { name: "Voice agents", text: "Pick up calls, note what the caller needs and book a time." },
+      {
+        name: "Voice agents",
+        text: "Picks up the phone, writes down what the caller needs and books a time.",
+      },
       {
         name: "RAG assistants",
-        text: "Search your documents and answer with the source, so people can check it.",
+        text: "Finds answers in your own documents. It also shows where each answer came from.",
       },
       {
         name: "Workflow automation",
-        text: "Connect your forms, sheets, inbox and calendar so details move by themselves.",
+        text: "Connects your forms, sheets, email and calendar, so you don't copy things by hand.",
       },
       {
         name: "Content workflows",
-        text: "Turn one idea into drafts for several channels, ready for a person to approve.",
+        text: "Give it one idea and get drafts for all your pages. You approve them first.",
       },
       {
         name: "Lead follow-up",
-        text: "Reply at once, remind politely and stop when the person answers.",
+        text: "Replies to new customers at once and reminds them politely. It stops when they answer.",
       },
-      { name: "Store automation", text: "Order updates, stock alerts and review requests." },
+      {
+        name: "Store automation",
+        text: "Sends order updates, tells you when stock is low and asks buyers for reviews.",
+      },
       {
         name: "AI features in your product",
-        text: "We can add search, summaries or an assistant to software you already have.",
+        text: "We can add AI search, short summaries or an assistant to the software you already have.",
       },
     ],
     steps: [
       {
         name: "Find the repeat work",
-        text: "We list what your team does again and again, and pick one task to start.",
+        text: "We look at what you do again and again, and pick one task to start with.",
       },
       {
         name: "Set the limits",
-        text: "We agree what it may do alone, what needs approval and what it must never do.",
+        text: "You decide what the AI can do alone and what it must ask you first.",
       },
       {
         name: "Build and test",
-        text: "We connect it to your tools and test it with awkward questions.",
+        text: "We connect it to your apps and test it with hard questions.",
       },
       {
         name: "Watch and improve",
-        text: "We check real conversations with you and correct weak answers.",
+        text: "We read real chats with you and fix weak answers.",
       },
     ],
     questions: [
       {
         q: "What if the AI gets something wrong?",
-        a: "It can happen. We limit it to approved content, ask it to say when it is unsure, and pass those messages to a person. You decide which actions need approval.",
+        a: "It can happen. So it only answers from information you approve. If it is not sure, it says so and sends the message to a person. You choose what needs your approval.",
       },
       {
         q: "Do I need an agent for everything?",
-        a: "No. Many tasks only need a simple rule, which costs less and is easier to trust. We'll tell you when that is enough.",
+        a: "No. Many tasks need only a simple rule. That costs less and is easier to trust. We will tell you when a simple rule is enough.",
       },
       {
         q: "What happens to my customers' data?",
-        a: "We agree in writing which services handle it and for how long. Nothing is connected without your approval.",
+        a: "We write down which services use the data and for how long. We connect nothing before you say yes.",
       },
       {
         q: "Are there monthly costs?",
-        a: "Often there are fees from the AI model or the apps it uses. We list them before you decide.",
+        a: "Often, yes. The AI model or the apps it uses can have a monthly fee. We tell you about these fees before you decide.",
       },
     ],
     work: "ai",
@@ -192,71 +198,71 @@ export const services: Service[] = [
     word: "Create",
     level: "lead",
     ask: "video editing",
-    title: "Edits made to be watched to the end",
-    line: "Reels, podcasts, ads and long videos that people watch to the end.",
+    title: "Videos people watch to the end",
+    line: "Reels, YouTube videos, podcasts and ads that people watch to the end.",
     intro:
-      "Send us the raw files and tell us the style you want, or just show us a video you like. We cut what drags, fix the sound and color, and set the pace and captions to your taste. You get it ready for every place you post.",
+      "Send us your raw videos and show us a style you like. We cut the slow parts, fix the sound and color, and add captions. You get a video that is ready to post.",
     seoTitle: "Video Editing Services for Reels, YouTube and Ads",
     metaDescription:
       "Reels, YouTube videos, podcasts, ads and cinematic edits. LYNORM cuts, colors, captions and delivers your video in every size you need.",
     suits: [
-      "Creators who film more than they can edit",
-      "Podcasts that need clips every week",
-      "Brands running video ads",
-      "Businesses with footage nobody has used",
+      "You film a lot but have no time to edit",
+      "You have a podcast and need short clips every week",
+      "You want video ads for your business",
+      "You have old videos that nobody has used",
     ],
     subs: [
       {
         name: "Reels and shorts",
-        text: "A fast opening, captions you can read, and no slow middle.",
+        text: "A strong start, clear captions and no boring parts.",
       },
       {
         name: "Long YouTube videos",
-        text: "We work out the order, keep the pace up and add graphics where they help.",
+        text: "We put the story in order, cut the slow parts and add graphics where they help.",
       },
       {
         name: "Podcasts",
-        text: "Full episodes with clean sound, plus short clips to promote them.",
+        text: "Full episodes with clean sound, and short clips to share.",
       },
       {
         name: "Commercial ads",
-        text: "Short ads in several versions, so you can test what works.",
+        text: "Short ads in a few versions, so you can see which one works.",
       },
       {
         name: "Cinematic edits",
-        text: "Color, rhythm and sound for travel, events and brand films.",
+        text: "Beautiful color and sound for travel, events and brand films.",
       },
       {
         name: "Product and promo videos",
-        text: "Show what it is, how it works and why it is worth buying.",
+        text: "Show what your product is, how it works and why people should buy it.",
       },
       {
         name: "Motion graphics and explainers",
-        text: "Titles, diagrams and animation for ideas a camera can't show.",
+        text: "Moving text, drawings and animation that make an idea easy to understand.",
       },
-      { name: "Captions", text: "Accurate and easy to read, in your brand's style." },
+      { name: "Captions", text: "Correct, easy to read and in the style of your brand." },
     ],
     steps: [
       {
         name: "Send the footage",
-        text: "You share the files, the goal and one or two videos you like.",
+        text: "Send us your files, tell us the goal and share one or two videos you like.",
       },
-      { name: "First cut", text: "We build the story and pace, and you comment on it." },
-      { name: "Finish", text: "We do the color and sound, then add captions and graphics." },
-      { name: "Deliver", text: "Final files in every size, named and ready to post." },
+      { name: "First cut", text: "We make the first version. You tell us what to change." },
+      { name: "Finish", text: "We fix the color and sound, then add captions and graphics." },
+      { name: "Deliver", text: "You get the final files in every size, ready to post." },
     ],
     questions: [
       {
         q: "How do I send large files?",
-        a: "A shared folder such as Google Drive or Dropbox works well. We'll send you the simplest way when we talk.",
+        a: "Put them in Google Drive or Dropbox and send us the link. If that is hard, we will find an easier way with you.",
       },
       {
         q: "Can you match a style I like?",
-        a: "Yes. Send a link and tell us what you like about it: the pace, the captions, the color or the sound.",
+        a: "Yes. Send us a link and tell us what you like in it: the speed, the captions, the color or the sound.",
       },
       {
         q: "Do you handle music?",
-        a: "We suggest tracks that are licensed for your use. Any paid license is agreed with you first.",
+        a: "Yes. We suggest music you are allowed to use. If a song needs a paid license, we ask you first.",
       },
     ],
     work: "video",
@@ -267,54 +273,54 @@ export const services: Service[] = [
     word: "Grow",
     level: "second",
     ask: "digital marketing",
-    title: "Bring the right people in",
-    line: "We help businesses grow through Google, Meta and other digital platforms.",
+    title: "Help the right people find you",
+    line: "More people find you on Google, Facebook and Instagram, and write to you.",
     intro:
-      "We set up search and ads around one question: did the right person get in touch? You see what was spent, what came back and what we'll change.",
+      "We run your ads and help your website show up on Google. You always see how much was spent and how many people contacted you.",
     seoTitle: "Digital Marketing Services, SEO and Paid Ads",
     metaDescription:
       "SEO, Google Ads, Meta Ads and lead generation from LYNORM, with clear reporting on what was spent and what came back to your business.",
     suits: [
-      "A business that relies only on referrals",
-      "Ads that spend money without clear results",
-      "A new product or location",
+      "New customers come only when a friend tells them about you",
+      "You spend money on ads but don't see the result",
+      "You have a new product or a new shop",
     ],
     subs: [
-      { name: "SEO", text: "Pages, structure and content that help people find you in search." },
-      { name: "Google Ads", text: "Reach people at the moment they search for what you sell." },
+      { name: "SEO", text: "We improve your pages so people can find you on Google." },
+      { name: "Google Ads", text: "Your ad shows when someone searches for what you sell." },
       {
         name: "Meta Ads",
-        text: "Facebook and Instagram campaigns with creative made by the same team.",
+        text: "Ads on Facebook and Instagram. We make the pictures and videos too.",
       },
       {
         name: "Lead generation",
-        text: "Landing page, form, ad and follow-up working as one system.",
+        text: "An ad, a page and a form that work together, so new customers write to you.",
       },
       {
         name: "Launch support for startups",
-        text: "A simple plan for your first weeks, and help carrying it out.",
+        text: "A simple plan for your first weeks, and help to do it.",
       },
     ],
     steps: [
-      { name: "Check the basics", text: "We look at your site, tracking and current results." },
+      { name: "Check the basics", text: "We look at your website and your results today." },
       {
         name: "Choose one goal",
-        text: "We pick one number to improve first, such as calls, orders or bookings.",
+        text: "We pick one thing to improve first: calls, orders or bookings.",
       },
       {
         name: "Run and test",
-        text: "We launch small, compare versions and move money to what works.",
+        text: "We start small, test a few ads and spend more on the ones that work.",
       },
-      { name: "Report", text: "A short report in plain words, with the next step." },
+      { name: "Report", text: "You get a short report in simple words, with the next step." },
     ],
     questions: [
       {
         q: "Can you promise results?",
-        a: "No, and nobody else can promise you a ranking or a number of sales either. You'll always see what was spent and what came back.",
+        a: "No. Nobody can promise you a place on Google or a number of sales. But you will always see what was spent and what came back.",
       },
       {
         q: "Is the ad budget included?",
-        a: "Ad spend goes directly to Google or Meta from your own account, so you always see and control it.",
+        a: "No. You pay Google or Meta directly from your own account, so you always see and control the money.",
       },
     ],
     work: null,
@@ -325,39 +331,51 @@ export const services: Service[] = [
     word: "Grow",
     level: "second",
     ask: "social media management",
-    title: "Your pages, looked after every week",
-    line: "Planning, posts, reels and replies. We look after it all the time.",
+    title: "We run your pages every week",
+    line: "We plan your posts, make them, put them online and answer the comments.",
     intro:
-      "We plan the month, make the posts and reels, publish them and tell you what people responded to. You approve everything before it goes out.",
+      "We plan your month, make the posts and reels, and post them on time. You see everything first. Nothing goes out before you say yes.",
     seoTitle: "Social Media Management Services",
     metaDescription:
       "Content planning, posts, reels, scheduling, replies and reporting. LYNORM runs the social media of your business week after week.",
     suits: [
-      "Owners who never find time to post",
-      "Pages with no consistent look",
-      "Brands that want content and ads to match",
+      "You never find time to post",
+      "Your posts all look different",
+      "You want your posts and ads to match",
     ],
     subs: [
-      { name: "Content planning", text: "A monthly plan built around what your customers ask." },
-      { name: "Post and reel production", text: "Design, captions and editing by the same team." },
-      { name: "Scheduling", text: "Posts go out on time, on every channel you use." },
+      {
+        name: "Content planning",
+        text: "A plan for each month, made from what your customers ask.",
+      },
+      {
+        name: "Post and reel production",
+        text: "We design the posts, edit the reels and write the text.",
+      },
+      { name: "Scheduling", text: "Your posts go out on time on every page you use." },
       {
         name: "Page management",
-        text: "Comments and messages sorted, with the important ones sent to you.",
+        text: "We sort comments and messages and send you the important ones.",
       },
-      { name: "Reporting", text: "What worked, what didn't, and what we'll try next." },
+      { name: "Reporting", text: "What worked, what did not, and what we will try next." },
     ],
     steps: [
-      { name: "Learn your voice", text: "We read your past posts and agree on tone and topics." },
-      { name: "Plan the month", text: "You get a simple calendar to approve." },
-      { name: "Make and publish", text: "We produce, you approve, we post." },
-      { name: "Review", text: "We keep what works and drop what doesn't." },
+      {
+        name: "Learn your voice",
+        text: "We read your old posts and learn how you talk to people.",
+      },
+      {
+        name: "Plan the month",
+        text: "You get a simple calendar. You say yes or ask for changes.",
+      },
+      { name: "Make and publish", text: "We make the posts, you approve them, we post them." },
+      { name: "Review", text: "We do more of what works and stop what does not." },
     ],
     questions: [
-      { q: "Will you post without asking?", a: "No. You approve the plan and the posts first." },
+      { q: "Will you post without asking?", a: "No. You approve the plan and every post first." },
       {
         q: "Which platforms do you cover?",
-        a: "Instagram, Facebook, LinkedIn, TikTok and YouTube. We suggest starting with the one or two your customers use.",
+        a: "Instagram, Facebook, LinkedIn, TikTok and YouTube. It is best to start with the one or two your customers use most.",
       },
     ],
     work: null,
@@ -368,53 +386,59 @@ export const services: Service[] = [
     word: "Build",
     level: "support",
     ask: "custom software",
-    title: "Software shaped to how you work",
-    line: "SaaS apps, dashboards, CRMs and systems that run a business day to day.",
+    title: "Software made for the way you work",
+    line: "Your own software for customers, orders, stock and staff, all in one place.",
     intro:
-      "When spreadsheets stop working, we build the system that replaces them. We start with the smallest useful version, put it in your team's hands and grow it from there.",
+      "Is your business running on Excel sheets and WhatsApp messages? We build one simple system for it. We start small, your team uses it, and then we add more.",
     seoTitle: "Custom Software Development, SaaS and CRM",
     metaDescription:
       "Custom web apps, SaaS products, CRMs, dashboards, inventory systems and integrations, designed and built by LYNORM around how you work.",
     suits: [
-      "Teams running on spreadsheets and chat messages",
-      "Founders with a product idea",
-      "Businesses with tools that do not talk to each other",
+      "Your team works from sheets and chat messages",
+      "You have an idea for an app",
+      "Your apps are not connected to each other",
     ],
     subs: [
-      { name: "Custom web apps", text: "Tools made for one job, used from any browser." },
+      { name: "Custom web apps", text: "An app made for your work. It opens in any browser." },
       {
         name: "SaaS products",
-        text: "Accounts, plans, billing and admin for software you want to sell.",
+        text: "Software you can sell by the month, with user accounts, plans and payments.",
       },
-      { name: "CRM systems", text: "Every customer, message and next step in one place." },
-      { name: "Dashboards", text: "The numbers you check each morning, on one screen." },
-      { name: "Inventory systems", text: "Stock, orders and suppliers that stay in step." },
-      { name: "Mobile apps", text: "Apps for customers or staff, connected to the same data." },
+      { name: "CRM systems", text: "All your customers and their messages in one place." },
+      { name: "Dashboards", text: "The numbers you check every day, on one screen." },
+      {
+        name: "Inventory systems",
+        text: "Know what is in stock, what was sold and what to order.",
+      },
+      { name: "Mobile apps", text: "Phone apps for your customers or your staff." },
       {
         name: "API integrations",
-        text: "Payments, delivery, accounting and other services connected.",
+        text: "We connect your software to payments, delivery, accounting and other services.",
       },
       {
         name: "Deployment and infrastructure",
-        text: "Servers, backups and updates set up properly.",
+        text: "We put your software online and take care of servers, backups and updates.",
       },
     ],
     steps: [
       {
         name: "Map the work",
-        text: "We follow how the job is done today and where it goes wrong.",
+        text: "We look at how you do the work today and where the problems are.",
       },
-      { name: "Design the first version", text: "We agree on every screen before we write code." },
-      { name: "Build in short rounds", text: "You try each part as it is finished." },
+      {
+        name: "Design the first version",
+        text: "You see and approve every screen before we write code.",
+      },
+      { name: "Build in short rounds", text: "You try each part as soon as it is ready." },
       {
         name: "Launch and support",
-        text: "We show your team how it works and agree on any care after launch.",
+        text: "We teach your team how to use it. If you want, we take care of it after that.",
       },
     ],
     questions: [
       {
         q: "Who owns the code?",
-        a: "You do, after the final payment. Third-party parts keep their own licenses.",
+        a: "You do, after the last payment. Parts made by other companies keep their own licenses.",
       },
       {
         q: "Can you take over an existing system?",
@@ -429,38 +453,50 @@ export const services: Service[] = [
     word: "Create",
     level: "support",
     ask: "graphic design",
-    title: "One look, everywhere you show up",
-    line: "Logos, brand identity, posts and interfaces with one clear look.",
+    title: "One look for your whole business",
+    line: "Logos, social posts, thumbnails, app screens and print in one clear style.",
     intro:
-      "From a logo to a month of posts, we design things that look like they come from the same company. You get clean files you can use anywhere.",
+      "We design your logo, posts, cards and more, so everything looks like one company. You get clean files that you can use anywhere.",
     seoTitle: "Graphic Design Services, Logos and Branding",
     metaDescription:
       "Logos, brand identity, social posts, ad creatives, UI/UX and print design from LYNORM, delivered as clean files that are ready to use.",
     suits: [
-      "New businesses that need a name people recognize",
-      "Brands with a different look on every page",
-      "Teams that need regular designs",
+      "Your business is new and needs a logo",
+      "Your brand looks different in every place",
+      "You need new designs every week",
     ],
     subs: [
-      { name: "Logos", text: "A simple mark that works at any size, with every file you need." },
-      { name: "Brand identity", text: "Colors, type and rules so everything matches." },
-      { name: "Social posts", text: "Templates or finished posts, ready to publish." },
-      { name: "Ad creatives", text: "Several versions of each ad, made to test." },
-      { name: "UI/UX design", text: "Screens for sites and apps that people understand quickly." },
-      { name: "Print", text: "Cards, menus, packaging and banners, prepared for the printer." },
+      {
+        name: "Logos",
+        text: "A simple logo that looks good big or small. You get every file you need.",
+      },
+      {
+        name: "Brand identity",
+        text: "Your colors, fonts and simple rules, so everything matches.",
+      },
+      { name: "Social posts", text: "Finished posts, or templates you can fill in yourself." },
+      { name: "Ad creatives", text: "A few versions of each ad, so you can see which one works." },
+      { name: "UI/UX design", text: "Website and app screens that are easy to understand." },
+      { name: "Print", text: "Cards, menus, packaging and banners, ready for the printer." },
     ],
     steps: [
-      { name: "Understand", text: "We ask what you do, who it is for and what you dislike." },
-      { name: "Show directions", text: "You see different ideas, each with a reason." },
-      { name: "Refine", text: "We develop the one you choose." },
-      { name: "Hand over", text: "Organized files for web, social and print." },
+      {
+        name: "Understand",
+        text: "We ask what you do, who your customers are and what you don't like.",
+      },
+      { name: "Show directions", text: "You see a few different ideas, and we explain each one." },
+      { name: "Refine", text: "You choose one and we make it better with you." },
+      { name: "Hand over", text: "You get all the files for web, social media and print." },
     ],
     questions: [
       {
         q: "Which files will I get?",
-        a: "Vector files for scaling, plus PNG and PDF versions for daily use.",
+        a: "Vector files, which stay sharp at any size. You also get PNG and PDF files for daily use.",
       },
-      { q: "Can you work with my existing logo?", a: "Yes. We can build around it or tidy it up." },
+      {
+        q: "Can you work with my existing logo?",
+        a: "Yes. We can keep it and design around it, or clean it up.",
+      },
     ],
     work: "design",
   },
@@ -471,7 +507,7 @@ export const leadServices = services.filter((s) => s.level === "lead");
 export const otherServices = services.filter((s) => s.level !== "lead");
 export const getService = (slug: string) => services.find((s) => s.slug === slug);
 
-/** Services page, "Start with the problem": the visitor's words, the service that fixes it, and two that go well with it. */
+/** Services page, "What is your problem?": the visitor's words, the service that fixes it, and two that go well with it. */
 export const problems: { say: string; slug: string; with: string[] }[] = [
   {
     say: "My website is slow or hard to use on a phone",
@@ -484,12 +520,12 @@ export const problems: { say: string; slug: string; with: string[] }[] = [
     with: ["web-development", "software-development"],
   },
   {
-    say: "We have footage nobody has used",
+    say: "We have videos nobody has used",
     slug: "video-editing",
     with: ["social-media-management", "digital-marketing"],
   },
   {
-    say: "Our ads spend money without clear results",
+    say: "We spend money on ads but don't see the result",
     slug: "digital-marketing",
     with: ["web-development", "video-editing"],
   },
@@ -499,12 +535,12 @@ export const problems: { say: string; slug: string; with: string[] }[] = [
     with: ["graphic-design", "video-editing"],
   },
   {
-    say: "We run on spreadsheets and chat messages",
+    say: "We work from sheets and chat messages",
     slug: "software-development",
     with: ["ai-automation", "web-development"],
   },
   {
-    say: "Our brand looks different on every page",
+    say: "Our brand looks different in every place",
     slug: "graphic-design",
     with: ["web-development", "social-media-management"],
   },

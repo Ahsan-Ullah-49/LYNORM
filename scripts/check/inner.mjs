@@ -146,7 +146,7 @@ if (!part || part === "menu") {
 }
 if (!part || part === "work") {
   await open("/work");
-  await to("text=By type of work");
+  await to("#pl");
   const cards = p.locator(".cols .pj, .cols article, .cols a[href^='/work/']");
   const all = await cards.count();
   await press(p.locator("a, button", { hasText: /^Video$/ }).first());

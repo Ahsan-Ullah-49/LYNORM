@@ -4,7 +4,7 @@ import { services } from "@/content/services";
 import { site } from "@/content/site";
 
 /** Change this when the words on the pages change. The sitemap shows it to search engines. */
-export const updated = "2026-12-25";
+export const updated = "2026-12-27";
 /** Full address of a path. */
 export const at = (path: string) => `${site.url}${path === "/" ? "/" : path}`;
 /** Names that let the structured data of all pages point to the same company and website. */

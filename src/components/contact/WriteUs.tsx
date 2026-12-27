@@ -43,7 +43,7 @@ export function WriteUs() {
           Write to us
         </h2>
         <p className="lead">
-          A few lines are enough. Asking is free, and you are not signing up for anything.
+          A few lines are enough. Asking is free, and you don&apos;t have to buy anything.
         </p>
         <ContactForm onTopic={pick} />
       </div>

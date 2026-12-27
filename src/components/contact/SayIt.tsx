@@ -17,7 +17,7 @@ export function SayIt() {
         else field.current!.focus();
       }}
     >
-      <label htmlFor="sayit">Type it here and watch it being built</label>
+      <label htmlFor="sayit">Type it here and see it on the wall</label>
       <div className="sayit-row">
         <input
           ref={field}

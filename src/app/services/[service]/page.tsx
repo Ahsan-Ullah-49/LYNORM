@@ -3,6 +3,8 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Close } from "@/components/ui/Close";
 import { Faq } from "@/components/ui/Faq";
+import { Designs } from "@/components/work/Designs";
+import { Films } from "@/components/work/Films";
 import { ProjectCard } from "@/components/work/ProjectCard";
 import { FilmDemo } from "@/components/demos/FilmDemo";
 import { FlowDemo } from "@/components/demos/FlowDemo";
@@ -17,6 +19,8 @@ import { ServicePicture } from "@/components/services/ServicePicture";
 import { Edge } from "@/components/ui/Edge";
 import { TalkLink } from "@/components/ui/TalkLink";
 import { serviceColors } from "@/content/service-colors";
+import { designs } from "@/content/designs";
+import { films } from "@/content/films";
 import { projects } from "@/content/projects";
 import { serviceQuestions } from "@/content/questions";
 import { getService, services } from "@/content/services";
@@ -49,38 +53,53 @@ const demos: Record<
     title: "Websites we built",
     tone: "chalk",
   },
-  "ai-automation": { node: <FlowDemo />, title: "Follow one message", tone: "wine" },
-  "video-editing": { node: <FilmDemo />, title: "From raw to finished", tone: "deep" },
+  "ai-automation": { node: <FlowDemo />, title: "See how it answers a message", tone: "wine" },
+  "video-editing": { node: <FilmDemo />, title: "See the video before and after", tone: "deep" },
   "digital-marketing": {
     node: <MarketDemo />,
-    title: "From a stranger to a message",
+    title: "How people find you and write to you",
     tone: "chalk",
   },
   "social-media-management": {
     node: <WeekDemo />,
-    title: "A week, ready to approve",
+    title: "One week of posts, ready for your yes",
     tone: "chalk",
   },
-  "software-development": { node: <SheetDemo />, title: "From a sheet to a system", tone: "chalk" },
-  "graphic-design": { node: <LookDemo />, title: "Change it once", tone: "chalk" },
+  "software-development": {
+    node: <SheetDemo />,
+    title: "From a sheet to your own software",
+    tone: "chalk",
+  },
+  "graphic-design": {
+    node: <LookDemo />,
+    title: "Change it once, see it everywhere",
+    tone: "chalk",
+  },
 };
 
 const aiKinds = [
   {
     name: "A simple rule",
-    text: "When this happens, do that. A form is sent, so a row is added and a thank-you goes out. It costs little and does the same thing every time.",
+    text: "When one thing happens, it does the next thing. Someone fills in your form, and they get a thank-you email. It costs little and always works the same way.",
   },
   {
     name: "An assistant",
-    text: "It understands a question and answers from your content. It does not act on its own. Good for support and for searching documents.",
+    text: "It understands a question and answers from your information. It only talks. Good for customer questions and for finding things in documents.",
   },
   {
     name: "An agent",
-    text: "It can take steps, such as checking a calendar or preparing an order. It works inside limits you set, and important steps wait for a person.",
+    text: "It can also do things, like check a calendar or prepare an order. You set the limits. Important steps wait for a person.",
   },
 ];
 
 /** One template for all seven service pages. The words come from src/content/services.ts. */
+/** Heading above the designs of a service */
+const galleryTitles: Record<string, string> = {
+  "graphic-design": "Packaging, posters and posts",
+  "digital-marketing": "Ads we can make for you",
+  "social-media-management": "What your page can look like",
+};
+
 export default async function ServicePage({ params }: Props) {
   const s = getService((await params).service);
   if (!s) notFound();
@@ -100,6 +119,7 @@ export default async function ServicePage({ params }: Props) {
   // The closing section below is chalk, so a chalk plate would disappear into it.
   const [face, ink] =
     serviceColors[next.slug][0] === "#cfe3f2" ? ["#74182a", "#e2eef7"] : serviceColors[next.slug];
+  const gallery = designs.filter((d) => d.service === s.slug);
   return (
     <>
       <ServiceHero s={s} />
@@ -119,6 +139,30 @@ export default async function ServicePage({ params }: Props) {
         </div>
       </section>
 
+      {s.slug === "video-editing" && films.length > 0 && (
+        <section className="sec" data-tone="plaster" aria-labelledby="films-title">
+          <Edge />
+          <div className="wrap">
+            <h2 id="films-title" className="head films-title" data-lines>
+              Videos we edited
+            </h2>
+            <Films films={films} filter />
+          </div>
+        </section>
+      )}
+
+      {gallery.length > 0 && (
+        <section className="sec" data-tone="plaster" aria-labelledby="designs-title">
+          <Edge />
+          <div className="wrap">
+            <h2 id="designs-title" className="head films-title" data-lines>
+              {galleryTitles[s.slug]}
+            </h2>
+            <Designs items={gallery} />
+          </div>
+        </section>
+      )}
+
       <Rail slug={s.slug} lead={s.level === "lead"} title={s.title} line={s.line} subs={s.subs} />
 
       {s.slug === "ai-automation" && (
@@ -137,8 +181,8 @@ export default async function ServicePage({ params }: Props) {
               ))}
             </div>
             <p className="lead kinds-end">
-              We set up assistants and agents to say when they are unsure and to hand over to a
-              person. You can switch them off at any time.
+              When our assistants and agents are not sure, they say so and call a person. You can
+              turn them off at any time.
             </p>
           </div>
         </section>
@@ -148,7 +192,7 @@ export default async function ServicePage({ params }: Props) {
         <Edge />
         <div className="wrap">
           <h2 id="fit-title" className="lead">
-            Sounds like you?
+            Is this you?
           </h2>
           <ul className="fit">
             {s.suits.map((x) => (
@@ -188,7 +232,7 @@ export default async function ServicePage({ params }: Props) {
         <Edge />
         <div className="wrap">
           <h2 id="st-title" className="head" data-lines>
-            How it goes
+            How we do it
           </h2>
           <ol className="stair" data-scrub="enter">
             {s.steps.map((x, i) => (
@@ -207,7 +251,7 @@ export default async function ServicePage({ params }: Props) {
         <div className="wrap how">
           <div className="how-head">
             <h2 id="q-title" className="head" data-lines>
-              Questions we hear
+              Frequently asked questions
             </h2>
             <Link className="link" href="/questions">
               Price, time and payment

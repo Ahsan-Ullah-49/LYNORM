@@ -12,9 +12,9 @@ export default function NotFound() {
     <section className="sec nf" data-ground="deep" data-tone="deep" data-hero>
       <HeroScene kind="runaway" className="nf-floor" />
       <div className="wrap nf-in">
-        <h1 className="title">This page is out of line.</h1>
+        <h1 className="title">We can&apos;t find this page.</h1>
         <p className="lead">
-          The address is wrong or the page has moved. These two will get you back.
+          The address is wrong, or the page has moved. Go to the home page or ask us.
         </p>
         <div className="hero-act">
           <Link href="/" className="btn btn-main">

@@ -21,8 +21,7 @@ export function ClassicServices() {
           </span>
         </h1>
         <p className="lead">
-          Start with one. The others are there when you need them, and they already know your
-          business.
+          Take one service, or take a few together. The same team does all of them.
         </p>
         <TalkLink />
         <HeroIndex items={services.map((s) => ({ slug: s.slug, name: s.name }))} />

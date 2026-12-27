@@ -93,9 +93,9 @@ export function TalkPanel() {
         {view === "choose" && (
           <>
             <h2 id="talk-title" className="head">
-              {service ? `Ask about ${service.ask}` : "How shall we talk?"}
+              {service ? `Ask about ${service.ask}` : "How do you want to talk to us?"}
             </h2>
-            <p className="lead">Asking is free. No obligation.</p>
+            <p className="lead">Asking is free. You don&apos;t have to buy anything.</p>
             <ul className="ways">
               <li>
                 {wa ? (
@@ -106,7 +106,7 @@ export function TalkPanel() {
                     onClick={() => track("whatsapp_open", { topic: detail.topic || "" })}
                   >
                     <span className="sub">WhatsApp</span>
-                    <span>Message us now. Your first line is already typed.</span>
+                    <span>Write to us on WhatsApp now.</span>
                   </a>
                 ) : (
                   <div className="way-off">
@@ -124,19 +124,19 @@ export function TalkPanel() {
                     onClick={() => track("call_open")}
                   >
                     <span className="sub">Pick a time</span>
-                    <span>Choose a time that suits you for a call.</span>
+                    <span>Choose a time for a call.</span>
                   </a>
                 ) : (
                   <button type="button" onClick={() => setView("call")}>
                     <span className="sub">Ask for a call</span>
-                    <span>Tell us when you are free and we will confirm by email.</span>
+                    <span>Tell us when you are free. We will email you to agree on a time.</span>
                   </button>
                 )}
               </li>
               <li>
                 <button type="button" onClick={() => setView("form")}>
                   <span className="sub">Write to us</span>
-                  <span>Send the details. We reply by email.</span>
+                  <span>Tell us what you need. We reply by email.</span>
                 </button>
               </li>
               <li>

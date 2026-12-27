@@ -67,18 +67,24 @@ Open `src/content/projects.ts`. Each project is one block.
 
 1. Put pictures in `public/work/`. WebP or JPG, about 1,600 pixels wide. Write their real width and height in `w` and `h`.
 2. Change the words, tools, people and `live` link.
-3. Change `sample: true` to `sample: false`. The "Sample project" tag and the search engine block disappear.
+3. Change `sample: true` to `sample: false`. The "Sample project" tag and the search engine block disappear. For a design that nobody ordered, fill in `concept` with one sentence that says so. The page shows it and stays out of search results. `state` says how far the work is, such as "In trial".
 4. For a video, put an MP4 (H.264, under about 8 MB) in `public/video/` with a first-frame picture, and fill in `video`.
 
-Show a client's work only with their permission.
+Real projects stand first in the list. The home page picks five by their `slug` in `src/app/page.tsx`.
+
+Show a client's work, logo or review only with their permission.
 
 **Headline of the home page:** `hero.lines` in `src/content/site.ts`, one item per line.
 
-**Client websites in the web section:** `liveSites` in the same file holds the name, one line and the address of each site. When Diskoshaman TV gets its own domain, change its `url` there.
+**Websites in the web section:** `liveSites` in the same file holds the name, one line and the address of each site. `key` is the slug of the project. A site without phone pictures shows only its desktop ones.
+
+**Company logos under the reviews:** `clients` in `src/content/about.ts`, files in `public/clients/`, made for a light ground. Set the height of a new logo in `src/styles/reviews.css`.
+
+**How we write:** short sentences and everyday words, so people with little English understand. Say what the visitor gets. Use "app", "computer" and "in writing" instead of "tool", "desktop" and "scope". Keep client reviews word for word.
 
 The pictures of those sites are in `public/live/`. `scripts/art/live-sites.mjs` takes them again after a client site changes. Look at the new pictures before you publish them.
 
-The home page uses its own coffee clip and an example AI workflow as demonstrations. They are in `src/components/demos/`. To use a real edited clip, replace `public/video/cup.mp4`, its first frame `public/video/cup.webp` and its sound `public/video/cup.wav` with files of the same names. Browsers keep any sound off until the visitor's first click, tap or key press.
+The Video Editing page uses our own coffee clip and the home page an example AI workflow as demonstrations. They are in `src/components/demos/`. To use a real edited clip, replace `public/video/cup.mp4`, its first frame `public/video/cup.webp` and its sound `public/video/cup.wav` with files of the same names. Browsers keep any sound off until the visitor's first click, tap or key press.
 
 **Pictures in "Our services":** they are in `public/service-art/`, two for each service. The home page and the Services page both use them.
 
@@ -104,6 +110,12 @@ Five come from Unsplash, free for commercial use under the [Unsplash License](ht
 | Graphic Design | @balazsketyi | unsplash.com/photos/FeuEg-8XlA8 |
 
 `scripts/art/service-photos.mjs` cuts these five. Web Development and AI Automation were drawn for this site by `scripts/art/service-art.mjs`.
+
+### Videos, showreel and designs
+
+- **Our videos:** the list is `src/content/films.ts`. Easiest way: upload the video to YouTube (Unlisted is fine) and put the id, the part after `v=`, in `youtube`. The picture then gets a Watch button. A new video also needs a picture in `public/films/<slug>.webp` and its width and height in `src/content/films.json`. Until there is an id only the picture shows. `home: 1` and `home: 2` come first on the home page. With the first YouTube video, add YouTube to the Privacy page. The other way is files: put the originals in `scripts/art/raw/videos` (never pushed) and run `node scripts/art/films.mjs`.
+- **Showreel behind the home page words:** `showreel.mp4`, `showreel-phone.mp4` and `showreel.webp` in `public/video` are a stand-in cut from free Mixkit clips and our own footage. Give the new files new names and change them in `showreel` in `src/content/site.ts`, because browsers keep the old ones. No sound, about 18 seconds, under 2 MB.
+- **Designs and ads:** the list is `src/content/designs.ts`, the pictures are in `public/design`. `service` says which service page shows it. All of them are on Work, and `home: true` puts one on the home page. Without `client` the page says "our own sample". Never add work that somebody else made.
 
 ## 5. Reviews and photos
 
@@ -157,7 +169,7 @@ Vercel builds the site again after every push to `main`. In the project, open Se
 4. On a VPS, start with `npx next start -H 127.0.0.1` behind the web server, so nobody can reach the app directly. Run one copy of the app. The message limits are kept in its memory.
 5. Connect the domain and check that `https` works.
 6. Send a test message from the live site. If it is refused, check that `NEXT_PUBLIC_SITE_URL` is the exact live address. Then send six in a row from one device: the sixth should be refused, and a phone on mobile data should still be able to send. After this test, that device gets no more email notices for a day, which is normal. Then add the site to Google Search Console and submit `/sitemap.xml`.
-7. Ask someone qualified to read the privacy, terms and refund pages.
+7. Ask someone qualified to read the privacy and terms pages.
 
 ## 9. Where things are
 

@@ -20,12 +20,12 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const p = getProject((await params).project);
   if (!p) return {};
   return meta({
-    title: `${p.sample ? "Sample: " : ""}${p.name}, ${p.type}`,
-    description: `${p.sample ? "Sample project. " : ""}${p.line}`,
+    title: `${p.sample ? "Sample: " : p.concept ? "Concept: " : ""}${p.name}, ${p.type}`,
+    description: `${p.sample ? "Sample project. " : ""}${p.line}${p.concept ? ` ${p.concept}` : p.sample ? "" : ` ${p.type} by LYNORM. See what was needed and what we made.`}`,
     path: `/work/${p.slug}`,
     image: { url: p.cover.src, width: p.cover.w, height: p.cover.h, alt: p.cover.alt },
-    // Sample pages stay out of search results.
-    robots: p.sample ? { index: false, follow: true } : undefined,
+    // Samples and concepts stay out of search results.
+    robots: p.sample || p.concept ? { index: false, follow: true } : undefined,
   });
 }
 
@@ -62,12 +62,14 @@ export default async function ProjectPage({ params }: Props) {
             <p className="lead">{p.line}</p>
             {p.sample && (
               <p className="sample-note small">
-                Sample project. We invented this business to show how a real one will look here.
+                Sample project. This business is not real. We made it to show our style.
               </p>
             )}
+            {p.concept && <p className="sample-note small">{p.concept}</p>}
+            {p.note && <p className="sample-note small">{p.note}</p>}
             {p.live && (
               <a className="btn btn-main" href={p.live} target="_blank" rel="noopener noreferrer">
-                Open the live version
+                {p.concept ? "Open the redesign" : "Open the website"}
               </a>
             )}
           </div>
@@ -147,6 +149,12 @@ export default async function ProjectPage({ params }: Props) {
                 </Link>
               </dd>
             </div>
+            {p.state && (
+              <div>
+                <dt>Status</dt>
+                <dd>{p.state}</dd>
+              </div>
+            )}
             <div>
               <dt>Tools</dt>
               <dd>{p.tools.join(", ")}</dd>
@@ -206,8 +214,8 @@ export default async function ProjectPage({ params }: Props) {
           />
         </span>
       </Link>
-      <Close title="Want something like this?" topic={s.ask} />
-      {!p.sample && (
+      <Close title="Have something like this in mind?" topic={s.ask} />
+      {!p.sample && !p.concept && (
         <Ld
           graph={[
             {

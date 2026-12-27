@@ -14,7 +14,6 @@ const S = "/services/",
     "/about",
     "/contact",
     "/questions",
-    "/refund",
   ];
 const [w = "1280", theme = "story", only = all.join()] = process.argv.slice(2),
   W = +w,

@@ -66,7 +66,9 @@ export function HeadGlass() {
     };
     const tone = () => {
       if (window.scrollY <= 40) {
-        bar.dataset.tone = "deep";
+        // An opening with its own dark picture says so with data-head.
+        bar.dataset.tone =
+          document.querySelector<HTMLElement>("main [data-head]")?.dataset.head ?? "deep";
         return;
       }
       const y = bar.offsetHeight / 2;

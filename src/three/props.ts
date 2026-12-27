@@ -1,20 +1,14 @@
 import { Color, Euler, Quaternion, Vector3 } from "three";
-import { ASK } from "@/lib/shapes";
 import { Flat, hull } from "./flat";
 
 /**
  * Small objects made of blocks. Each one has its own canvas inside its own box on the page,
  * so nothing else can move it, cut it or make it wait.
  */
-export type PropKind = "team" | "ask";
 /** Small helpers, the same as in world.ts. */
 const clamp = (v: number, a = 0, b = 1) => Math.min(b, Math.max(a, v));
 const mix = (a: number, b: number, t: number) => a + (b - a) * t;
 const smooth = (t: number) => t * t * (3 - 2 * t);
-const rnd = (n: number) => {
-  const s = Math.sin(n * 127.1 + 311.7) * 43758.5453;
-  return s - Math.floor(s);
-};
 
 /**
  * Two people at one desk, made of blocks. x, y, z is the middle of a block, then width, height, depth, color and what moves it.
@@ -53,14 +47,14 @@ const TEAM: Part[] = [
   ...person(-2.15, "#f24424", "#2b0710", "a"),
   ...person(2.15, "#cfe3f2", "#5a2a1c", "b"),
   // the plan on the wall
-  [0, 8.05, -2.7, 5.6, 2.7, 0.18, "#e6ebec"],
-  [-1.75, 8.6, -2.56, 1.3, 0.9, 0.12, "#f24424"],
-  [-0.15, 8.6, -2.56, 1.3, 0.9, 0.12, "#7db0d4"],
-  [1.5, 8.6, -2.56, 1.5, 0.9, 0.12, "#74182a"],
-  [-1.3, 7.5, -2.56, 2.2, 0.26, 0.1, "#3b0a16"],
-  [1.2, 7.5, -2.56, 2, 0.26, 0.1, "#b9c6d6"],
-  [-1.3, 7.1, -2.56, 1.4, 0.2, 0.1, "#b9c6d6"],
-  [1.2, 7.1, -2.56, 1.2, 0.2, 0.1, "#f24424"],
+  [1.7, 8.05, -2.7, 5.6, 2.7, 0.18, "#e6ebec"],
+  [-0.05, 8.6, -2.56, 1.3, 0.9, 0.12, "#f24424"],
+  [1.55, 8.6, -2.56, 1.3, 0.9, 0.12, "#7db0d4"],
+  [3.2, 8.6, -2.56, 1.5, 0.9, 0.12, "#74182a"],
+  [0.4, 7.5, -2.56, 2.2, 0.26, 0.1, "#3b0a16"],
+  [2.9, 7.5, -2.56, 2, 0.26, 0.1, "#b9c6d6"],
+  [0.4, 7.1, -2.56, 1.4, 0.2, 0.1, "#b9c6d6"],
+  [2.9, 7.1, -2.56, 1.2, 0.2, 0.1, "#f24424"],
   // mug, plant, lamp
   [3.75, 3.28, 1.4, 0.44, 0.5, 0.44, "#f24424"],
   [4.02, 3.28, 1.4, 0.18, 0.26, 0.14, "#f24424"],
@@ -122,23 +116,15 @@ const ORDER = (() => {
  * Draws one prop and keeps it moving while it is near the screen. Returns a function that removes
  * it.
  */
-export function createProp(
-  canvas: HTMLCanvasElement,
-  box: HTMLElement,
-  kind: PropKind,
-  still: boolean,
-) {
+export function createProp(canvas: HTMLCanvasElement, box: HTMLElement, still: boolean) {
   const flat = new Flat(canvas, 80);
-  flat.deep = kind === "team" ? 0.84 : 0.5;
+  flat.deep = 0.84;
   const eu = new Euler(),
     seat = new Quaternion(),
     turn = new Quaternion(),
     q = new Quaternion(),
     v = new Vector3();
   const paints = TEAM.map((p) => new Color(p[6]));
-  const cells = ASK.flatMap((l, y) => [...l].flatMap((c, x) => (c === "x" ? [[x, y]] : [])));
-  const rim = [new Color("#8b2438"), new Color("#74182a")],
-    hot = new Color("#f24424");
   let w = 0,
     h = 0,
     raf = 0,
@@ -239,35 +225,11 @@ export function createProp(
       else if (i === 1) shadow(3.05, o.p);
     }
   }
-  /** The question mark. */
-  function ask() {
-    eu.set(0.16 + my * 0.3, -0.5 + Math.sin(clock * 0.5) * 0.16 + mx * 0.5, 0);
-    seat.setFromEuler(eu);
-    const u = Math.min(box.clientWidth / 8.4, box.clientHeight / 10.8);
-    cells.forEach(([cx, cy], i) => {
-      const dot = cy > 6,
-        [x, y, z] = at(cx - 3, 4.5 - cy + (dot ? Math.abs(Math.sin(clock * 1.3)) * 0.35 : 0), 0, u);
-      flat.add(
-        x,
-        y,
-        z,
-        seat,
-        u * 0.97,
-        u * 0.97,
-        u * 1.9,
-        dot ? hot : rim[rnd(i + 5) > 0.5 ? 0 : 1],
-      );
-    });
-  }
   function draw() {
     size();
     if (!w) return;
     flat.begin();
-    if (kind === "team") team();
-    else {
-      ask();
-      flat.end();
-    }
+    team();
   }
   function loop(now: number) {
     if (dead || !on) return;

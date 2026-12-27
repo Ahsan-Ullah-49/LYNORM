@@ -12,11 +12,6 @@ const must: [boolean, string][] = [
     Boolean(site.legal.businessName && site.legal.owners && site.legal.country),
     "Business name, owners and country, for the legal pages (src/content/site.ts)",
   ],
-  [Boolean(site.legal.refundDays), "Days to send a refund (src/content/site.ts)"],
-  [
-    Boolean(site.legal.cancelBeforeStart),
-    "Rule for canceling before work begins (src/content/site.ts)",
-  ],
   [Boolean(site.legal.freeFixDays), "Days of free fixes after delivery (src/content/site.ts)"],
   [
     Boolean(site.legal.keepMonths && site.legal.law),
@@ -65,6 +60,6 @@ const show = (title: string, list: [boolean, string][]) => {
 const left = show("Needed before launch", must);
 show("Can be added later", nice);
 console.log(
-  "\nAlso confirm by hand: the 100+ clients and 1,000+ projects, Fiverr level, the terms and refund pages, and permission for each project shown.\n",
+  "\nAlso confirm by hand: the 100+ clients and 1,000+ projects, Fiverr level, the terms page, and permission for each project shown.\n",
 );
 process.exitCode = left ? 1 : 0;
